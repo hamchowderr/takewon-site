@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import { Check, Cloud, Minus, Server, type LucideIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EDITIONS, EDITION_TABLE, type Cell } from "./editions";
 
@@ -9,6 +11,10 @@ import { EDITIONS, EDITION_TABLE, type Cell } from "./editions";
 const SWITCH = "mx-auto mb-8 h-auto w-fit gap-1 rounded-full bg-[var(--panel)] p-1";
 const SWITCH_TAB =
   "h-auto flex-none cursor-pointer rounded-full px-5 py-2 text-[15px] leading-5 font-semibold text-[var(--soft)] hover:text-[var(--ink)] data-[state=active]:bg-[var(--ink)] data-[state=active]:text-[var(--bg)] data-[state=active]:shadow-none";
+
+/** shadcn Table, kept in the page's look: no row lines or hover tint, and labels wrap on small screens. */
+const ROW = "border-0 hover:bg-transparent";
+const CELL = "h-auto whitespace-normal";
 
 export type View = "cloud" | "self-hosted";
 
@@ -84,51 +90,53 @@ export function EditionTable() {
           ))}
         </TabsList>
         <TabsContent value={view}>
-        <table className={`pt-table is-${view}`} aria-labelledby="editions-title">
-          <thead>
-            <tr>
-              <th scope="col">
+        <Table className={`pt-table is-${view}`} aria-labelledby="editions-title">
+          <TableHeader>
+            <TableRow className={ROW}>
+              <TableHead scope="col" className={CELL}>
                 <span className="sr">Feature</span>
-              </th>
+              </TableHead>
               {current.columns.map((i) => {
                 const e = EDITIONS[i]!;
                 return (
-                  <th scope="col" key={e.id} className={e.id === "business" ? "is-key" : undefined}>
+                  <TableHead scope="col" key={e.id} className={cn(CELL, e.id === "business" && "is-key")}>
                     {e.name}
-                  </th>
+                  </TableHead>
                 );
               })}
-            </tr>
-          </thead>
+            </TableRow>
+          </TableHeader>
           {EDITION_TABLE.map((g) => (
-            <tbody key={g.group}>
-              <tr className="pt-group">
-                <th scope="colgroup" colSpan={span + 1}>
+            <TableBody key={g.group}>
+              <TableRow className={cn(ROW, "pt-group")}>
+                <TableHead scope="colgroup" colSpan={span + 1} className={CELL}>
                   {g.group}
-                </th>
-              </tr>
+                </TableHead>
+              </TableRow>
               {g.rows.map(([label, ...cells]) => {
                 const shown = viewCells(cells, view);
                 return (
-                  <tr key={label}>
-                    <th scope="row">{label}</th>
+                  <TableRow key={label} className={ROW}>
+                    <TableHead scope="row" className={CELL}>
+                      {label}
+                    </TableHead>
                     {"only" in shown ? (
-                      <td colSpan={span}>
+                      <TableCell colSpan={span} className={CELL}>
                         <span className="pt-only">{shown.only}</span>
-                      </td>
+                      </TableCell>
                     ) : (
                       shown.cells.map((c, j) => (
-                        <td key={j} className={current.columns[j] === 2 ? "is-key" : undefined}>
+                        <TableCell key={j} className={cn(CELL, current.columns[j] === 2 && "is-key")}>
                           <Mark v={c} />
-                        </td>
+                        </TableCell>
                       ))
                     )}
-                  </tr>
+                  </TableRow>
                 );
               })}
-            </tbody>
+            </TableBody>
           ))}
-        </table>
+        </Table>
         </TabsContent>
       </Tabs>
     </div>
