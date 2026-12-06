@@ -65,7 +65,7 @@ describe("Engine and shell", () => {
 describe("Use Cases", () => {
   it("has a tab for people editing with AI on their own computer", () => {
     render(<UseCases />);
-    fireEvent.click(screen.getByRole("tab", { name: "Editing With AI" }));
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Editing With AI" }));
     const panel = screen.getByRole("tabpanel");
     expect(within(panel).getByRole("heading", { level: 3 })).toHaveTextContent("Stop spending your AI limits on the same edit.");
     expect(panel).toHaveTextContent(/no AI used per video/);
@@ -76,7 +76,7 @@ describe("Use Cases", () => {
     render(<UseCases />);
     for (const c of CASES) {
       expect(c.without.length).toBeGreaterThan(20);
-      fireEvent.click(screen.getByRole("tab", { name: c.tab }));
+      fireEvent.mouseDown(screen.getByRole("tab", { name: c.tab }));
       const line = document.querySelector(".case-without")!;
       expect(line).toHaveTextContent("Without takewon");
       expect(line).toHaveTextContent(c.without);

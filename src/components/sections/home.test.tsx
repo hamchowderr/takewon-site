@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { HeroStage, STAGE } from "@/components/HeroStage";
 import { Features, LEAD_TEXT } from "./Features";
@@ -49,16 +49,16 @@ describe("HeroStage", () => {
     expect(screen.getByRole("tab", { name: "It Runs by Itself" })).toHaveAttribute("aria-selected", "true");
   });
 
-  it("plays a real recording for each tab and moves with the arrow keys", () => {
+  it("plays a real recording for each tab and moves with the arrow keys", async () => {
     render(<HeroStage />);
     const video = () => document.querySelector("video")!;
     expect(video()).toHaveAttribute("src", STAGE[0].video);
     expect(video().muted).toBe(true);
-    fireEvent.click(screen.getByRole("tab", { name: "Review" }));
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Review" }));
     expect(screen.getByRole("tab", { name: "Review" })).toHaveAttribute("aria-selected", "true");
     expect(video()).toHaveAttribute("src", "/media/review.mp4");
-    fireEvent.keyDown(screen.getByRole("tablist"), { key: "ArrowRight" });
-    expect(screen.getByRole("tab", { name: "Outputs" })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole("tab", { name: "Review" }), { key: "ArrowRight" });
+    await waitFor(() => expect(screen.getByRole("tab", { name: "Outputs" })).toHaveFocus());
     expect(video()).toHaveAttribute("src", "/media/outputs.mp4");
   });
 
@@ -167,6 +167,20 @@ describe("Features", () => {
 });
 
 describe("UseCases", () => {
+  it("ties each tab to the panel it shows, and the arrow keys move between groups", async () => {
+    render(<UseCases />);
+    const list = screen.getByRole("tablist", { name: "Who it is for" });
+    const first = within(list).getByRole("tab", { name: CASES[0].tab });
+    const panel = screen.getByRole("tabpanel");
+    expect(first).toHaveAttribute("aria-controls", panel.id);
+    expect(panel).toHaveAttribute("aria-labelledby", first.id);
+    fireEvent.keyDown(first, { key: "ArrowRight" });
+    const second = within(list).getByRole("tab", { name: CASES[1].tab });
+    await waitFor(() => expect(second).toHaveAttribute("aria-selected", "true"));
+    expect(screen.getByRole("tabpanel")).toHaveAttribute("aria-labelledby", second.id);
+    expect(screen.getByRole("tabpanel")).toHaveTextContent(CASES[1].title);
+  });
+
   it("also renders every case as a card for the phone stack, in order, with what goes in and comes out", () => {
     const { container } = render(<UseCases />);
     const cards = Array.from(container.querySelectorAll(".case-stack > .case-card"));
@@ -180,14 +194,14 @@ describe("UseCases", () => {
 
   it("switches who it is for", () => {
     render(<UseCases />);
-    fireEvent.click(screen.getByRole("tab", { name: "Podcast Teams" }));
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Podcast Teams" }));
     expect(within(screen.getByRole("tabpanel")).getByRole("heading")).toHaveTextContent("The call ends. The episode gets to work.");
   });
   it("shows what goes in and what comes out for each team, and every tab has an icon", () => {
     render(<UseCases />);
     for (const tab of screen.getAllByRole("tab")) expect(tab.querySelector("svg")).not.toBeNull();
     for (const name of ["Creators", "Editing Agencies", "Podcast Teams", "Music Video Teams", "Coaches", "Webinars"]) {
-      fireEvent.click(screen.getByRole("tab", { name }));
+      fireEvent.mouseDown(screen.getByRole("tab", { name }));
       const panel = screen.getByRole("tabpanel");
       expect(panel.querySelector(".case-in")?.textContent).toMatch(/^In.+/);
       const outs = within(within(panel).getByRole("list", { name: "What comes out" })).getAllByRole("listitem");
@@ -266,11 +280,11 @@ describe("the ask straight after the scene", () => {
 describe("use cases from the newer features", () => {
   it("adds coaches and webinars, built on meeting recordings, chapters, best moments, follow the speaker and the calendar", () => {
     render(<UseCases />);
-    fireEvent.click(screen.getByRole("tab", { name: "Coaches" }));
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Coaches" }));
     let panel = screen.getByRole("tabpanel");
     expect(panel).toHaveTextContent("Zoom, Google Meet or Microsoft Teams");
     expect(panel).toHaveTextContent("Best Moments as Vertical Clips");
-    fireEvent.click(screen.getByRole("tab", { name: "Webinars" }));
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Webinars" }));
     panel = screen.getByRole("tabpanel");
     expect(panel).toHaveTextContent("Clips That Follow the Speaker");
     expect(panel).toHaveTextContent("Posts Planned on the Calendar");
