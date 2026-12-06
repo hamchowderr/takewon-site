@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PhoneStepper } from "@/components/PhoneStepper";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TAB, TAB_LIST, TAB_PANEL, TAB_ROOT } from "@/lib/tab-row";
+import { cn } from "@/lib/utils";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
 /** Real screen recordings of the dashboard, sped up and silent. Team names and files in them are demo data. */
@@ -40,7 +43,6 @@ export function HeroStage() {
   const [active, setActive] = useState(0);
   const reduce = useReducedMotion();
   const video = useRef<HTMLVideoElement>(null);
-  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const cap = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
@@ -89,37 +91,18 @@ export function HeroStage() {
 
   const item = STAGE[active];
 
-  const onKey = (e: React.KeyboardEvent) => {
-    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    if (!step) return;
-    e.preventDefault();
-    const next = (active + step + STAGE.length) % STAGE.length;
-    setActive(next);
-    tabs.current[next]?.focus();
-  };
-
   return (
     <div className="stage" id="see-it">
-      <div className="stage-tabs" role="tablist" aria-label="See takewon" onKeyDown={onKey}>
-        {STAGE.map((s, i) => (
-          <button
-            key={s.id}
-            ref={(el) => {
-              tabs.current[i] = el;
-            }}
-            role="tab"
-            id={`tab-${s.id}`}
-            aria-selected={i === active}
-            aria-controls="stage-panel"
-            tabIndex={i === active ? 0 : -1}
-            onClick={() => setActive(i)}
-          >
-            {s.tab}
-          </button>
-        ))}
-      </div>
-      <PhoneStepper label="See takewon" controls="stage-panel" active={active} onChange={setActive} items={STAGE.map((s) => ({ id: s.id, label: s.tab }))} />
-      <div className="stage-panel" id="stage-panel" role="tabpanel" aria-labelledby={`tab-${item.id}`}>
+      <Tabs className={TAB_ROOT} value={item.id} onValueChange={(v) => setActive(STAGE.findIndex((s) => s.id === v))}>
+        <TabsList className={cn("stage-tabs", TAB_LIST)} aria-label="See takewon">
+          {STAGE.map((s) => (
+            <TabsTrigger key={s.id} value={s.id} id={`tab-${s.id}`} aria-controls="stage-panel" className={TAB}>
+              {s.tab}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <PhoneStepper label="See takewon" controls="stage-panel" active={active} onChange={setActive} items={STAGE.map((s) => ({ id: s.id, label: s.tab }))} />
+        <TabsContent value={item.id} className={cn("stage-panel", TAB_PANEL)} id="stage-panel" aria-labelledby={`tab-${item.id}`}>
         <div className="stage-screen">
           <video
             key={item.id}
@@ -142,7 +125,8 @@ export function HeroStage() {
             </span>
           ))}
         </p>
-      </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
