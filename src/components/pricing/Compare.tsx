@@ -2,10 +2,16 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Check, Minus } from "lucide-react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 import { COMPARE, COMPARE_GROUPS, COMPARE_TITLE } from "@/lib/pricing";
 import { BlurFade } from "./motion/magicui";
 import { FlipCell, Switch } from "./motion/registries";
 import { useReveal } from "./motion/useReveal";
+
+/** shadcn Table, kept in the page's look: no row lines or hover tint, and answers wrap on small screens. */
+const ROW = "border-0 hover:bg-transparent";
+const CELL = "h-auto whitespace-normal";
 
 /** A check on takewon's answer, a dash on the typical app's. */
 function Mark({ us }: { us?: boolean; v?: string }) {
@@ -27,32 +33,36 @@ export function CompareTable() {
           {COMPARE_TITLE}
         </h2>
         <div className="pr-cmp-wrap">
-          <table ref={ref} className="pr-cmp-table" data-shown={shown ? "" : undefined} data-armed={armed ? "" : undefined}>
-            <thead>
-              <tr>
-                <th scope="col">
+          <Table ref={ref} className="pr-cmp-table" data-shown={shown ? "" : undefined} data-armed={armed ? "" : undefined}>
+            <TableHeader>
+              <TableRow className={ROW}>
+                <TableHead scope="col" className={CELL}>
                   <span className="sr">Feature</span>
-                </th>
-                <th scope="col">Typical clipping app</th>
-                <th scope="col" className="is-us">
+                </TableHead>
+                <TableHead scope="col" className={CELL}>
+                  Typical clipping app
+                </TableHead>
+                <TableHead scope="col" className={cn(CELL, "is-us")}>
                   takewon
-                </th>
-              </tr>
-            </thead>
-            <tbody>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {COMPARE.map(([k, them, us], i) => (
-                <tr key={k} style={{ "--i": i } as CSSProperties}>
-                  <th scope="row">{k}</th>
-                  <td>
+                <TableRow key={k} className={ROW} style={{ "--i": i } as CSSProperties}>
+                  <TableHead scope="row" className={CELL}>
+                    {k}
+                  </TableHead>
+                  <TableCell className={CELL}>
                     <Mark v={them} /> {them}
-                  </td>
-                  <td className="is-us">
+                  </TableCell>
+                  <TableCell className={cn(CELL, "is-us")}>
                     <Mark us v={us} /> {us}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </div>
     </section>
