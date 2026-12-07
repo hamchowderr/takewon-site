@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { HeroIcons } from "@/components/HeroIcons";
 import { HeroStage, STAGE } from "@/components/HeroStage";
@@ -123,20 +123,20 @@ describe("the real recording in the scroll scene", () => {
 });
 
 describe("one clip that changes shape", () => {
-  it("shows the shape and longest length the Clips step makes for whichever platform is picked", () => {
+  it("shows the shape and longest length the Clips step makes for whichever platform is picked", async () => {
     render(<ShapeShifter />);
     expect(screen.getAllByRole("tab").map((t) => t.getAttribute("aria-label"))).toEqual(SHIFT_PLATFORMS);
     const line = () => document.querySelector(".shift-line")!.textContent!.replace(/\u00a0/g, " ").replace(/\s+/g, " ").replace(" ,", ",");
     expect(line()).toBe("TikTok clips come out Vertical 9:16, up to 3 min each.");
-    fireEvent.click(screen.getByRole("tab", { name: "Instagram" }));
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Instagram" }));
     expect(line()).toBe("Instagram Reels clips come out Vertical 9:16, up to 3 min each.");
     fireEvent.click(screen.getByRole("button", { name: "Feed" }));
     expect(line()).toBe("Instagram Feed clips come out Portrait 4:5, up to 3 min each.");
     // what the platform itself takes, with a link to its own page
     expect(document.querySelector(".shift-takes")).toHaveTextContent("Instagram itself takes: Feed videos post as Reels, so 3 s to 15 min.");
     expect(document.querySelector(".shift-frame")).toHaveAttribute("data-frame", "4:5");
-    fireEvent.keyDown(screen.getByRole("tablist"), { key: "ArrowRight" });
-    expect(screen.getByRole("tab", { name: "LinkedIn" })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole("tab", { name: "Instagram" }), { key: "ArrowRight" });
+    await waitFor(() => expect(screen.getByRole("tab", { name: "LinkedIn" })).toHaveFocus());
     expect(line()).toBe("LinkedIn clips keep their own shape, up to 15 min each.");
   });
 
@@ -149,11 +149,11 @@ describe("one clip that changes shape", () => {
   it("levels podcast episodes to each app's loudness, quoting only what the app itself says", () => {
     render(<ShapeShifter />);
     const line = () => document.querySelector(".shift-line")!.textContent!.replace(/\u00a0/g, " ").replace(/\s+/g, " ");
-    fireEvent.click(screen.getByRole("tab", { name: "Apple Podcasts" }));
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Apple Podcasts" }));
     expect(line()).toBe("Apple Podcasts episodes keep their own shape, with the sound levelled to −16 LUFS.");
     expect(document.querySelector(".shift-takes")).toHaveTextContent("around −16 LKFS (±1 dB)");
     expect(document.querySelector(".shift-formats")).toHaveTextContent("Episodes, chapters, transcripts");
-    fireEvent.click(screen.getByRole("tab", { name: "Spotify" }));
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Spotify" }));
     expect(line()).toBe("Spotify episodes keep their own shape, with the sound levelled to −14 LUFS.");
     expect(document.querySelector(".shift-takes")).toHaveTextContent("It gives no loudness target for podcasts");
   });

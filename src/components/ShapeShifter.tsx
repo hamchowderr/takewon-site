@@ -10,6 +10,9 @@ import {
   type Place,
   type SocialPlatform,
 } from "@/lib/clipShapes";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TAB, TAB_LIST, TAB_PANEL, TAB_ROOT } from "@/lib/tab-row";
+import { cn } from "@/lib/utils";
 
 type Podcast = "Spotify" | "Apple Podcasts";
 type ShiftPlatform = SocialPlatform | Podcast;
@@ -102,7 +105,6 @@ export function ShapeShifter() {
   const [box, setBox] = useState(280);
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const platform = SHIFT_PLATFORMS[pi];
   const places = SHAPES[platform];
@@ -148,15 +150,6 @@ export function ShapeShifter() {
     setK(ALL.findIndex((a) => a.pi === i));
   };
 
-  const onKey = (e: React.KeyboardEvent) => {
-    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    if (!step) return;
-    e.preventDefault();
-    const next = (pi + step + SHIFT_PLATFORMS.length) % SHIFT_PLATFORMS.length;
-    pick(next);
-    tabs.current[next]?.focus();
-  };
-
   return (
     <div className="shift" ref={root}>
       <div className="shift-stage" ref={stage} aria-hidden="true">
@@ -197,36 +190,15 @@ export function ShapeShifter() {
       </div>
       <div className="shift-side">
         <p className="shift-kicker">One clip, the right shape everywhere</p>
-        <div
-          className="shift-tabs"
-          role="tablist"
-          aria-label="Platform"
-          onKeyDown={onKey}
-        >
-          {SHIFT_PLATFORMS.map((name, i) => (
-            <button
-              key={name}
-              ref={(el) => {
-                tabs.current[i] = el;
-              }}
-              role="tab"
-              aria-selected={i === pi}
-              aria-controls="shift-panel"
-              tabIndex={i === pi ? 0 : -1}
-              aria-label={name}
-              title={name}
-              onClick={() => pick(i)}
-            >
-              <PlatLogo name={name} />
-            </button>
-          ))}
-        </div>
-        <div
-          className="shift-panel"
-          id="shift-panel"
-          role="tabpanel"
-          aria-label={platform}
-        >
+        <Tabs className={TAB_ROOT} value={platform} onValueChange={(v) => pick(SHIFT_PLATFORMS.indexOf(v as (typeof SHIFT_PLATFORMS)[number]))}>
+          <TabsList className={cn("shift-tabs", TAB_LIST, "w-auto justify-start rounded-none bg-transparent p-0")} aria-label="Platform">
+            {SHIFT_PLATFORMS.map((name) => (
+              <TabsTrigger key={name} value={name} aria-controls="shift-panel" aria-label={name} title={name} className={TAB}>
+                <PlatLogo name={name} />
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <TabsContent value={platform} className={cn("shift-panel", TAB_PANEL)} id="shift-panel" aria-label={platform}>
           {places.length > 1 && (
             <div className="shift-places">
               {places.map((q, i) => (
@@ -304,7 +276,8 @@ export function ShapeShifter() {
               </li>
             </ul>
           </div>
-        </div>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

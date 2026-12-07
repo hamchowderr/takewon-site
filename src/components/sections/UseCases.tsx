@@ -6,12 +6,14 @@ import { Reveal } from "@/components/Reveal";
 import { MovingIcon } from "@/components/MovingIcon";
 import { CASES, ShapeArt } from "@/components/sections/use-case-data";
 import { Logo } from "@/components/brand/Logo";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
+import { TAB, TAB_LIST, TAB_PANEL, TAB_ROOT } from "@/lib/tab-row";
 
 export { CASES };
 
 export function UseCases() {
   const [active, setActive] = useState(0);
-  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const section = useRef<HTMLElement>(null);
 
   // The header's Use cases menu links to /#use-cases-<id>: open that group's tab and bring the section into view.
@@ -37,38 +39,16 @@ export function UseCases() {
         <Reveal className="sec-head">
           <h2 id="cases-title">Built for the people who were in the room</h2>
         </Reveal>
-        <div
-          className="seg"
-          role="tablist"
-          aria-label="Who it is for"
-          onKeyDown={(e) => {
-            const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-            if (!d) return;
-            e.preventDefault();
-            const n = (active + d + CASES.length) % CASES.length;
-            setActive(n);
-            tabs.current[n]?.focus();
-          }}
-        >
-          {CASES.map((x, i) => (
-            <button
-              key={x.id}
-              ref={(el) => {
-                tabs.current[i] = el;
-              }}
-              role="tab"
-              id={`case-${x.id}`}
-              aria-selected={i === active}
-              aria-controls="case-panel"
-              tabIndex={i === active ? 0 : -1}
-              onClick={() => setActive(i)}
-            >
-              <MovingIcon icon={x.icon} size={17} trigger="button" />
-              {x.tab}
-            </button>
-          ))}
-        </div>
-        <div className="case" id="case-panel" role="tabpanel" aria-labelledby={`case-${c.id}`}>
+        <Tabs className={TAB_ROOT} value={c.id} onValueChange={(v) => setActive(CASES.findIndex((x) => x.id === v))}>
+          <TabsList className={cn("seg", TAB_LIST)} aria-label="Who it is for">
+            {CASES.map((x) => (
+              <TabsTrigger key={x.id} value={x.id} id={`case-${x.id}`} aria-controls="case-panel" className={cn(TAB, "[&_svg:not([class*='size-'])]:size-[17px]")}>
+                <MovingIcon icon={x.icon} size={17} trigger="button" />
+                {x.tab}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <TabsContent value={c.id} className={cn("case", TAB_PANEL)} id="case-panel" aria-labelledby={`case-${c.id}`}>
           <div className="case-text" key={c.id}>
             <span className="case-icon" aria-hidden="true">
               <MovingIcon icon={CaseIcon} size={22} trigger=".case-text" />
@@ -108,7 +88,8 @@ export function UseCases() {
               ))}
             </ul>
           </div>
-        </div>
+          </TabsContent>
+        </Tabs>
         {/* phones: every case as a card, each sliding up over the one before as you scroll */}
         <ol className="case-stack" aria-label="Who it is for">
           {CASES.map((x, i) => {
