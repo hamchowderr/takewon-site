@@ -2,10 +2,21 @@ import { readFileSync } from "node:fs";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { MENU } from "@/components/menu";
+import { MCP_URL } from "@/lib/contact";
 import { MCP_CONNECT, MCP_TOOLS } from "@/lib/mcp-tools";
 import sitemap from "../sitemap";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
+// Shiki's WebAssembly highlighter does not load in jsdom; the browser tests cover the real code block.
+vi.mock("@/components/ai-elements/code-block", () => ({
+  CodeBlock: ({ code, children }: { code: string; children?: React.ReactNode }) => (
+    <div>
+      <pre>{code}</pre>
+      {children}
+    </div>
+  ),
+  CodeBlockCopyButton: (props: React.ComponentProps<"button">) => <button type="button" {...props} />,
+}));
 
 // Chowderr 2026-12-02: "Every thing under 'Product' should have their own pages as well."
 const LOAD: Record<string, () => Promise<{ default: () => React.JSX.Element }>> = {
@@ -104,7 +115,9 @@ describe("the Product pages", () => {
     for (const app of ["Claude", "ChatGPT", "Cursor", "Claude Code", "n8n", "Uploads", "Review"]) expect(within(flow).getByRole("img", { name: app })).toBeInTheDocument();
     const before = document.getElementById("before")!;
     expect(within(before).getAllByRole("heading", { level: 3 })).toHaveLength(3);
-    const chat = screen.getByRole("group", { name: /An example chat/ });
+    // each gap is shown as a picture of it, not a box with an icon (Chowderr 2026-12-09)
+    for (const name of [/same cuts again by hand/, /can't see your uploads/, /every cut on every video spends tokens/]) expect(within(before).getByRole("img", { name })).toBeInTheDocument();
+    const chat = screen.getByRole("group", { name: /A chat in Claude/ });
     expect(within(chat).getByText("Run my captions automation on my latest upload.")).toBeInTheDocument();
     expect(within(chat).getByText("Awaiting Approval")).toBeInTheDocument();
     for (const t of MCP_TOOLS) {
@@ -133,6 +146,8 @@ describe("the Product pages", () => {
     const tabs = screen.getByRole("tablist", { name: "Connect an app" });
     expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(MCP_CONNECT.map((c) => c.app));
     expect(screen.getByRole("tabpanel")).toHaveTextContent(MCP_CONNECT[0]!.steps[0]!);
+    expect(within(screen.getByRole("tabpanel")).getByText(MCP_URL)).toBeInTheDocument();
+    expect(within(screen.getByRole("tabpanel")).getByRole("button", { name: "Copy the address" })).toBeInTheDocument();
     fireEvent.mouseDown(within(tabs).getByRole("tab", { name: "n8n" }));
     expect(within(tabs).getByRole("tab", { name: "n8n" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("tabpanel")).toHaveTextContent("MCP Client Tool");

@@ -1,29 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Play, BookOpen, ClipboardPaste, Eye, Hammer, MessageSquareText, Search, ShieldCheck, Coins } from "lucide-react";
+import { Play, BookOpen, Hammer, MessageSquareText, Search, ShieldCheck } from "lucide-react";
 import { ProductHero, productMetadata } from "@/components/ProductPage";
+import { AiGaps } from "@/components/product/AiGaps";
 import { AppsFlow } from "@/components/product/AppsFlow";
 import { AskDemo } from "@/components/product/AskDemo";
 import { ConnectTabs } from "@/components/product/ConnectTabs";
 import { EarlyAccess } from "@/components/sections/EarlyAccess";
 import { Faq } from "@/components/sections/Faq";
-import { FeatureItems, type FeatureItem } from "@/components/sections/FeatureItems";
-import { Badge } from "@/components/ui/badge";
 import { MCP_URL } from "@/lib/contact";
 import { MCP_TOOLS } from "@/lib/mcp-tools";
 
 const PATH = "/ai-apps";
 const LEDE =
   "Ask Claude, ChatGPT, Cursor or any app that connects to remote MCP servers to run your automations, check how a run went or build a new automation. takewon does the work and the app shows you the result.";
-
-const icon = "size-5 stroke-[1.5]";
-
-/** The old way, in three items, the way n8n opens its MCP page. */
-const BEFORE: FeatureItem[] = [
-  { icon: <ClipboardPaste className={icon} />, title: "Two apps, one job", body: "You plan the edit in your AI app, then do it again by hand in the editor." },
-  { icon: <Eye className={icon} />, title: "The AI can't see your work", body: "It doesn't know your uploads, your automations or how the last run went, so you paste them in." },
-  { icon: <Coins className={icon} />, title: "Tokens on every cut", body: "Editing with an AI assistant spends tokens on every cut, on every video." },
-];
 
 /** What it does, each with the facts the docs give. */
 const ROWS = [
@@ -61,7 +51,14 @@ export default function AiAppsProductPage() {
         </div>
       </section>
 
-      <FeatureItems id="before" clip="Before" title="An AI app on its own can't see your videos" items={BEFORE} cols={3} tone="var(--panel)" />
+      <section id="before" data-clip="Before" aria-labelledby="before-title" className="py-[clamp(48px,7vw,96px)]">
+        <div className="wrap">
+          <h2 id="before-title" className="mx-auto max-w-[22ch] text-center text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.1] tracking-[-0.03em]">
+            An AI app on its own can&rsquo;t see your videos
+          </h2>
+          <AiGaps />
+        </div>
+      </section>
 
       <section data-clip="Now" aria-labelledby="now-title" className="py-[clamp(48px,7vw,96px)]">
         <div className="wrap grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
@@ -88,45 +85,44 @@ export default function AiAppsProductPage() {
         </div>
       </section>
 
-      <section data-clip="Connect" className="fp-own" aria-labelledby="connect-title">
-        <div className="wrap pp-connect">
-          <div>
-            <h2 id="connect-title">How to connect your AI app</h2>
-            <p className="fp-lede">Each app takes the same address and signs in the same way. Pick yours.</p>
-            <p>
-              <Link href="/docs/ai-apps">The full setup guide</Link>
-            </p>
-          </div>
+      <section data-clip="Connect" aria-labelledby="connect-title" className="py-[clamp(48px,7vw,96px)]">
+        <div className="wrap">
+          <h2 id="connect-title" className="text-center text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.1] tracking-[-0.03em]">
+            How to connect your AI app
+          </h2>
+          <p className="mx-auto mt-3 max-w-[50ch] text-center text-[17px] text-[var(--soft)]">
+            Every app takes the same address and signs in the same way. Pick yours, or read <Link href="/docs/ai-apps" className="text-[var(--accent-ink)] underline underline-offset-4">the full setup guide</Link>.
+          </p>
           <ConnectTabs url={MCP_URL} />
         </div>
       </section>
 
       <section data-clip="Tools" aria-labelledby="tools-title" className="py-[clamp(48px,7vw,96px)]">
         <div className="wrap">
-          <h2 id="tools-title" className="text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.1] tracking-[-0.03em]">
+          <h2 id="tools-title" className="text-center text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.1] tracking-[-0.03em]">
             Everything it can do
           </h2>
-          <ul className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          <p className="mx-auto mt-3 max-w-[50ch] text-center text-[17px] text-[var(--soft)]">These are the tools your AI app gets. It asks you before it starts, changes or sends anything.</p>
+          <div className="mx-auto mt-12 max-w-[1120px] columns-1 gap-x-14 sm:columns-2 lg:columns-3">
             {MCP_TOOLS.map((t) => (
-              <li key={t.group}>
+              <div key={t.group} className="mb-12 break-inside-avoid">
                 <div className="flex items-center gap-3">
-                  <span className="flex size-10 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-ink)]" aria-hidden="true">
+                  <span className="flex size-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-ink)] [&_svg]:size-[18px]" aria-hidden="true">
                     {GROUP_ICON[t.group]}
                   </span>
-                  <h3 className="font-display text-[1.05rem] text-[var(--ink)]">{t.group}</h3>
+                  <h3 className="font-display text-[1.1rem] text-[var(--ink)]">{t.group}</h3>
                 </div>
-                <ul className="mt-4 flex flex-wrap gap-2" aria-label={t.group}>
+                <ul className="mt-4" aria-label={t.group}>
                   {t.items.map(([name, what]) => (
-                    <li key={name}>
-                      <Badge variant="secondary" title={what} className="rounded-full px-3 py-1 text-[13px] font-normal">
-                        {name}
-                      </Badge>
+                    <li key={name} className="border-t border-[var(--line)] py-3">
+                      <p className="text-[15px] font-semibold text-[var(--ink)]">{name}</p>
+                      <p className="mt-0.5 text-[14px] leading-snug text-[var(--soft)]">{what}</p>
                     </li>
                   ))}
                 </ul>
-              </li>
+              </div>
             ))}
-          </ul>
+          </div>
         </div>
       </section>
 

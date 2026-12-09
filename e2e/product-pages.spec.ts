@@ -55,11 +55,26 @@ test("on /ai-apps, the connect steps switch from one app to another", async ({ p
 // Chowderr 2026-12-09: AI Apps is built from Vercel AI Elements; the example chat answers the visitor.
 test("on /ai-apps the example chat asks first, then shows the run and its clips", async ({ page }) => {
   await page.goto("/ai-apps");
-  const chat = page.getByRole("group", { name: /An example chat/ });
+  const chat = page.getByRole("group", { name: /A chat in Claude/ });
   await chat.scrollIntoViewIfNeeded();
   await expect(chat.getByText("Awaiting Approval")).toBeVisible();
   await chat.getByRole("button", { name: "Run it" }).click();
   await expect(chat.getByText(/It made 3 clips/)).toBeVisible({ timeout: 5000 });
   await expect(chat.getByText("Completed")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+// Chowderr 2026-12-09: the gaps are shown as pictures of them, with no gray boxes, and the address can be copied.
+test("on /ai-apps the three gaps are pictures, and the connect address has a copy button", async ({ page }) => {
+  await page.goto("/ai-apps");
+  const before = page.locator("#before");
+  await before.scrollIntoViewIfNeeded();
+  await expect(before.getByRole("img")).toHaveCount(3);
+  for (const img of await before.getByRole("img").all()) {
+    expect(await img.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(255, 255, 255)");
+  }
+  const tabs = page.getByRole("tablist", { name: "Connect an app" });
+  await tabs.scrollIntoViewIfNeeded();
+  await expect(page.getByRole("tabpanel").getByRole("button", { name: "Copy the address" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

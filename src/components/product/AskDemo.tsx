@@ -1,5 +1,8 @@
 "use client";
 
+import { siClaude } from "simple-icons";
+import { BrandIcon } from "@/components/brand/Logo";
+
 import { RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ToolUIPart } from "ai";
@@ -41,9 +44,12 @@ export function AskDemo() {
   const approval = step === "ask" ? { id: "run-1" } : { id: "run-1", approved: step !== "no" };
 
   return (
-    <div className="overflow-hidden rounded-2xl bg-white shadow-[0_0_0_1px_rgba(0,0,0,.05),0_16px_40px_rgba(0,0,0,.08)]" role="group" aria-label="An example chat: asking an AI app to run an automation in takewon">
+    <div className="overflow-hidden rounded-2xl bg-white shadow-[0_0_0_1px_rgba(0,0,0,.05),0_16px_40px_rgba(0,0,0,.08)]" role="group" aria-label="A chat in Claude: asking it to run an automation in takewon">
       <div className="flex items-center justify-between px-5 pt-4 text-[13px] text-[var(--mute)]">
-        <span>Example chat</span>
+        <span className="flex items-center gap-2 font-semibold text-[var(--ink)] [&_svg]:size-4">
+          <BrandIcon icon={siClaude} />
+          Claude
+        </span>
         {step !== "ask" && (
           <button type="button" onClick={reset} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2 py-1 hover:bg-[var(--panel)] hover:text-[var(--ink)]">
             <RotateCcw className="size-3.5" aria-hidden="true" />
