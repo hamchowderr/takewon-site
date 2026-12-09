@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Download } from "lucide-react";
+import { Container, Download, Globe, HardDrive, KeyRound, Server } from "lucide-react";
 import { siAnthropic, siApple, siBackblaze, siCloudflare, siDigitalocean, siDocker, siGoogle, siLinux, siMinio } from "simple-icons";
 import { BrandIcon, FileLogo } from "@/components/brand/Logo";
 import { DownloadForYou } from "@/components/install/DownloadForYou";
 import { InstallWays } from "@/components/install/InstallWays";
+import { DockerCheck, DomainRow, LogoPills, MachineTiles } from "@/components/install/InstallNeeds";
+import { Editions } from "@/components/install/Editions";
+import { FeatureBento, Stage, type BentoItem } from "@/components/product/FeatureBento";
 import { ProductHero, ProductMore, productMetadata } from "@/components/ProductPage";
 import { EarlyAccess } from "@/components/sections/EarlyAccess";
 import { FAQ, Faq } from "@/components/sections/Faq";
@@ -23,37 +26,81 @@ const SYSTEMS: { os: Os; name: string; mark: React.ReactNode; needs: string }[] 
   { os: "linux", name: "Linux", mark: <BrandIcon icon={siLinux} mono />, needs: "Docker Engine with the Compose plugin" },
 ];
 
-/** What to have ready besides the computer, from What you need. */
-const READY = [
+const STORAGE = [
+  { name: "Cloudflare R2", mark: <BrandIcon icon={siCloudflare} /> },
+  { name: "AWS S3", mark: <FileLogo name="aws" /> },
+  { name: "DigitalOcean Spaces", mark: <BrandIcon icon={siDigitalocean} /> },
+  { name: "Backblaze B2", mark: <BrandIcon icon={siBackblaze} /> },
+  { name: "MinIO", mark: <BrandIcon icon={siMinio} /> },
+];
+const MODELS = [
+  { name: "Anthropic", mark: <BrandIcon icon={siAnthropic} /> },
+  { name: "OpenAI", mark: <FileLogo name="chatgpt" /> },
+  { name: "Google", mark: <BrandIcon icon={siGoogle} /> },
+];
+
+/** What it needs, from What you need: the computer, then what to have ready. */
+const NEEDS: BentoItem[] = [
   {
-    title: "A storage bucket",
-    body: "Every upload and finished file is kept there.",
-    marks: [
-      { name: "Cloudflare R2", mark: <BrandIcon icon={siCloudflare} /> },
-      { name: "AWS S3", mark: <FileLogo name="aws" /> },
-      { name: "DigitalOcean Spaces", mark: <BrandIcon icon={siDigitalocean} /> },
-      { name: "Backblaze B2", mark: <BrandIcon icon={siBackblaze} /> },
-      { name: "MinIO", mark: <BrandIcon icon={siMinio} /> },
-    ],
+    name: "A computer that stays on",
+    description: "Your own computer or a server. The smallest size runs it for one person; the larger size is for a team.",
+    href: "/docs/self-hosting/requirements",
+    cta: "Everything it needs",
+    Icon: Server,
+    wide: true,
+    background: (
+      <Stage>
+        <MachineTiles machine={MACHINE} />
+      </Stage>
+    ),
   },
   {
-    title: "A key for the agent's model",
-    body: "Anthropic by default, or OpenAI or Google. Plain editing steps use no AI.",
-    marks: [
-      { name: "Anthropic", mark: <BrandIcon icon={siAnthropic} /> },
-      { name: "OpenAI", mark: <FileLogo name="chatgpt" /> },
-      { name: "Google", mark: <BrandIcon icon={siGoogle} /> },
-    ],
+    name: "Docker",
+    description: "The app checks for it and says how to fix what falls short.",
+    href: "/docs/self-hosting/install",
+    cta: "How the app installs",
+    Icon: Container,
+    background: (
+      <Stage>
+        <DockerCheck mark={<BrandIcon icon={siDocker} />} />
+      </Stage>
+    ),
   },
   {
-    title: "A domain",
-    body: "On Cloudflare, so the app can make a free tunnel, or web addresses of your own.",
-    marks: [{ name: "Cloudflare", mark: <BrandIcon icon={siCloudflare} /> }],
+    name: "A storage bucket",
+    description: "Every upload and finished file is kept there.",
+    href: "/docs/self-hosting/requirements",
+    cta: "Storage that works",
+    Icon: HardDrive,
+    background: (
+      <Stage>
+        <LogoPills label="Storage that works" marks={STORAGE} />
+      </Stage>
+    ),
   },
   {
-    title: "Docker",
-    body: "The app checks for it and says how to fix what falls short.",
-    marks: [{ name: "Docker", mark: <BrandIcon icon={siDocker} /> }],
+    name: "A key for the agent's model",
+    description: "Anthropic by default, or OpenAI or Google. Plain editing steps use no AI.",
+    href: "/docs/self-hosting/requirements",
+    cta: "Models that work",
+    Icon: KeyRound,
+    background: (
+      <Stage>
+        <LogoPills label="Models that work" marks={MODELS} />
+      </Stage>
+    ),
+  },
+  {
+    name: "A domain",
+    description: "On Cloudflare, so the app can make a free tunnel, or web addresses of your own.",
+    href: "/docs/self-hosting/requirements",
+    cta: "Set up a domain",
+    Icon: Globe,
+    background: (
+      <Stage>
+        <DomainRow mark={<BrandIcon icon={siCloudflare} />} />
+      </Stage>
+    ),
   },
 ];
 
@@ -145,80 +192,15 @@ export default async function InstallProductPage() {
         </div>
       </section>
 
-      <section data-clip="Needs" className="fp-own" aria-labelledby="needs-title">
-        <div className="wrap grid gap-10 lg:grid-cols-[6fr_5fr] lg:gap-16">
-          <div>
-            <h2 id="needs-title" className="pp-h2 mb-3">
-              What it needs
-            </h2>
-            <p className="mb-6 text-[17px] text-[var(--soft)]">The same for your own computer or a server. Nothing else should run on it.</p>
-            <table className="w-full border-collapse text-left text-[16px] [font-variant-numeric:tabular-nums]" aria-label="The computer it needs">
-              <thead>
-                <tr className="text-[14px] text-[var(--soft)]">
-                  <th scope="col" className="pb-3 font-semibold">
-                    <span className="sr-only">Part</span>
-                  </th>
-                  <th scope="col" className="pb-3 font-semibold">
-                    Smallest
-                  </th>
-                  <th scope="col" className="pb-3 font-semibold">
-                    For a team
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {MACHINE.map((row) => (
-                  <tr key={row.part} className="[&>*]:bg-[var(--panel)] [&>*]:py-4 [&>*:first-child]:rounded-l-2xl [&>*:first-child]:pl-5 [&>*:last-child]:rounded-r-2xl [&>*:last-child]:pr-5 [&>*]:border-y-[6px] [&>*]:border-white">
-                    <th scope="row" className="font-semibold text-[var(--ink)]">
-                      {row.part}
-                    </th>
-                    <td className="text-[var(--ink)]">{row.smallest}</td>
-                    <td className="text-[var(--ink)]">{row.team}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="mt-4 text-[15px] text-[var(--soft)]">
-              Everything is listed in{" "}
-              <Link className="underline underline-offset-4" href="/docs/self-hosting/requirements">
-                What you need
-              </Link>
-              .
-            </p>
-          </div>
-          <div>
-            <h3 className="mb-5 text-[19px] font-semibold text-[var(--ink)] lg:mt-3">Have these ready</h3>
-            <ul className="m-0 grid list-none gap-6 p-0">
-              {READY.map((r) => (
-                <li key={r.title} className="grid gap-1.5">
-                  <span className="text-[16px] font-semibold text-[var(--ink)]">{r.title}</span>
-                  <span className="text-[15px] leading-[1.5] text-[var(--soft)]">{r.body}</span>
-                  <span className="mt-1 flex flex-wrap items-center gap-4">
-                    {r.marks.map((m) => (
-                      <span key={m.name} role="img" aria-label={m.name} title={m.name} className="flex size-6 items-center justify-center [&_img]:h-6 [&_img]:w-auto [&_svg]:size-6">
-                        {m.mark}
-                      </span>
-                    ))}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
+      <FeatureBento id="needs" clip="Needs" title="What it needs" lede="The same for your own computer or a server. Nothing else should run on it." items={NEEDS} tone="var(--panel)" />
 
-      <section data-clip="Editions" className="uc-without" aria-labelledby="pp-editions-title">
+      <section data-clip="Editions" id="editions" aria-labelledby="editions-title" className="py-[clamp(40px,6vw,80px)]">
         <div className="wrap">
-          <h2 id="pp-editions-title">Free to run, with Business for teams</h2>
-          <p>
-            takewon is source-available. The free Community edition runs every editing step, automations, webhooks and the agent, for one person per
-            team. Business adds team members, more than one team, approvals and client review.
-          </p>
-          <div className="uc-ctas">
-            <Link className="btn" href="/pricing">
-              Compare Editions
-            </Link>
-          </div>
+          <h2 id="editions-title" className="max-w-[24ch] text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.1] tracking-[-0.03em] text-balance">
+            Free to run, with Business for teams
+          </h2>
+          <p className="mt-3 max-w-[60ch] text-[17px] leading-relaxed text-pretty text-[var(--soft)]">takewon is source-available. Both editions run the same app on your own machine.</p>
+          <Editions />
         </div>
       </section>
 

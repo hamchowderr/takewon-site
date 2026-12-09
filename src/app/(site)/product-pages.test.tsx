@@ -135,7 +135,16 @@ describe("the Product pages", () => {
     expect(container).toHaveTextContent("Version 0.1.213 · December 8, 2026");
     expect(within(screen.getByRole("tablist", { name: "Ways to install" })).getAllByRole("tab").map((t) => t.getAttribute("aria-label"))).toEqual(["Desktop app", "A server you own", "Your AI agent"]);
     expect(screen.getByRole("list", { name: "What the desktop app does" }).querySelectorAll("li")).toHaveLength(5);
-    expect(screen.getByRole("table", { name: "The computer it needs" })).toHaveTextContent("8 GB");
+    // Chowderr 2026-12-09: "What it needs" and "Have these ready" were "so ugly": one bento grid with a picture per need
+    expect(screen.getByRole("list", { name: "The computer it needs" })).toHaveTextContent("8 GB");
+    const needs = screen.getByRole("heading", { name: "What it needs", level: 2 }).closest("section")!;
+    expect(needs.querySelectorAll("[data-bento-card]")).toHaveLength(5);
+    // the editions side by side, Business never named after the licence key
+    const community = screen.getByRole("article", { name: "Community" });
+    const business = screen.getByRole("article", { name: "Business" });
+    expect(within(community).getByRole("link", { name: "Download Free" })).toHaveAttribute("href", "#download");
+    expect(within(business).getByRole("link", { name: "Compare Editions" })).toHaveAttribute("href", "/pricing");
+    expect(within(community).getAllByRole("listitem")).toHaveLength(within(business).getAllByRole("listitem").length);
     for (const name of ["Cloudflare R2", "AWS S3", "Anthropic", "Docker"]) expect(screen.getAllByRole("img", { name }).length).toBeGreaterThan(0);
     expect(container.querySelector('a[href="/docs/self-hosting/install"]')).not.toBeNull();
     expect(container.textContent).not.toMatch(/no server (required|needed)|licence key adds/i);
