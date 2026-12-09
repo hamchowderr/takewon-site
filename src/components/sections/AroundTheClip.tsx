@@ -98,7 +98,7 @@ const CLIP_TILES: Tile[] = [
     icon: <MovingIcon icon={PlayerIcon} size={18} trigger=".tile" inView />,
     body: "One step writes chapters and show notes you can paste into a YouTube description. Another picks the strongest moments as clips, each starting and ending on whole words. Picking uses AI once per video; the cutting is plain editing.",
     video: "moments",
-    alt: "Screen recording: an automation with Chapters and show notes and Best moments steps runs on an interview, then shows four chapters with notes and three vertical clips.",
+    alt: "Screen recording: an automation with Chapters and show notes and Best moments steps runs on an interview, then shows five chapters with notes and five vertical clips, each with a virality score.",
   },
   {
     id: "follow",
@@ -114,7 +114,7 @@ const CLIP_TILES: Tile[] = [
     icon: <MovingIcon icon={Stack3Icon} size={18} trigger=".tile" inView />,
     body: "When no ready-made step does what you need, describe it. The agent writes the step, tries it on one of your files, saves it for your team and adds it to an automation. From then on it runs on every video with no AI used.",
     video: "steps",
-    alt: "Screen recording: someone asks the agent for a step that draws a progress bar along the bottom of a video. The agent writes it, tries it on Crew interview, saves it for the team, then adds it to the Clips from new recordings automation after Caption video.",
+    alt: "Screen recording: someone asks the agent for a step that draws a thin frame in the brand colour around a video. The agent writes it, tries it on Crew interview and saves it for the team, then builds an automation that captions a video and adds the frame, and tries it.",
   },
   {
     id: "mcp",

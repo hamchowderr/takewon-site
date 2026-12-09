@@ -142,7 +142,7 @@ export const SHOWCASE: { video: string; title: string; body: string; alt: string
     video: "steps",
     title: "Ask the agent for your own",
     body: "Describe what you need. The agent builds it, tries it on your file and adds it to an automation.",
-    alt: "Screen recording: someone asks the agent for a step that draws a progress bar along the bottom of a video. The agent writes it, tries it on Crew interview, saves it for the team, then adds it to an automation.",
+    alt: "Screen recording: someone asks the agent for a step that draws a thin frame in the brand colour around a video. The agent writes it, tries it on Crew interview and saves it for the team, then builds an automation that captions a video and adds the frame, and tries it.",
   },
   {
     video: "library",
@@ -202,7 +202,7 @@ export function BetaHero() {
         </ul>
         <PlatformStrip />
         <HeroParallax>
-          <FeatureVideo dir="" name="agent-builds" label="Screen recording: someone describes a job to the agent, and it builds the automation from plain editing steps." />
+          <FeatureVideo dir="" name="agent-builds" label="Screen recording: someone asks the agent for TikTok clips with captions and the team logo from each new interview. The agent builds the automation from plain editing steps, tries it on Meet Zena Cardman and opens it." />
         </HeroParallax>
         <p className="beta-stage-cap">Describe a job once. The agent builds the automation, and plain editing runs it on every upload.</p>
       </div>
