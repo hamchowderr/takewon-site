@@ -5,7 +5,7 @@ const PAGES: [string, string, string][] = [
   ["/features", "Build it once. Every recording runs by itself.", "Features"],
   ["/how-it-works", "From a recording to clips for every feed", "How It Works"],
   ["/ai-apps", "Run takewon from inside your AI app", "Use from AI Apps"],
-  ["/install", "Runs on your own computer, or on a server you own", "Install on Your Computer"],
+  ["/install", "Install takewon", "Install on Your Computer"],
 ];
 
 for (const [path, h1] of PAGES) {
