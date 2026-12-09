@@ -8,7 +8,7 @@ import { InstallWays } from "@/components/install/InstallWays";
 import { DockerCheck, DomainRow, LogoPills, MachineTiles } from "@/components/install/InstallNeeds";
 import { Editions } from "@/components/install/Editions";
 import { FeatureBento, Stage, type BentoItem } from "@/components/product/FeatureBento";
-import { ProductHero, ProductMore, productMetadata } from "@/components/ProductPage";
+import { ProductHero, productMetadata } from "@/components/ProductPage";
 import { EarlyAccess } from "@/components/sections/EarlyAccess";
 import { FAQ, Faq } from "@/components/sections/Faq";
 import { MACHINE } from "@/lib/docs";
@@ -205,7 +205,6 @@ export default async function InstallProductPage() {
       </section>
 
       <Faq items={FAQ.filter((f) => QUESTIONS.includes(f.q))} />
-      <ProductMore href={PATH} />
       <EarlyAccess />
     </>
   );
