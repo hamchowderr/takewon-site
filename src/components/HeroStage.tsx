@@ -24,10 +24,10 @@ export const STAGE = [
     caption: "An approval step pauses the run until the right person on the team says yes.",
   },
   {
-    id: "outputs",
-    tab: "Outputs",
-    video: "/media/outputs.mp4",
-    poster: "/media/outputs.jpg",
+    id: "recently-made",
+    tab: "Recently Made",
+    video: "/media/recently-made.mp4",
+    poster: "/media/recently-made.jpg",
     caption: "Every clip lands in your own storage, grouped by the run that made it.",
   },
   {

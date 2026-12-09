@@ -136,7 +136,7 @@ export const SHOWCASE: { video: string; title: string; body: string; alt: string
     video: "runs",
     title: "Watch it run by itself",
     body: "A new upload starts the run, and each step lights up as it finishes, with nobody at the desk.",
-    alt: "Screen recording: Space interviews.mp4 is uploaded, the Clips for social run starts by itself, cuts 3 clips, captions them and pauses for approval. Sped up while it works.",
+    alt: "Screen recording: Crew interview.mp4 is uploaded, the Clips For Social run starts by itself, cuts an Instagram Reels clip and captions it, then starts the Brand Every Clip automation that follows it.",
   },
   {
     video: "steps",
@@ -148,7 +148,7 @@ export const SHOWCASE: { video: string; title: string; body: string; alt: string
     video: "library",
     title: "Find any moment by what was said",
     body: "Every upload gets a transcript, so the library finds the exact second something was said.",
-    alt: "Screen recording: the Library is searched for the word history, the result opens the video at the moment it was said, then it gets five stars and two tags.",
+    alt: "Screen recording: the Library is searched for the word oceanography, the result opens the video at the moment it was said, then it gets five stars and two tags.",
   },
   {
     video: "review",
@@ -160,7 +160,7 @@ export const SHOWCASE: { video: string; title: string; body: string; alt: string
     video: "editors",
     title: "Finish it in your editor",
     body: "Timelines for Premiere Pro, DaVinci Resolve and Final Cut Pro, plus CapCut-ready clips.",
-    alt: "Screen recording: a finished run's Open in editor window with timelines for Premiere Pro, DaVinci Resolve and Final Cut Pro, and the finished clips for CapCut.",
+    alt: "Screen recording: a finished run's Open in editor window with timelines for Premiere Pro, DaVinci Resolve and Final Cut Pro, and the finished clips to download.",
   },
 ];
 

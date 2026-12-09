@@ -26,7 +26,7 @@ export const FEATURE_ROWS: StoryRow[] = [
     body: "Once it is on, an automation starts on its own when a file is uploaded, lands in a watched folder, a schedule comes round or another tool calls it. Plain editing steps do the work, so nothing is billed per video.",
     points: ["Starts from an upload, a folder, a schedule or a webhook", "Watch each step finish, or come back to a list of what happened", "Comes with its own automation builder, made for content"],
     video: "runs",
-    alt: "Screen recording: Space interviews.mp4 is uploaded, the Clips for social run starts by itself, cuts 3 clips, captions them and pauses for approval. Sped up while it works.",
+    alt: "Screen recording: Crew interview.mp4 is uploaded, the Clips For Social run starts by itself, cuts an Instagram Reels clip and captions it, then starts the Brand Every Clip automation that follows it.",
     extra: (
       <ul className="logo-chips" aria-label="Outside platforms">
         <li>
@@ -53,7 +53,7 @@ export const FEATURE_ROWS: StoryRow[] = [
     body: "The repeatable work happens automatically. Anything that still needs a human opens in your editing app with every cut adjustable, or goes to your editor already trimmed, captioned and labelled.",
     points: ["Timelines for Premiere Pro, DaVinci Resolve and Final Cut Pro", "CapCut-ready clip packs", "Caption files and the finished clips in one download"],
     video: "editors",
-    alt: "Screen recording: a finished run's Open in editor window with timelines for Premiere Pro, DaVinci Resolve and Final Cut Pro, and the finished clips for CapCut.",
+    alt: "Screen recording: a finished run's Open in editor window with timelines for Premiere Pro, DaVinci Resolve and Final Cut Pro, and the finished clips to download.",
     extra: (
       <ul className="logo-chips" aria-label="Editors it exports to">
         <li>

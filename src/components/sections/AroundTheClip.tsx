@@ -34,7 +34,7 @@ const HAND_TILES: Tile[] = [
     icon: <MovingIcon icon={PaintIcon} size={18} trigger=".tile" inView />,
     body: "Logo, colour, font and music are saved in settings and used by every step that needs them. No step ever asks again.",
     video: "brand",
-    alt: "Screen recording: the logo, brand colour and theme music are saved in Settings, then the Add a logo step shows it is handled for you.",
+    alt: "Screen recording: the Brand page with the team's logo, colours, fonts and caption kits, then the Add a logo step in an automation shows the logo is handled for you.",
   },
   {
     id: "files",
@@ -42,7 +42,7 @@ const HAND_TILES: Tile[] = [
     icon: <MovingIcon icon={LayersIcon} size={18} trigger=".tile" inView />,
     body: "Every upload and every output is filed in your bucket, with its length, picture size and the run that made it. Every team starts with the same folders, and clips made for a platform go in that platform's folder.",
     video: "files",
-    alt: "Screen recording: a new TikTok clips folder is made in the Files screen, a captioned clip is renamed and moved into it.",
+    alt: "Screen recording: a new TikTok folder is made in the Files screen, a finished clip is renamed and moved into it.",
   },
   {
     id: "alerts",
@@ -50,7 +50,7 @@ const HAND_TILES: Tile[] = [
     icon: <MovingIcon icon={RefreshIcon} size={18} trigger=".tile" inView />,
     body: "If the editing engine is busy or offline, the step waits and tries again. If it still fails you get an alert saying what went wrong.",
     video: "alerts",
-    alt: "Screen recording: the editing engine is offline, the step waits and tries again twice, then the run fails, and the Inbox in the side menu says what went wrong. Sped up while it waits.",
+    alt: "Screen recording: a run sends its clips to an n8n address that cannot be reached, the step tries 4 times, then the run fails, and the Inbox in the side menu says what went wrong. Sped up while it waits.",
   },
   {
     id: "schedule",
@@ -82,7 +82,7 @@ const CLIP_TILES: Tile[] = [
     icon: <MovingIcon icon={FileDescriptionIcon} size={18} trigger=".tile" inView />,
     body: "The library holds every upload and everything your automations made. Files are transcribed once on your own computer or server, so you can search the words, jump to the moment, and tag, star and sort what you keep.",
     video: "library",
-    alt: "Screen recording: the Library is searched for the word history, the result opens the video at the moment it was said, then it gets five stars and two tags.",
+    alt: "Screen recording: the Library is searched for the word oceanography, the result opens the video at the moment it was said, then it gets five stars and two tags.",
   },
   {
     id: "calendar",
