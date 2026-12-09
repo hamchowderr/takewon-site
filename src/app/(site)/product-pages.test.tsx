@@ -35,15 +35,12 @@ describe("the Product pages", () => {
     ["how-it-works", "From a recording to clips for every feed", "How It Works"],
     ["ai-apps", "Run takewon from inside your AI app", "Use from AI Apps"],
     ["install", "Runs on your own computer, or on a server you own", "Install on Your Computer"],
-  ])("/%s has its headline, its place in the menu, the beta form and the other product pages", async (dir, h1, label) => {
+  ])("/%s has its headline, its place in the menu, and the beta form", async (dir, h1, label) => {
     const { default: Page } = await LOAD[dir]!();
     const { container } = render(<Page />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(h1);
     expect(container.querySelector(".uc-eyebrow")).toHaveTextContent(`Product/${label}`);
     expect(container.querySelector("#early")).not.toBeNull();
-    const more = screen.getByRole("region", { name: "More about takewon" });
-    const hrefs = within(more).getAllByRole("link").map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual(PRODUCT.map((i) => i.href).filter((h) => h !== `/${dir}`));
   });
 
   // Chowderr 2026-12-02: "Did you look at n8n pages?" Features follows n8n's Build, Run and Govern parts
@@ -98,15 +95,36 @@ describe("the Product pages", () => {
   });
 
   // laid out like n8n's MCP page: the old way, now, rows, connect steps, flow, questions
-  it("/ai-apps has the old way, the apps, the connect steps, the flow, every tool group and its own questions", async () => {
+  // Chowderr 2026-12-09: rebuilt from registry components (Magic UI Animated Beam, Vercel AI Elements)
+  it("/ai-apps has the apps flow, the old way, an example chat, every tool group and its own questions", async () => {
     const { default: Page } = await LOAD["ai-apps"]!();
-    const { container } = render(<Page />);
+    render(<Page />);
     expect(screen.getByRole("link", { name: "View the Setup Guide" })).toHaveAttribute("href", "/docs/ai-apps");
-    expect(screen.getByRole("list", { name: "Works with" }).textContent).toContain("ChatGPT");
-    expect(container.querySelectorAll("#before-title ~ .fp-cards li, section[aria-labelledby='before-title'] .fp-cards > li")).toHaveLength(3);
-    expect(container.querySelectorAll(".pp-flow li")).toHaveLength(5);
-    for (const t of MCP_TOOLS) expect(screen.getByRole("heading", { name: t.group, level: 3 })).toBeInTheDocument();
+    const flow = screen.getByRole("group", { name: /connect to takewon/ });
+    for (const app of ["Claude", "ChatGPT", "Cursor", "Claude Code", "n8n", "Uploads", "Review"]) expect(within(flow).getByRole("img", { name: app })).toBeInTheDocument();
+    const before = document.getElementById("before")!;
+    expect(within(before).getAllByRole("heading", { level: 3 })).toHaveLength(3);
+    const chat = screen.getByRole("group", { name: /An example chat/ });
+    expect(within(chat).getByText("Run my captions automation on my latest upload.")).toBeInTheDocument();
+    expect(within(chat).getByText("Awaiting Approval")).toBeInTheDocument();
+    for (const t of MCP_TOOLS) {
+      expect(screen.getByRole("heading", { name: t.group, level: 3 })).toBeInTheDocument();
+      expect(within(screen.getByRole("list", { name: t.group })).getAllByRole("listitem")).toHaveLength(t.items.length);
+    }
     expect(screen.getByText("Do I need an API key?")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "More about takewon" })).toBeNull();
+  });
+
+  it("/ai-apps example chat runs only after the visitor says yes, and nothing runs on no", async () => {
+    const { AskDemo } = await import("@/components/product/AskDemo");
+    render(<AskDemo />);
+    fireEvent.click(screen.getByRole("button", { name: "Run it" }));
+    expect(screen.getByText("You said yes, so takewon started the run.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText(/It made 3 clips/)).toBeInTheDocument(), { timeout: 4000 });
+    fireEvent.click(screen.getByRole("button", { name: "Start over" }));
+    fireEvent.click(screen.getByRole("button", { name: "No" }));
+    expect(screen.getByText("You said no, so nothing ran.")).toBeInTheDocument();
+    expect(screen.queryByText(/It made 3 clips/)).toBeNull();
   });
 
   it("/ai-apps shows one app's connect steps at a time, from the same list the docs use", async () => {

@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { siClaude, siCursor } from "simple-icons";
-import { FeatureVideo } from "@/components/FeatureVideo";
-import { ProductHero, ProductMore, productMetadata } from "@/components/ProductPage";
-import { Reveal } from "@/components/Reveal";
-import { ChatGptMark } from "@/components/brand/AppLogos";
-import { BrandIcon, FileLogo } from "@/components/brand/Logo";
+import { Play, BookOpen, ClipboardPaste, Eye, Hammer, MessageSquareText, Search, ShieldCheck, Coins } from "lucide-react";
+import { ProductHero, productMetadata } from "@/components/ProductPage";
+import { AppsFlow } from "@/components/product/AppsFlow";
+import { AskDemo } from "@/components/product/AskDemo";
 import { ConnectTabs } from "@/components/product/ConnectTabs";
-import { AROUND_TILES } from "@/components/sections/AroundTheClip";
 import { EarlyAccess } from "@/components/sections/EarlyAccess";
 import { Faq } from "@/components/sections/Faq";
+import { FeatureItems, type FeatureItem } from "@/components/sections/FeatureItems";
+import { Badge } from "@/components/ui/badge";
 import { MCP_URL } from "@/lib/contact";
 import { MCP_TOOLS } from "@/lib/mcp-tools";
 
@@ -17,43 +16,29 @@ const PATH = "/ai-apps";
 const LEDE =
   "Ask Claude, ChatGPT, Cursor or any app that connects to remote MCP servers to run your automations, check how a run went or build a new automation. takewon does the work and the app shows you the result.";
 
-/** The apps with their own setup steps in the docs. */
-const AI_APPS = [
-  { name: "Claude", mark: <BrandIcon icon={siClaude} /> },
-  { name: "ChatGPT", mark: <ChatGptMark /> },
-  { name: "Cursor", mark: <BrandIcon icon={siCursor} /> },
-  { name: "Claude Code", mark: <BrandIcon icon={siClaude} /> },
-  { name: "n8n", mark: <FileLogo name="n8n" size={22} /> },
+const icon = "size-5 stroke-[1.5]";
+
+/** The old way, in three items, the way n8n opens its MCP page. */
+const BEFORE: FeatureItem[] = [
+  { icon: <ClipboardPaste className={icon} />, title: "Two apps, one job", body: "You plan the edit in your AI app, then do it again by hand in the editor." },
+  { icon: <Eye className={icon} />, title: "The AI can't see your work", body: "It doesn't know your uploads, your automations or how the last run went, so you paste them in." },
+  { icon: <Coins className={icon} />, title: "Tokens on every cut", body: "Editing with an AI assistant spends tokens on every cut, on every video." },
 ];
 
-/** The old way, in three cards, the way n8n opens its MCP page. */
-const BEFORE = [
-  ["Two apps, one job", "You plan the edit in your AI app, then do it again by hand in the editor."],
-  ["The AI can't see your work", "It doesn't know your uploads, your automations or how the last run went, so you paste them in."],
-  ["Tokens on every cut", "Editing with an AI assistant spends tokens on every cut, on every video."],
-];
-
-/** Rows of what it does, each with the facts the docs give. */
+/** What it does, each with the facts the docs give. */
 const ROWS = [
-  {
-    title: "Ask in plain words",
-    body: "Run an automation on your latest upload, ask how a run went, or see what is waiting for your review. The finished files come back as links, and play in the chat where the app supports it.",
-  },
-  {
-    title: "Build automations from the chat",
-    body: "Describe an automation and the app saves it as a draft. Nothing runs until it is published, and it then runs on every new upload with plain editing steps, no AI on each video.",
-  },
-  {
-    title: "It asks before it changes anything",
-    body: "Before anything that changes, switches, starts, sends or decides something, the app asks you to confirm. It acts as you, in the one team you picked, and can't reach anything your account can't.",
-  },
+  { icon: <MessageSquareText className="size-5" />, title: "Ask in plain words", body: "Run an automation on your latest upload, ask how a run went, or see what is waiting for your review. The finished files come back as links." },
+  { icon: <Hammer className="size-5" />, title: "Build automations from the chat", body: "Describe an automation and the app saves it as a draft. Nothing runs until it is published, and then every new upload runs on plain editing steps, with no AI on each video." },
+  { icon: <ShieldCheck className="size-5" />, title: "It asks before it changes anything", body: "Before it starts, changes, sends or decides anything, the app asks you to confirm. It acts as you, in the one team you picked." },
 ];
 
-/** Asks from the docs, shown together under the three rows. */
-const ASKS = ["Run my captions automation on my latest upload.", "How did that run go?", "Is anything waiting for my review?", "Build an automation that adds captions and a vertical crop to every new upload."];
-
-/** From one ask to finished files, as the docs describe a run. */
-const FLOW = ["You ask in your AI app", "It shows what it will do and asks you to confirm", "takewon runs the automation on your upload", "Clips wait in Review if the automation has an approval step", "The finished files come back as links"];
+const GROUP_ICON: Record<string, React.ReactNode> = {
+  "Look things up": <Search className="size-5" />,
+  "Make and change": <Hammer className="size-5" />,
+  "Run and review": <Play className="size-5" />,
+  Storyboards: <BookOpen className="size-5" />,
+  "Carousels and help": <MessageSquareText className="size-5" />,
+};
 
 const QUESTIONS = [
   { q: "Do I need an API key?", a: "No. Every app signs in to takewon as you, with the same sign-in you use in the dashboard. There are no API keys to make or look after." },
@@ -62,8 +47,6 @@ const QUESTIONS = [
   { q: "How do I remove access?", a: "Under Settings, MCP in the dashboard, every app you allowed is listed. Remove one and it stops working at once." },
 ];
 
-const mcp = AROUND_TILES.find((t) => t.video === "mcp")!;
-
 export const metadata: Metadata = productMetadata("Use from AI Apps", LEDE, PATH);
 
 export default function AiAppsProductPage() {
@@ -71,65 +54,37 @@ export default function AiAppsProductPage() {
     <>
       <ProductHero href={PATH} title="Run takewon from inside your AI app" lede={LEDE} second={{ label: "View the Setup Guide", href: "/docs/ai-apps" }} />
 
-      <section data-clip="Apps" className="fp-own" aria-label="AI apps">
+      <section data-clip="Apps" aria-label="AI apps that work with takewon" className="pb-[clamp(40px,6vw,80px)]">
         <div className="wrap">
-          <ul className="pp-apps" aria-label="Works with">
-            {AI_APPS.map((a) => (
-              <li key={a.name}>
-                {a.mark}
-                {a.name}
-              </li>
-            ))}
-          </ul>
+          <AppsFlow />
+          <p className="mx-auto mt-6 max-w-[52ch] text-center text-[15px] text-[var(--soft)]">Works with Claude, ChatGPT, Cursor, VS Code, Claude Code, n8n and any app that connects to remote MCP servers.</p>
         </div>
       </section>
 
-      <section data-clip="Before" className="fp-own" aria-labelledby="before-title">
-        <div className="wrap">
-          <Reveal className="sec-head">
-            <h2 id="before-title">An AI app on its own can&apos;t see your videos</h2>
-          </Reveal>
-          <ul className="fp-cards fp-cards-3">
-            {BEFORE.map(([t, b]) => (
-              <li key={t}>
-                <h3>{t}</h3>
-                <p>{b}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <FeatureItems id="before" clip="Before" title="An AI app on its own can't see your videos" items={BEFORE} cols={3} tone="var(--panel)" />
 
-      <section data-clip="Now" className="uc-jobs" aria-labelledby="now-title">
-        <div className="wrap">
-          <Reveal className="sec-head">
-            <h2 id="now-title">Now the app works on your takewon</h2>
-            <p className="sec-lead">{mcp.body}</p>
-          </Reveal>
-          <ol className="uc-job-list">
-            <li className="uc-job" style={{ "--tone": "#efecff" } as React.CSSProperties}>
-              <div className="uc-job-stage">
-                <FeatureVideo name={mcp.video} label={mcp.alt} />
-              </div>
-              <div className="uc-job-text">
-                <h3>Connect once</h3>
-                <p>Paste one address into your app and sign in to takewon. The dashboard shows the address and the steps for each app.</p>
-              </div>
-            </li>
-          </ol>
-          <ul className="fp-cards fp-cards-3 pp-rows">
-            {ROWS.map((r) => (
-              <li key={r.title}>
-                <h3>{r.title}</h3>
-                <p>{r.body}</p>
-              </li>
-            ))}
-          </ul>
-          <ul className="pp-asks pp-asks-row" aria-label="Things to ask">
-            {ASKS.map((q) => (
-              <li key={q}>&ldquo;{q}&rdquo;</li>
-            ))}
-          </ul>
+      <section data-clip="Now" aria-labelledby="now-title" className="py-[clamp(48px,7vw,96px)]">
+        <div className="wrap grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+          <div>
+            <h2 id="now-title" className="text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.1] tracking-[-0.03em]">
+              Now the app works on your takewon
+            </h2>
+            <p className="mt-3 max-w-[48ch] text-[17px] text-[var(--soft)]">Connect once, then ask. Try the chat: say yes or no to the run.</p>
+            <ul className="mt-8 flex flex-col gap-6">
+              {ROWS.map((r) => (
+                <li key={r.title} className="flex gap-4">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-ink)]" aria-hidden="true">
+                    {r.icon}
+                  </span>
+                  <div>
+                    <h3 className="font-display text-[1.05rem] text-[var(--ink)]">{r.title}</h3>
+                    <p className="mt-1 text-[15px] leading-relaxed text-[var(--soft)]">{r.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <AskDemo />
         </div>
       </section>
 
@@ -146,27 +101,27 @@ export default function AiAppsProductPage() {
         </div>
       </section>
 
-      <section data-clip="Flow" className="fp-own" aria-labelledby="flow-title">
+      <section data-clip="Tools" aria-labelledby="tools-title" className="py-[clamp(48px,7vw,96px)]">
         <div className="wrap">
-          <h2 id="flow-title">From one ask to finished files</h2>
-          <ol className="pp-flow">
-            {FLOW.map((f) => (
-              <li key={f}>{f}</li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section data-clip="Tools" className="fp-own" aria-labelledby="pp-tools-title">
-        <div className="wrap">
-          <h2 id="pp-tools-title">Everything it can do</h2>
-          <ul className="pp-tools">
+          <h2 id="tools-title" className="text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.1] tracking-[-0.03em]">
+            Everything it can do
+          </h2>
+          <ul className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {MCP_TOOLS.map((t) => (
               <li key={t.group}>
-                <h3>{t.group}</h3>
-                <ul>
-                  {t.items.map(([name]) => (
-                    <li key={name}>{name}</li>
+                <div className="flex items-center gap-3">
+                  <span className="flex size-10 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-ink)]" aria-hidden="true">
+                    {GROUP_ICON[t.group]}
+                  </span>
+                  <h3 className="font-display text-[1.05rem] text-[var(--ink)]">{t.group}</h3>
+                </div>
+                <ul className="mt-4 flex flex-wrap gap-2" aria-label={t.group}>
+                  {t.items.map(([name, what]) => (
+                    <li key={name}>
+                      <Badge variant="secondary" title={what} className="rounded-full px-3 py-1 text-[13px] font-normal">
+                        {name}
+                      </Badge>
+                    </li>
                   ))}
                 </ul>
               </li>
@@ -176,7 +131,6 @@ export default function AiAppsProductPage() {
       </section>
 
       <Faq items={QUESTIONS} />
-      <ProductMore href={PATH} />
       <EarlyAccess />
     </>
   );

@@ -51,3 +51,15 @@ test("on /ai-apps, the connect steps switch from one app to another", async ({ p
   await tabs.getByRole("tab", { name: "ChatGPT" }).click();
   await expect(page.getByRole("tabpanel")).toContainText("Developer mode");
 });
+
+// Chowderr 2026-12-09: AI Apps is built from Vercel AI Elements; the example chat answers the visitor.
+test("on /ai-apps the example chat asks first, then shows the run and its clips", async ({ page }) => {
+  await page.goto("/ai-apps");
+  const chat = page.getByRole("group", { name: /An example chat/ });
+  await chat.scrollIntoViewIfNeeded();
+  await expect(chat.getByText("Awaiting Approval")).toBeVisible();
+  await chat.getByRole("button", { name: "Run it" }).click();
+  await expect(chat.getByText(/It made 3 clips/)).toBeVisible({ timeout: 5000 });
+  await expect(chat.getByText("Completed")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
