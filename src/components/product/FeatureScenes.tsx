@@ -4,9 +4,8 @@ import { Briefcase, CalendarClock, Check, Clock, Compass, FileVideo, FolderInput
 import type { ReactNode } from "react";
 import { useReducedMotion } from "motion/react";
 import { AnimatedList } from "@/components/ui/animated-list";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar";
 import { File, Folder, Tree } from "@/components/ui/file-tree";
-import { AvatarStack } from "@/components/kibo-ui/avatar-stack";
 import { ZoomMark } from "@/components/brand/AppLogos";
 
 const row = "flex w-full items-center gap-3 rounded-xl bg-white px-3.5 py-2.5 text-[14px] shadow-[0_0_0_1px_rgba(0,0,0,.05),0_2px_6px_rgba(0,0,0,.05)]";
@@ -82,31 +81,32 @@ const FACES = [
   { initials: "SL", bg: "#e8f1fb" },
 ];
 
-/** A few teammates as a Kibo UI avatar stack: people, not a person icon. */
-export function Faces({ count = 4, size = 32 }: { count?: number; size?: number }) {
+/** A few teammates as a shadcn Avatar Group, with a count for the rest: people, not a person icon. */
+export function Faces({ count = 3, more, size = "default" }: { count?: number; more?: number; size?: "sm" | "default" | "lg" }) {
   return (
-    <AvatarStack size={size}>
+    <AvatarGroup className="*:data-[slot=avatar]:ring-white">
       {FACES.slice(0, count).map((f) => (
-        <Avatar key={f.initials}>
+        <Avatar key={f.initials} size={size}>
           <AvatarFallback className="text-[12px] font-semibold text-[var(--accent-ink)]" style={{ background: f.bg }}>
             {f.initials}
           </AvatarFallback>
         </Avatar>
       ))}
-    </AvatarStack>
+      {more ? <AvatarGroupCount className="bg-white text-[12px] font-medium text-[var(--ink)] ring-white">+{more}</AvatarGroupCount> : null}
+    </AvatarGroup>
   );
 }
 
 /** Two teams, each with its own people. */
 export function Teams() {
   return (
-    <span className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] font-medium text-[var(--ink)]">
+    <span className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] font-medium text-[var(--ink)]">
       <span className="inline-flex items-center gap-2">
-        <Faces count={3} size={30} />
+        <Faces count={3} more={4} />
         Video team
       </span>
       <span className="inline-flex items-center gap-2">
-        <Faces count={2} size={30} />
+        <Faces count={2} />
         Social team
       </span>
     </span>
@@ -120,7 +120,7 @@ export function Approval() {
   return (
     <div role="group" aria-label="A clip waiting for approval" className="flex w-full max-w-[440px] flex-col gap-3">
       <div className={row}>
-        <Faces count={3} size={28} />
+        <Faces count={3} size="sm" />
         <span className="flex-1 text-[var(--ink)]">Waiting for a yes</span>
         <span className="inline-flex items-center gap-1 text-[13px] text-[var(--soft)]">
           <Clock className="size-3.5" aria-hidden="true" />
@@ -181,7 +181,7 @@ export function ClientPortal() {
         </span>
       </div>
       <div className={row}>
-        <Faces count={2} size={26} />
+        <Faces count={2} size="sm" />
         <span className="flex-1 text-[var(--ink)]">Their deliverables</span>
         <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[#1f7a4d]">
           <Check className="size-3.5" aria-hidden="true" />

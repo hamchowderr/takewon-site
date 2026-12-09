@@ -3,6 +3,10 @@ import type { ElementType, ReactNode } from "react";
 import { BentoCard, BentoGrid } from "@/components/ui/bento-grid";
 import { cn } from "@/lib/utils";
 
+/** The site's look on a Magic UI bento card: its fonts and colours, nothing else changed. */
+export const BENTO_CARD =
+  "bg-white [&_h3]:font-display [&_h3]:text-[1.15rem] [&_h3]:tracking-[-0.01em] [&_h3]:text-[var(--ink)] [&_p]:text-[15px] [&_p]:leading-relaxed [&_p]:text-[var(--soft)] [&_svg.h-12]:text-[var(--accent)] [&_svg.h-12]:stroke-[1.5] [&_a]:text-[var(--accent-ink)]";
+
 export type BentoItem = {
   name: string;
   description: string;
@@ -32,10 +36,7 @@ export function FeatureBento({ id, clip, title, lede, items, tone }: { id: strin
               key={it.name}
               {...it}
               data-bento-card
-              className={cn(
-                "bg-white [&_h3]:font-display [&_h3]:text-[1.15rem] [&_h3]:tracking-[-0.01em] [&_h3]:text-[var(--ink)] [&_p]:text-[15px] [&_p]:leading-relaxed [&_p]:text-[var(--soft)] [&_svg.h-12]:text-[var(--accent)] [&_svg.h-12]:stroke-[1.5] [&_a]:text-[var(--accent-ink)]",
-                wide ? "lg:col-span-2" : "lg:col-span-1",
-              )}
+              className={cn(BENTO_CARD, wide ? "lg:col-span-2" : "lg:col-span-1")}
             />
           ))}
         </BentoGrid>

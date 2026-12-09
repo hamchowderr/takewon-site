@@ -42,8 +42,10 @@ describe("the Product pages", () => {
     expect(container.querySelector(".uc-eyebrow")).toHaveTextContent(`Product/${label}`);
     expect(container.querySelector("#early")).not.toBeNull();
     const more = screen.getByRole("region", { name: "More about takewon" });
-    const hrefs = within(more).getAllByRole("link").map((a) => a.getAttribute("href"));
+    const hrefs = [...new Set(within(more).getAllByRole("link").map((a) => a.getAttribute("href")))];
     expect(hrefs).toEqual(PRODUCT.map((i) => i.href).filter((h) => h !== `/${dir}`));
+    // Chowderr 2026-12-09: the old row of small menu cards was "so ugly"; each page is a card with a real screen of the app
+    expect(more.querySelectorAll("img")).toHaveLength(4);
   });
 
   // Chowderr 2026-12-02: "Did you look at n8n pages?" Features follows n8n's Build, Run and Govern parts.
