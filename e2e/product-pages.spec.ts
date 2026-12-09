@@ -51,3 +51,13 @@ test("on /ai-apps, the connect steps switch from one app to another", async ({ p
   await tabs.getByRole("tab", { name: "ChatGPT" }).click();
   await expect(page.getByRole("tabpanel")).toContainText("Developer mode");
 });
+
+// Chowderr 2026-12-09: picking a step shows that step's own screen of the app.
+test("on /how-it-works, picking a step shows its screen and its words", async ({ page }) => {
+  await page.goto("/how-it-works");
+  const steps = page.getByRole("tablist", { name: "The steps" });
+  await steps.getByRole("tab", { name: /Your automations run/ }).click();
+  await expect(page.getByRole("img", { name: /The Runs page/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Read a run" })).toHaveAttribute("href", "/docs/runs");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

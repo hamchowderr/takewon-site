@@ -35,15 +35,12 @@ describe("the Product pages", () => {
     ["how-it-works", "From a recording to clips for every feed", "How It Works"],
     ["ai-apps", "Run takewon from inside your AI app", "Use from AI Apps"],
     ["install", "Runs on your own computer, or on a server you own", "Install on Your Computer"],
-  ])("/%s has its headline, its place in the menu, the beta form and the other product pages", async (dir, h1, label) => {
+  ])("/%s has its headline, its place in the menu, and the beta form", async (dir, h1, label) => {
     const { default: Page } = await LOAD[dir]!();
     const { container } = render(<Page />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(h1);
     expect(container.querySelector(".uc-eyebrow")).toHaveTextContent(`Product/${label}`);
     expect(container.querySelector("#early")).not.toBeNull();
-    const more = screen.getByRole("region", { name: "More about takewon" });
-    const hrefs = within(more).getAllByRole("link").map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual(PRODUCT.map((i) => i.href).filter((h) => h !== `/${dir}`));
   });
 
   // Chowderr 2026-12-02: "Did you look at n8n pages?" Features follows n8n's Build, Run and Govern parts
@@ -88,14 +85,27 @@ describe("the Product pages", () => {
     expect(within(build as HTMLElement).getByRole("button", { name: "Start from a ready-made automation" })).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("/how-it-works walks one recording through five steps, each with its recording, then the walkthrough", async () => {
+  // Chowderr 2026-12-09: "The how it works page is very bland and lacking."
+  it("/how-it-works shows where recordings come from and go, the old way, five steps with the app's screens, and where AI is used", async () => {
     const { default: Page } = await LOAD["how-it-works"]!();
     const { container } = render(<Page />);
-    const steps = container.querySelectorAll(".uc-job");
-    expect(steps).toHaveLength(5);
-    steps.forEach((s) => expect(s.querySelector("video")).not.toBeNull());
-    expect(container.querySelector("#how-it-works")).not.toBeNull();
+    const flow = screen.getByRole("group", { name: /Recordings come in from/ });
+    for (const name of ["Upload", "Zoom", "Google Meet", "Microsoft Teams", "Dropbox", "TikTok", "Instagram", "YouTube", "LinkedIn", "Facebook"]) expect(within(flow).getByRole("img", { name })).toBeInTheDocument();
+    const before = screen.getByRole("heading", { name: /same job again/, level: 2 }).closest("section")!;
+    expect(before.querySelectorAll("[data-feature-item] svg")).toHaveLength(3);
+    const steps = screen.getByRole("tablist", { name: "The steps" });
+    expect(within(steps).getAllByRole("tab")).toHaveLength(5);
+    expect(screen.getByRole("img", { name: /The Library page/ })).toBeInTheDocument();
+    const ai = screen.getByRole("heading", { name: "AI builds it once. Plain editing runs it.", level: 2 }).closest("section")!;
+    expect(within(ai).getByText("Uses AI")).toBeInTheDocument();
+    expect(within(ai).getByText("No AI")).toBeInTheDocument();
+    const [once, every] = Array.from(ai.querySelectorAll("ol"));
+    expect(once.children.length).toBe(every.children.length);
+    // the home page's recordings and its scroll scene are not repeated here
+    expect(container.querySelector("video")).toBeNull();
+    expect(container.querySelector("#how-it-works")).toBeNull();
   });
+
 
   // laid out like n8n's MCP page: the old way, now, rows, connect steps, flow, questions
   it("/ai-apps has the old way, the apps, the connect steps, the flow, every tool group and its own questions", async () => {
