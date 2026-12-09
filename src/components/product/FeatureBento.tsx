@@ -48,7 +48,7 @@ export function FeatureBento({ id, clip, title, lede, items, tone }: { id: strin
 /** A real screenshot of the app, faded out at the bottom; the card's words sit below it, never on it. */
 export function Shot({ src, alt, width, height, shift = 0, x = 0 }: { src: string; alt: string; width: number; height: number; shift?: number; x?: number }) {
   return (
-    <div className="relative h-[210px] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_70%,transparent)]">
+    <div className="relative h-[230px] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_70%,transparent)]">
       <Image
         src={src}
         alt={alt}
@@ -64,5 +64,5 @@ export function Shot({ src, alt, width, height, shift = 0, x = 0 }: { src: strin
 
 /** A soft panel at the top of a card holding a small working picture (a list, a folder tree, logos). */
 export function Stage({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("relative flex h-[210px] items-center justify-center overflow-hidden px-5 pt-5 [mask-image:linear-gradient(to_bottom,#000_75%,transparent)]", className)}>{children}</div>;
+  return <div className={cn("relative flex h-[230px] items-center justify-center overflow-hidden px-5 pt-5 [mask-image:linear-gradient(to_bottom,#000_75%,transparent)]", className)}>{children}</div>;
 }

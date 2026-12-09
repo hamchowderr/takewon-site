@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import { BellRing, Blocks, Briefcase, Captions, CalendarClock, Clapperboard, Code, Compass, FileStack, FolderTree, HardDrive, KeyRound, LayoutTemplate, MessagesSquare, Palette, Search, Server, ShieldCheck, Timer, Video, Zap } from "lucide-react";
 import { ProductHero, ProductMore, productMetadata } from "@/components/ProductPage";
 import { FeatureBento, Shot, Stage, type BentoItem } from "@/components/product/FeatureBento";
-import { Approval, ChatAlert, ClientPortal, EditorLogos, FilesAndVersions, MeetingApps, RunStarts, TeamFolders, Teams, TourCard } from "@/components/product/FeatureScenes";
+import { ChatAlert, ClientPortal, FilesAndVersions, Teams, TourCard } from "@/components/product/FeatureScenes";
 import { MovingIcon } from "@/components/MovingIcon";
+import { CardClip } from "@/components/product/CardClip";
+import { AROUND_TILES } from "@/components/sections/AroundTheClip";
+import { FEATURE_ROWS } from "@/components/sections/Features";
 import UsersGroupIcon from "@/components/itshover/users-group-icon";
 import { EarlyAccess } from "@/components/sections/EarlyAccess";
 import { FeatureItems, type FeatureItem } from "@/components/sections/FeatureItems";
-import { BrandIcon, FileLogo, icons as brand } from "@/components/brand/Logo";
-import { DiscordMark, GoogleMeetMark, SlackMark, TeamsMark, TelegramMark, ZoomMark } from "@/components/brand/AppLogos";
+import { BrandIcon, FileLogo } from "@/components/brand/Logo";
+import { DiscordMark, SlackMark, TeamsMark, TelegramMark } from "@/components/brand/AppLogos";
 import { siAnthropic, siApple, siBackblaze, siCloudflare, siDigitalocean, siGithub, siGoogle, siHetzner, siHostinger, siMinio, siOpenrouter } from "simple-icons";
 import { Check, Clock, Undo2 } from "lucide-react";
 
@@ -19,6 +22,10 @@ const LEDE =
 /** The app's own screens, as they look today (public/docs). */
 const shot = (name: string, alt: string, h: number, shift?: number, x?: number) => <Shot src={`/docs/${name}.webp`} alt={alt} width={1600} height={h} shift={shift} x={x} />;
 
+/** The app's own screen recordings, by name, with what each one shows. */
+const ALT = new Map([...FEATURE_ROWS, ...AROUND_TILES].map((r) => [r.video, r.alt]));
+const clip = (name: string, focus?: number) => <CardClip name={name} label={ALT.get(name)!} focus={focus} />;
+
 const BUILD: BentoItem[] = [
   {
     name: "Start from a ready-made automation",
@@ -27,7 +34,7 @@ const BUILD: BentoItem[] = [
     cta: "How automations work",
     Icon: LayoutTemplate,
     wide: true,
-    background: shot("new-automation", "The New automation page: ready-made automations sorted into clips and shapes, hooks, captions, audio and delivery.", 1203, 150),
+    background: clip("templates"),
   },
   {
     name: "Every step, tried by hand",
@@ -35,7 +42,7 @@ const BUILD: BentoItem[] = [
     href: "/docs/steps-and-jobs",
     cta: "See the steps",
     Icon: Blocks,
-    background: shot("steps", "The Steps page: video, audio and media steps such as Caption video, Follow the speaker and Split video.", 1203),
+    background: clip("steps"),
   },
   {
     name: "Captions in your look",
@@ -52,15 +59,10 @@ const BUILD: BentoItem[] = [
     cta: "Set up your style",
     Icon: Palette,
     wide: true,
-    background: shot("style-setup", "The Style Setup page: read your look from your website, a brand guide, example videos or four questions.", 513),
+    background: clip("brand"),
   },
 ];
 
-const MEETINGS = [
-  { name: "Zoom", mark: <ZoomMark /> },
-  { name: "Google Meet", mark: <GoogleMeetMark /> },
-  { name: "Microsoft Teams", mark: <TeamsMark /> },
-];
 
 const RUN: BentoItem[] = [
   {
@@ -70,11 +72,7 @@ const RUN: BentoItem[] = [
     cta: "What starts a run",
     Icon: Zap,
     wide: true,
-    background: (
-      <Stage className="items-start">
-        <RunStarts />
-      </Stage>
-    ),
+    background: clip("runs"),
   },
   {
     name: "Meeting recordings come in",
@@ -82,11 +80,7 @@ const RUN: BentoItem[] = [
     href: "/docs/meeting-recordings",
     cta: "Connect a meeting app",
     Icon: Video,
-    background: (
-      <Stage>
-        <MeetingApps logos={MEETINGS} />
-      </Stage>
-    ),
+    background: clip("zoom"),
   },
   {
     name: "Alerts where your team is",
@@ -94,7 +88,7 @@ const RUN: BentoItem[] = [
     href: "/docs/notifications",
     cta: "Set up alerts",
     Icon: BellRing,
-    background: shot("notifications", "The Notifications page: a switch per alert for the inbox, email, Slack, Discord and Telegram.", 1203, 40, 120),
+    background: clip("alerts"),
   },
   {
     name: "On a schedule, in your time zone",
@@ -103,16 +97,10 @@ const RUN: BentoItem[] = [
     cta: "Open the calendar guide",
     Icon: CalendarClock,
     wide: true,
-    background: shot("calendar", "The Calendar page: a month view with posts not yet scheduled and repeating slots beside it.", 1096, 60),
+    background: clip("schedule"),
   },
 ];
 
-const EDITORS = [
-  { name: "Premiere Pro", mark: <FileLogo name="premiere" size={24} /> },
-  { name: "DaVinci Resolve", mark: <BrandIcon icon={brand.resolve} /> },
-  { name: "Final Cut Pro", mark: <FileLogo name="finalcut" size={24} /> },
-  { name: "CapCut", mark: <FileLogo name="capcut" size={24} /> },
-];
 
 const DELIVER: BentoItem[] = [
   {
@@ -121,11 +109,7 @@ const DELIVER: BentoItem[] = [
     href: "/docs/files",
     cta: "See the folders",
     Icon: FolderTree,
-    background: (
-      <Stage className="items-start">
-        <TeamFolders />
-      </Stage>
-    ),
+    background: clip("files"),
   },
   {
     name: "Nothing goes out until someone says yes",
@@ -134,11 +118,7 @@ const DELIVER: BentoItem[] = [
     cta: "How review works",
     Icon: ShieldCheck,
     wide: true,
-    background: (
-      <Stage>
-        <Approval />
-      </Stage>
-    ),
+    background: clip("review"),
   },
   {
     name: "Find any moment by what was said",
@@ -147,7 +127,7 @@ const DELIVER: BentoItem[] = [
     cta: "Search your library",
     Icon: Search,
     wide: true,
-    background: shot("library", "The Library page: every upload and everything made from it, searchable by what was said.", 712, 40),
+    background: clip("library"),
   },
   {
     name: "Finish it in your editor",
@@ -155,11 +135,7 @@ const DELIVER: BentoItem[] = [
     href: "/docs/runs",
     cta: "See a finished run",
     Icon: Clapperboard,
-    background: (
-      <Stage>
-        <EditorLogos logos={EDITORS} />
-      </Stage>
-    ),
+    background: clip("editors"),
   },
 ];
 

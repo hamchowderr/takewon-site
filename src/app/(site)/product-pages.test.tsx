@@ -49,9 +49,9 @@ describe("the Product pages", () => {
   });
 
   // Chowderr 2026-12-02: "Did you look at n8n pages?" Features follows n8n's Build, Run and Govern parts.
-  // Chowderr 2026-12-09: "it repeats the home page", so each part is a bento grid of the app's own
-  // screens and small working pictures, never the home page's recordings.
-  it("/features has Build, Run and Deliver as bento grids of the app's screens, not the home page's recordings", async () => {
+  // Chowderr 2026-12-09: "it repeats the home page", so each part is a bento grid. He then chose
+  // "Play recordings in the cards": Build, Run and Deliver cards loop the app's own screen recordings.
+  it("/features has Build, Run and Deliver as bento grids whose cards play the app's recordings", async () => {
     const { default: Page } = await LOAD.features!();
     const { container } = render(<Page />);
     const parts = Array.from(container.querySelectorAll<HTMLElement>("section[data-bento-part]"));
@@ -64,12 +64,17 @@ describe("the Product pages", () => {
         expect(card.querySelector("img, ul, [role=img], [aria-label]"), `${part.id}: ${card.querySelector("h3")!.textContent}`).not.toBeNull();
       }
     }
-    expect(container.querySelector("video")).toBeNull();
     for (const img of container.querySelectorAll("img[src*='docs']")) expect(img.getAttribute("alt")).not.toBe("");
-    expect(within(parts[0]).getByRole("img", { name: /New automation page/ })).toBeInTheDocument();
-    expect(within(parts[1]).getByLabelText("What starts a run")).toBeInTheDocument();
-    expect(within(parts[2]).getByLabelText("Your team's folders")).toBeInTheDocument();
-    expect(within(parts[2]).getByText("Instagram")).toBeInTheDocument();
+    // 11 of the 12 Build/Run/Deliver cards are recordings; captions stays a still screen
+    const clips = parts.slice(0, 3).flatMap((p) => Array.from(p.querySelectorAll("video")));
+    expect(clips).toHaveLength(11);
+    for (const v of clips) {
+      expect(v.getAttribute("aria-label"), v.getAttribute("src")!).toBeTruthy();
+      expect(v.muted && v.loop && v.hasAttribute("playsinline")).toBe(true);
+      expect(v.getAttribute("poster")).toMatch(/^\/media\/features\/.+\.jpg$/);
+      readFileSync(`public${v.getAttribute("src")}`);
+    }
+    expect(parts[3].querySelector("video")).toBeNull();
   });
 
   it("every /features card links to the guide for it", async () => {
@@ -84,7 +89,7 @@ describe("the Product pages", () => {
     }
   });
 
-  it("/features lists Own on its own band and Also as cards, and names every chat app, editor and storage logo", async () => {
+  it("/features lists Own on its own band and Also as cards, and names every chat app and storage logo", async () => {
     const { default: Page } = await LOAD.features!();
     render(<Page />);
     const own = screen.getByRole("heading", { name: "Yours to run and keep", level: 2 }).closest("section")!;
@@ -106,8 +111,6 @@ describe("the Product pages", () => {
     // Chowderr 2026-12-09: "it has no icons for files or version"
     expect(within(also).getByText("Version 1")).toBeInTheDocument();
     expect(within(also).getByText("Version 2")).toBeInTheDocument();
-    const deliver = document.getElementById("deliver")!;
-    for (const editor of ["Premiere Pro", "DaVinci Resolve", "Final Cut Pro", "CapCut"]) expect(within(deliver).getByText(editor)).toBeInTheDocument();
   });
 
   it("/how-it-works walks one recording through five steps, each with its recording, then the walkthrough", async () => {

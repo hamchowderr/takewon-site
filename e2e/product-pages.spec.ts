@@ -57,3 +57,25 @@ test("on /ai-apps, the connect steps switch from one app to another", async ({ p
   await tabs.getByRole("tab", { name: "ChatGPT" }).click();
   await expect(page.getByRole("tabpanel")).toContainText("Developer mode");
 });
+
+// Chowderr 2026-12-09 chose "Play recordings in the cards": a card's recording plays while it is on
+// screen and pauses when scrolled away; with reduced motion it stays still.
+test("on /features a card's recording plays while on screen and pauses off screen", async ({ page }) => {
+  await page.goto("/features");
+  const clip = page.locator("#run video").first();
+  await clip.scrollIntoViewIfNeeded();
+  await expect.poll(() => clip.evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0), { timeout: 10_000 }).toBe(true);
+  await page.locator("footer").scrollIntoViewIfNeeded();
+  await expect.poll(() => clip.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+  test("on /features the card recordings stay still", async ({ page }) => {
+    await page.goto("/features");
+    const clip = page.locator("#run video").first();
+    await clip.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1500);
+    expect(await clip.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  });
+});
