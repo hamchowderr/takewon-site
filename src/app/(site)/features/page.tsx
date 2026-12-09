@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { BellRing, Blocks, Briefcase, Captions, CalendarClock, Clapperboard, Code, Compass, FileStack, FolderTree, HardDrive, KeyRound, LayoutTemplate, MessagesSquare, Palette, Search, Server, ShieldCheck, Timer, Video, Zap } from "lucide-react";
-import { ProductHero, ProductMore, productMetadata } from "@/components/ProductPage";
+import { ProductHero, productMetadata } from "@/components/ProductPage";
 import { FeatureBento, Shot, Stage, type BentoItem } from "@/components/product/FeatureBento";
 import { ChatAlert, ClientPortal, FilesAndVersions, Teams, TourCard } from "@/components/product/FeatureScenes";
 import { MovingIcon } from "@/components/MovingIcon";
@@ -272,7 +272,6 @@ export default function FeaturesPage() {
       <FeatureBento id="deliver" clip="Deliver" title="Approve it, then send it out" lede="Clips wait for a yes, are filed in your storage, and go into your editor or onto your calendar." items={DELIVER} />
       <FeatureItems id="own" clip="Own" title="Yours to run and keep" items={OWN} tone="#edf2fb" cols={3} />
       <FeatureBento id="also" clip="Also" title="Also in takewon" lede="The rest of what a team needs around the clips." items={ALSO} />
-      <ProductMore href={PATH} />
       <EarlyAccess />
     </>
   );

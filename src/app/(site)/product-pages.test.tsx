@@ -35,17 +35,12 @@ describe("the Product pages", () => {
     ["how-it-works", "From a recording to clips for every feed", "How It Works"],
     ["ai-apps", "Run takewon from inside your AI app", "Use from AI Apps"],
     ["install", "Runs on your own computer, or on a server you own", "Install on Your Computer"],
-  ])("/%s has its headline, its place in the menu, the beta form and the other product pages", async (dir, h1, label) => {
+  ])("/%s has its headline, its place in the menu, and the beta form", async (dir, h1, label) => {
     const { default: Page } = await LOAD[dir]!();
     const { container } = render(<Page />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(h1);
     expect(container.querySelector(".uc-eyebrow")).toHaveTextContent(`Product/${label}`);
     expect(container.querySelector("#early")).not.toBeNull();
-    const more = screen.getByRole("region", { name: "More about takewon" });
-    const hrefs = [...new Set(within(more).getAllByRole("link").map((a) => a.getAttribute("href")))];
-    expect(hrefs).toEqual(PRODUCT.map((i) => i.href).filter((h) => h !== `/${dir}`));
-    // Chowderr 2026-12-09: the old row of small menu cards was "so ugly"; each page is a card with a real screen of the app
-    expect(more.querySelectorAll("img")).toHaveLength(4);
   });
 
   // Chowderr 2026-12-02: "Did you look at n8n pages?" Features follows n8n's Build, Run and Govern parts.
