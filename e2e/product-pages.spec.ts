@@ -33,15 +33,21 @@ for (const [path, , label] of PAGES) {
   });
 }
 
-test("on /features, picking an item shows its recording beside the list on a computer and under it on a phone", async ({ page, isMobile }) => {
+// Chowderr 2026-12-09: the Features page showed the home page's recordings again; its cards now show
+// the app's screens, and nothing overlays anything, so each picture ends above the card's words.
+test("on /features every card's picture sits above its words, and the page never scrolls sideways", async ({ page }) => {
   await page.goto("/features");
-  const build = page.locator("#build");
-  await build.getByRole("button", { name: "Your brand, set once" }).click();
-  // on a phone the item that just closed keeps its recording for its 200ms close animation
-  const video = isMobile ? build.locator("[data-state=open] > [data-slot=accordion-content] .fp-phone-stage video") : build.locator(".fp-stage video");
-  await expect(video).toBeVisible();
-  await expect(video).toHaveAttribute("src", "/media/features/brand.mp4");
-  await expect(build.locator(isMobile ? ".fp-stage" : ".fp-phone-stage").first()).toBeHidden();
+  const cards = page.locator("[data-bento-card]");
+  await expect(cards).toHaveCount(16);
+  for (const card of await cards.all()) {
+    await card.scrollIntoViewIfNeeded();
+    const picture = await card.locator(":scope > div").first().boundingBox();
+    const words = await card.locator("h3").boundingBox();
+    const icon = await card.locator("svg.h-12").boundingBox();
+    expect(picture!.y + picture!.height, (await card.locator("h3").textContent())!).toBeLessThanOrEqual(icon!.y + 1);
+    expect(words!.y).toBeGreaterThan(icon!.y);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 test("on /ai-apps, the connect steps switch from one app to another", async ({ page }) => {

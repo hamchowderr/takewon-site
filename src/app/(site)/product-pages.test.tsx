@@ -46,18 +46,43 @@ describe("the Product pages", () => {
     expect(hrefs).toEqual(PRODUCT.map((i) => i.href).filter((h) => h !== `/${dir}`));
   });
 
-  // Chowderr 2026-12-02: "Did you look at n8n pages?" Features follows n8n's Build, Run and Govern parts
-  it("/features has Build, Run, Deliver and Own parts, each listing what it does with a recording", async () => {
+  // Chowderr 2026-12-02: "Did you look at n8n pages?" Features follows n8n's Build, Run and Govern parts.
+  // Chowderr 2026-12-09: "it repeats the home page", so each part is a bento grid of the app's own
+  // screens and small working pictures, never the home page's recordings.
+  it("/features has Build, Run and Deliver as bento grids of the app's screens, not the home page's recordings", async () => {
     const { default: Page } = await LOAD.features!();
     const { container } = render(<Page />);
-    expect(Array.from(container.querySelectorAll(".fp-label")).map((l) => l.textContent)).toEqual(["Build", "Run", "Deliver", "Own"]);
-    for (const part of container.querySelectorAll("section.fp")) {
-      expect(part.querySelectorAll(".fp-list button").length, part.id).toBeGreaterThanOrEqual(4);
-      expect(part.querySelector(".fp-stage video"), part.id).not.toBeNull();
+    const parts = Array.from(container.querySelectorAll<HTMLElement>("section[data-bento-part]"));
+    expect(parts.map((p) => p.id)).toEqual(["build", "run", "deliver", "also"]);
+    for (const part of parts) {
+      const cards = part.querySelectorAll("[data-bento-card]");
+      expect(cards, part.id).toHaveLength(4);
+      for (const card of cards) {
+        expect(card.querySelector("h3"), part.id).not.toBeNull();
+        expect(card.querySelector("img, ul, [role=img], [aria-label]"), `${part.id}: ${card.querySelector("h3")!.textContent}`).not.toBeNull();
+      }
+    }
+    expect(container.querySelector("video")).toBeNull();
+    for (const img of container.querySelectorAll("img[src*='docs']")) expect(img.getAttribute("alt")).not.toBe("");
+    expect(within(parts[0]).getByRole("img", { name: /New automation page/ })).toBeInTheDocument();
+    expect(within(parts[1]).getByLabelText("What starts a run")).toBeInTheDocument();
+    expect(within(parts[2]).getByLabelText("Your team's folders")).toBeInTheDocument();
+    expect(within(parts[2]).getByText("Instagram")).toBeInTheDocument();
+  });
+
+  it("every /features card links to the guide for it", async () => {
+    const { default: Page } = await LOAD.features!();
+    const { container } = render(<Page />);
+    const links = Array.from(container.querySelectorAll<HTMLAnchorElement>("[data-bento-card] a"));
+    expect(links.length).toBeGreaterThanOrEqual(16);
+    for (const a of links) {
+      const href = a.getAttribute("href")!;
+      expect(href, a.textContent!).toMatch(/^\/docs\//);
+      readFileSync(`content/docs/(using)/${href.slice("/docs/".length)}.mdx`);
     }
   });
 
-  it("/features lists Own on its own band and Also as open items, and names every chat app and storage logo", async () => {
+  it("/features lists Own on its own band and Also as cards, and names every chat app, editor and storage logo", async () => {
     const { default: Page } = await LOAD.features!();
     render(<Page />);
     const own = screen.getByRole("heading", { name: "Yours to run and keep", level: 2 }).closest("section")!;
@@ -65,27 +90,22 @@ describe("the Product pages", () => {
     expect(own.querySelectorAll("[data-slot=item-icon] svg")).toHaveLength(6);
     expect(own.style.background).not.toBe("");
     for (const store of ["Mac", "Windows", "Hostinger", "Hetzner", "Cloudflare R2", "AWS S3", "DigitalOcean Spaces", "Backblaze B2", "MinIO", "GitHub", "Anthropic", "ChatGPT", "Google", "OpenRouter"]) expect(within(own).getByRole("img", { name: store })).toBeInTheDocument();
-    expect(within(own).queryByText("Client review")).toBeNull();
-    expect(within(own).queryByText("Started from anywhere")).toBeNull();
     expect(within(own).getByText(/OpenRouter/)).toBeInTheDocument();
     expect(within(own).getByText(/ChatGPT plan/)).toBeInTheDocument();
-    expect(within(own).queryByText(/runs on your Anthropic key/)).toBeNull();
     for (const chip of ["Approve", "Send Back", "Time Limit"]) expect(within(own).getByText(chip)).toBeInTheDocument();
+    // Chowderr 2026-12-09: team members and teams show people, not one person icon
+    const team = within(own).getByRole("heading", { name: "Team members and teams" }).closest("li")!;
+    expect(within(team).getByText("Video team")).toBeInTheDocument();
+    expect(within(team).getByText("Social team")).toBeInTheDocument();
+    expect(within(team).getAllByText(/^[A-Z]{2}$/).length).toBeGreaterThanOrEqual(5);
     const also = screen.getByRole("heading", { name: "Also in takewon", level: 2 }).closest("section")!;
     expect(within(also).getAllByRole("heading", { level: 3 })).toHaveLength(4);
     for (const app of ["Slack", "Discord", "Microsoft Teams", "Telegram"]) expect(within(also).getByRole("img", { name: app })).toBeInTheDocument();
-  });
-
-  it("picking an item in a part shows its words and its recording", async () => {
-    const { default: Page } = await LOAD.features!();
-    const { container } = render(<Page />);
-    const build = container.querySelector("#build")!;
-    const item = within(build as HTMLElement).getByRole("button", { name: "Your brand, set once" });
-    expect(item).toHaveAttribute("aria-expanded", "false");
-    fireEvent.click(item);
-    expect(item).toHaveAttribute("aria-expanded", "true");
-    expect(build.querySelector(".fp-stage video")!.getAttribute("src")).toBe("/media/features/brand.mp4");
-    expect(within(build as HTMLElement).getByRole("button", { name: "Start from a ready-made automation" })).toHaveAttribute("aria-expanded", "false");
+    // Chowderr 2026-12-09: "it has no icons for files or version"
+    expect(within(also).getByText("Version 1")).toBeInTheDocument();
+    expect(within(also).getByText("Version 2")).toBeInTheDocument();
+    const deliver = document.getElementById("deliver")!;
+    for (const editor of ["Premiere Pro", "DaVinci Resolve", "Final Cut Pro", "CapCut"]) expect(within(deliver).getByText(editor)).toBeInTheDocument();
   });
 
   it("/how-it-works walks one recording through five steps, each with its recording, then the walkthrough", async () => {
