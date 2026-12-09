@@ -242,15 +242,17 @@ test("the Zoom guide sends people to the Zoom page under Integrations and says r
   await page.goto("/docs/zoom");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bring in Zoom recordings");
   const links = page.locator("#nd-page").getByRole("link", { name: "Settings, Integrations, Zoom" });
-  await expect(links).toHaveCount(2);
+  await expect(links).toHaveCount(3);
   for (const href of await links.evaluateAll((as) => as.map((a) => a.getAttribute("href"))))
     expect(href).toMatch(/\/settings\/integrations\/zoom$/);
   const body = page.locator("#nd-page");
   await expect(body).toContainText("Past Recordings");
   await expect(body).toContainText("Library");
   await expect(body).not.toContainText("Uploads");
-  // the whole-account Zoom app is not offered on the hosted app
-  await expect(body).not.toContainText(/whole Zoom account/i);
+  // both Zoom apps, named the way Zoom names them
+  await expect(body).toContainText("takewon (user-managed app)");
+  await expect(body).toContainText("takewon for Admins (admin-managed app)");
+  await expect(body.getByRole("heading", { name: "Connect the whole Zoom account (admin-managed app)" })).toBeVisible();
 });
 
 for (const app of [

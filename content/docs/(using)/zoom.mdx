@@ -2,7 +2,7 @@
 title: Bring in Zoom recordings
 description: When Zoom finishes a cloud recording of your meeting, takewon brings its video into the Library, ready to clip. Recordings saved only on your own computer do not come in; record to the cloud.
 metaDescription: Connect Zoom to takewon so cloud recordings come into the Library by themselves, bring in past meetings, and disconnect or remove the app.
-updated: "2026-12-03"
+updated: "2026-12-09"
 ---
 
 ## Before you start
@@ -10,7 +10,19 @@ updated: "2026-12-03"
 - A Zoom plan with cloud recording (Pro or higher), with cloud recording switched on.
 - A takewon account. In the dashboard, Zoom is under Settings, Integrations, Zoom.
 
-## Connect your Zoom
+## Two Zoom apps
+
+takewon has two apps in the Zoom App Marketplace. Zoom calls them a user-managed app and an admin-managed app.
+
+| | takewon (user-managed app) | takewon for Admins (admin-managed app) |
+| --- | --- | --- |
+| Who adds it | Any Zoom user, for their own Zoom | A Zoom account admin, once for the whole Zoom account |
+| Recordings that come in | Meetings that person hosts | Meetings every host in the Zoom account records |
+| In takewon | **Connect Zoom** | **Connect Whole Zoom Account** |
+
+Use the user-managed app when each person on the team has their own Zoom, or when you are not a Zoom admin. Use the admin-managed app when your company has one Zoom account and you want every host's recordings without asking each person to connect.
+
+## Connect your Zoom (user-managed app)
 
 1. In [Settings, Integrations, Zoom](https://app.takewon.com/settings/integrations/zoom), press **Connect Zoom**.
 2. Sign in to Zoom if it asks, check what takewon may see, and press Allow.
@@ -18,23 +30,35 @@ updated: "2026-12-03"
 
 Each person on a team connects their own Zoom. takewon only sees the recordings of meetings that person hosts.
 
+## Connect the whole Zoom account (admin-managed app)
+
+You need to be an owner or admin of the team in takewon, and an admin of your company's Zoom account.
+
+1. In [Settings, Integrations, Zoom](https://app.takewon.com/settings/integrations/zoom), under **Whole Zoom Account (Admin)**, press **Connect Whole Zoom Account**.
+2. Sign in to Zoom as an account admin if it asks, check what takewon may see, and press Allow.
+3. You come back to the Zoom page, which shows the Zoom account you connected.
+
+From then on, the cloud recordings of every host in that Zoom account come into the team that connected it. A Zoom account can be connected as a whole to one team.
+
 ## Use it
 
 - **New recordings come in by themselves.** Leave **Bring in new recordings by themselves** on. A few minutes after Zoom finishes a recording, its video appears in the Library, named after the meeting and its date, and any automation set to run on an upload starts.
-- **Past meetings.** On the **Past Recordings** tab, press **Show the last 30 days** and bring in any meeting on the list.
+- **Past meetings.** On the **Past Recordings** tab, press **Show the last 30 days** and bring in any meeting on the list. With the whole account connected, the list covers every host in it.
 - takewon picks the best video Zoom made: the shared screen with the speaker first, then the speaker view. A meeting with only audio comes in as audio.
 
 ## What takewon reads from Zoom
 
 - Your Zoom name, email address and account, to show who is connected.
 - The list of your cloud recordings, and the recording files you bring in.
+- With the admin-managed app, also the list of users in the Zoom account, to find each host's cloud recordings.
 
 takewon does not join meetings, read chats, or change anything in Zoom. See the [Privacy Policy](/privacy) for how long things are kept.
 
 ## Disconnect or remove the app
 
-- In [Settings, Integrations, Zoom](https://app.takewon.com/settings/integrations/zoom), press **Disconnect** next to your Zoom. takewon gives up its access at Zoom and deletes the sign-in it kept.
-- Or remove takewon in Zoom: in the Zoom App Marketplace, open Manage, then Added Apps, and press Remove next to takewon. takewon is told and deletes the sign-in it kept for that Zoom account.
+- In [Settings, Integrations, Zoom](https://app.takewon.com/settings/integrations/zoom), press **Disconnect** next to your Zoom or next to **Whole Zoom Account (Admin)**. takewon gives up its access at Zoom and deletes the sign-in it kept.
+- Or remove the user-managed app in Zoom: in the Zoom App Marketplace, open Manage, then Added Apps, and press Remove next to takewon. takewon is told and deletes the sign-in it kept for that Zoom account.
+- A Zoom account admin can remove the admin-managed app the same way, from Manage, then Added Apps, and press Remove next to takewon for Admins. Zoom admins can also see and remove it for the account in the Zoom Admin Center under Marketplace Management.
 - Recordings already brought in stay in your Library until you delete them there.
 
 ## If something does not work
