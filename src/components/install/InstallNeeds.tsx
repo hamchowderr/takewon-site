@@ -12,7 +12,7 @@ const PART_ICONS: Record<string, ReactNode> = {
 /** The computer it needs: one tile per part, the smallest size large and the size for a team under it. */
 export function MachineTiles({ machine }: { machine: { part: string; smallest: string; team: string }[] }) {
   return (
-    <ul aria-label="The computer it needs" className="grid w-full max-w-[620px] grid-cols-3 gap-2.5">
+    <ul aria-label="The computer it needs" className="grid w-full max-w-[620px] gap-2.5 sm:grid-cols-3">
       {machine.map((m) => (
         <li key={m.part} className={`${row} flex-col items-start gap-2 py-3.5`}>
           <span className="flex items-center gap-2 text-[13px] font-medium text-[var(--soft)]">

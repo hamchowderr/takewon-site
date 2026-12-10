@@ -142,3 +142,24 @@ test("on /ai-apps the takewon hub leans toward the mouse", async ({ page, isMobi
   await page.mouse.move(box.x + box.width - 10, box.y + 10, { steps: 8 });
   await expect.poll(() => hub.evaluate((el) => getComputedStyle(el).transform), { timeout: 3000 }).not.toBe(before);
 });
+
+// Chowderr 2026-12-10: Install the AI Apps way: pills on top, one panel per pick, and no space left under it.
+test("on /install, each need and each way to install is a pill, and its panel ends where its words end", async ({ page }) => {
+  await page.goto("/install");
+  const needs = page.getByRole("tablist", { name: "What it needs" });
+  await needs.getByRole("tab", { name: "A storage bucket" }).click();
+  const panel = page.locator("section#needs").getByRole("tabpanel");
+  await expect(panel.getByRole("list", { name: "Storage that works" })).toBeVisible();
+  const link = panel.getByRole("link", { name: "Storage that works" });
+  const p = (await panel.boundingBox())!;
+  const l = (await link.boundingBox())!;
+  // the panel's own padding, and nothing more
+  expect(p.y + p.height - (l.y + l.height)).toBeLessThanOrEqual(40);
+  const ways = page.getByRole("tablist", { name: "Ways to install" });
+  await ways.getByRole("tab", { name: "A server you own" }).click();
+  const way = page.locator("[role=tabpanel][data-state=active]").filter({ has: page.getByRole("link", { name: "Read the server guide" }) });
+  const w = (await way.boundingBox())!;
+  const g = (await way.getByRole("link", { name: "Read the server guide" }).boundingBox())!;
+  expect(w.y + w.height - (g.y + g.height)).toBeLessThanOrEqual(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

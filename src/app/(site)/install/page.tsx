@@ -7,7 +7,7 @@ import { DownloadForYou } from "@/components/install/DownloadForYou";
 import { InstallWays } from "@/components/install/InstallWays";
 import { DockerCheck, DomainRow, LogoPills, MachineTiles } from "@/components/install/InstallNeeds";
 import { Editions } from "@/components/install/Editions";
-import { FeatureBento, Stage, type BentoItem } from "@/components/product/FeatureBento";
+import { NeedsTabs, type Need } from "@/components/install/NeedsTabs";
 import { ProductHero, productMetadata } from "@/components/ProductPage";
 import { EarlyAccess } from "@/components/sections/EarlyAccess";
 import { FAQ, Faq } from "@/components/sections/Faq";
@@ -40,67 +40,46 @@ const MODELS = [
 ];
 
 /** What it needs, from What you need: the computer, then what to have ready. */
-const NEEDS: BentoItem[] = [
+const NEEDS: Need[] = [
   {
     name: "A computer that stays on",
     description: "Your own computer or a server. The smallest size runs it for one person; the larger size is for a team.",
     href: "/docs/self-hosting/requirements",
     cta: "Everything it needs",
-    Icon: Server,
-    wide: true,
-    background: (
-      <Stage>
-        <MachineTiles machine={MACHINE} />
-      </Stage>
-    ),
+    icon: <Server />,
+    scene: <MachineTiles machine={MACHINE} />,
   },
   {
     name: "Docker",
     description: "The app checks for it and says how to fix what falls short.",
     href: "/docs/self-hosting/install",
     cta: "How the app installs",
-    Icon: Container,
-    background: (
-      <Stage>
-        <DockerCheck mark={<BrandIcon icon={siDocker} />} />
-      </Stage>
-    ),
+    icon: <Container />,
+    scene: <DockerCheck mark={<BrandIcon icon={siDocker} />} />,
   },
   {
     name: "A storage bucket",
     description: "Every upload and finished file is kept there.",
     href: "/docs/self-hosting/requirements",
     cta: "Storage that works",
-    Icon: HardDrive,
-    background: (
-      <Stage>
-        <LogoPills label="Storage that works" marks={STORAGE} />
-      </Stage>
-    ),
+    icon: <HardDrive />,
+    scene: <LogoPills label="Storage that works" marks={STORAGE} />,
   },
   {
     name: "A key for the agent's model",
     description: "Anthropic by default, or OpenAI or Google. Plain editing steps use no AI.",
     href: "/docs/self-hosting/requirements",
     cta: "Models that work",
-    Icon: KeyRound,
-    background: (
-      <Stage>
-        <LogoPills label="Models that work" marks={MODELS} />
-      </Stage>
-    ),
+    icon: <KeyRound />,
+    scene: <LogoPills label="Models that work" marks={MODELS} />,
   },
   {
     name: "A domain",
     description: "On Cloudflare, so the app can make a free tunnel, or web addresses of your own.",
     href: "/docs/self-hosting/requirements",
     cta: "Set up a domain",
-    Icon: Globe,
-    background: (
-      <Stage>
-        <DomainRow mark={<BrandIcon icon={siCloudflare} />} />
-      </Stage>
-    ),
+    icon: <Globe />,
+    scene: <DomainRow mark={<BrandIcon icon={siCloudflare} />} />,
   },
 ];
 
@@ -132,11 +111,11 @@ export default async function InstallProductPage() {
 
       <section id="download" data-clip="Download" className="fp-own scroll-mt-24" aria-labelledby="download-title">
         <div className="wrap">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <div className="mb-10 text-center">
             <h2 id="download-title" className="pp-h2 m-0">
               Download the desktop app
             </h2>
-            <p className="m-0 text-[15px] text-[var(--soft)]">
+            <p className="mt-3 mb-0 text-[15px] text-[var(--soft)]">
               {release ? (
                 <>
                   Version {release.version}
@@ -149,9 +128,9 @@ export default async function InstallProductPage() {
               )}
             </p>
           </div>
-          <ul className="m-0 grid list-none gap-3 rounded-[24px] bg-[var(--panel)] p-3 md:grid-cols-3" aria-label="Downloads">
-            {SYSTEMS.map((s) => (
-              <li key={s.os} className="flex flex-col gap-5 rounded-2xl bg-white p-5 sm:p-6">
+          <ul className="m-0 mx-auto grid max-w-[1040px] list-none rounded-2xl bg-white px-5 py-1 shadow-[0_0_0_1px_rgba(11,11,18,.06),0_1px_2px_rgba(11,11,18,.04),0_16px_40px_-16px_rgba(11,11,18,.16)] sm:px-7" aria-label="Downloads">
+            {SYSTEMS.map((s, i) => (
+              <li key={s.os} className={`flex flex-col gap-4 py-5 md:flex-row md:items-center md:justify-between md:gap-8 ${i ? "border-t border-[var(--line)]" : ""}`}>
                 <span className="flex items-center gap-3">
                   <span className="flex size-11 items-center justify-center rounded-xl bg-[var(--panel)] text-[var(--ink)] [&_img]:size-7 [&_svg]:size-7" aria-hidden="true">
                     {s.mark}
@@ -161,11 +140,11 @@ export default async function InstallProductPage() {
                     <span className="text-[14px] text-[var(--soft)]">Needs {s.needs}</span>
                   </span>
                 </span>
-                <ul className="m-0 mt-auto grid list-none gap-1.5 p-0" aria-label={`${s.name} downloads`}>
+                <ul className="m-0 flex list-none flex-wrap gap-2 p-0 md:justify-end" aria-label={`${s.name} downloads`}>
                   {(release?.files.filter((f) => f.os === s.os) ?? [{ label: "Every installer", href: RELEASES_URL, file: "" }]).map((f) => (
                     <li key={f.label}>
                       <a
-                        className="flex min-h-11 items-center justify-between gap-3 rounded-xl no-underline bg-[var(--panel)] px-4 text-[15px] font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--accent-ink)]"
+                        className="flex min-h-11 items-center gap-2.5 rounded-full no-underline bg-[var(--panel)] px-4 text-[15px] font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--accent-ink)]"
                         href={f.href}
                       >
                         {f.label}
@@ -177,7 +156,7 @@ export default async function InstallProductPage() {
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-[15px] text-[var(--soft)]">
+          <p className="mt-6 text-center text-[15px] text-[var(--soft)]">
             After the first install, the app keeps itself up to date. The free Community edition needs no account with us and no licence key.
           </p>
         </div>
@@ -185,21 +164,31 @@ export default async function InstallProductPage() {
 
       <section data-clip="Ways" className="fp-own" aria-labelledby="ways-title">
         <div className="wrap">
-          <h2 id="ways-title" className="pp-h2 mb-8">
+          <h2 id="ways-title" className="pp-h2 mb-10 text-center">
             Three ways to install
           </h2>
           <InstallWays />
         </div>
       </section>
 
-      <FeatureBento id="needs" clip="Needs" title="What it needs" lede="The same for your own computer or a server. Nothing else should run on it." items={NEEDS} tone="var(--panel)" />
+      <section id="needs" data-clip="Needs" className="fp-own" aria-labelledby="needs-title">
+        <div className="wrap">
+          <h2 id="needs-title" className="pp-h2 m-0 text-center">
+            What it needs
+          </h2>
+          <p className="mx-auto mt-3 max-w-[60ch] text-center text-[17px] leading-relaxed text-pretty text-[var(--soft)]">
+            The same for your own computer or a server. Nothing else should run on it.
+          </p>
+          <NeedsTabs items={NEEDS} />
+        </div>
+      </section>
 
       <section data-clip="Editions" id="editions" aria-labelledby="editions-title" className="py-[clamp(40px,6vw,80px)]">
         <div className="wrap">
-          <h2 id="editions-title" className="max-w-[24ch] text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.1] tracking-[-0.03em] text-balance">
+          <h2 id="editions-title" className="mx-auto max-w-[24ch] text-center text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.1] tracking-[-0.03em] text-balance">
             Free to run, with Business for teams
           </h2>
-          <p className="mt-3 max-w-[60ch] text-[17px] leading-relaxed text-pretty text-[var(--soft)]">takewon is source-available. Both editions run the same app on your own machine.</p>
+          <p className="mx-auto mt-3 max-w-[60ch] text-center text-[17px] leading-relaxed text-pretty text-[var(--soft)]">takewon is source-available. Both editions run the same app on your own machine.</p>
           <Editions />
         </div>
       </section>

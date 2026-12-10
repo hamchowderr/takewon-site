@@ -203,10 +203,11 @@ describe("the Product pages", () => {
     expect(container).toHaveTextContent("Version 0.1.213 · December 8, 2026");
     expect(within(screen.getByRole("tablist", { name: "Ways to install" })).getAllByRole("tab").map((t) => t.getAttribute("aria-label"))).toEqual(["Desktop app", "A server you own", "Your AI agent"]);
     expect(screen.getByRole("list", { name: "What the desktop app does" }).querySelectorAll("li")).toHaveLength(5);
-    // Chowderr 2026-12-09: "What it needs" and "Have these ready" were "so ugly": one bento grid with a picture per need
+    // Chowderr 2026-12-10: the AI Apps way: each need is a pill on top, with its picture, words and guide link in one panel
     expect(screen.getByRole("list", { name: "The computer it needs" })).toHaveTextContent("8 GB");
-    const needs = screen.getByRole("heading", { name: "What it needs", level: 2 }).closest("section")!;
-    expect(needs.querySelectorAll("[data-bento-card]")).toHaveLength(5);
+    const needs = screen.getByRole("tablist", { name: "What it needs" });
+    expect(within(needs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["A computer that stays on", "Docker", "A storage bucket", "A key for the agent's model", "A domain"]);
+    expect(container.querySelector("[data-bento-card]")).toBeNull();
     // the editions side by side, Business never named after the licence key
     const community = screen.getByRole("article", { name: "Community" });
     const business = screen.getByRole("article", { name: "Business" });
