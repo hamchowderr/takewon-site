@@ -7,7 +7,7 @@ updated: "2026-12-01"
 
 ## 1. Check what you need
 
-Your computer needs at least 4 cores, 8 GB of memory and 60 GB of free SSD disk. Have your storage bucket, an Anthropic key and a Cloudflare token ready. See [What you need](/docs/self-hosting/requirements).
+Your computer needs at least 4 cores, 8 GB of memory and 60 GB of free SSD disk. Have your storage bucket, a key for an AI gateway such as OpenRouter, and a Cloudflare token ready. See [What you need](/docs/self-hosting/requirements).
 
 ## 2. Install Docker
 
@@ -30,9 +30,10 @@ After that, the app keeps itself up to date.
 ## 4. Run takewon on this computer
 
 1. On the Connect screen, choose Run one on this computer. The app checks the cores, memory, free disk and Docker, and says how to fix whatever falls short.
-2. Enter your storage bucket (endpoint, name, access key, secret key; region auto for R2) and your Anthropic key.
-3. For the addresses, give a Cloudflare token with Zone: Read, DNS: Edit and Cloudflare Tunnel: Edit, made at dash.cloudflare.com. Pick your domain and a name. The app makes a free Cloudflare Tunnel, with nothing opened on your router, and uses the token once without keeping it. Already have a tunnel or a reverse proxy? Choose I have my own and type the five addresses.
-4. The app downloads the programs (about 9 GB the first time), starts them, sets up the backend and opens the dashboard.
+2. Enter your storage bucket (endpoint, name, access key, secret key; leave the region empty for R2). The app runs the toolkit on this computer with it, so you never connect one in the dashboard.
+3. Pick your AI gateway (OpenRouter unless you use another) and enter its key.
+4. For the addresses, give a Cloudflare token with Zone: Read, DNS: Edit and Cloudflare Tunnel: Edit, made at dash.cloudflare.com. Pick your domain and a name. The app makes a free Cloudflare Tunnel, with nothing opened on your router, and uses the token once without keeping it. Already have a tunnel or a reverse proxy? Choose I have my own and type the four addresses.
+5. The app downloads the programs (about 9 GB the first time), starts them, sets up the backend and opens the dashboard.
 
 ## 5. Sign up and test
 
