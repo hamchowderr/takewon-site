@@ -26,7 +26,7 @@ export const FEATURE_ROWS: StoryRow[] = [
     body: "Once it is on, an automation starts on its own when a file is uploaded, lands in a watched folder, a schedule comes round or another tool calls it. Plain editing steps do the work, so nothing is billed per video.",
     points: ["Starts from an upload, a folder, a schedule or a webhook", "Watch each step finish, or come back to a list of what happened", "Comes with its own automation builder, made for content"],
     video: "runs",
-    alt: "Screen recording: Space interviews.mp4 is uploaded, the Clips for social run starts by itself, cuts 3 clips, captions them and pauses for approval. Sped up while it works.",
+    alt: "Screen recording: Crew interview.mp4 is uploaded, the Clips For Social run starts by itself, cuts an Instagram Reels clip and captions it, then starts the Brand Every Clip automation that follows it.",
     extra: (
       <ul className="logo-chips" aria-label="Outside platforms">
         <li>
@@ -43,7 +43,7 @@ export const FEATURE_ROWS: StoryRow[] = [
     body: "Add an approval step anywhere. The run pauses, the right people get an alert, and they watch the clip, leave a comment pinned to the exact moment and approve it or ask for changes.",
     points: ["Choose who can approve each step", "Comments pinned to a moment in the clip", "Decide what happens if nobody answers in time"],
     video: "review",
-    alt: "Screen recording: the Review list opens a review of three clips side by side, a captioned clip plays, a comment is pinned to the paused moment, and the clips are approved.",
+    alt: "Screen recording: the Review list opens a review of two clips an automation made, a captioned clip plays, a comment is pinned to the paused moment, and the clips are approved.",
   },
   {
     id: "editors",
@@ -53,7 +53,7 @@ export const FEATURE_ROWS: StoryRow[] = [
     body: "The repeatable work happens automatically. Anything that still needs a human opens in your editing app with every cut adjustable, or goes to your editor already trimmed, captioned and labelled.",
     points: ["Timelines for Premiere Pro, DaVinci Resolve and Final Cut Pro", "CapCut-ready clip packs", "Caption files and the finished clips in one download"],
     video: "editors",
-    alt: "Screen recording: a finished run's Open in editor window with timelines for Premiere Pro, DaVinci Resolve and Final Cut Pro, and the finished clips for CapCut.",
+    alt: "Screen recording: a finished run's Open in editor window with timelines for Premiere Pro, DaVinci Resolve and Final Cut Pro, and the finished clips to download.",
     extra: (
       <ul className="logo-chips" aria-label="Editors it exports to">
         <li>

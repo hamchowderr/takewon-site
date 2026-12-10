@@ -158,3 +158,14 @@ export function ShapeArt({ shape }: { shape: Shape }) {
   return <Play size={16} fill="currentColor" />;
 }
 
+
+/** What someone does by hand for each recording without takewon, in order: the "week without" scene. */
+export const CASE_CHORES: Record<string, string[]> = {
+  creators: ["Open the editor", "Find the moments", "Caption each clip", "Crop for each feed"],
+  agencies: ["Run this client’s script", "Add their logo", "Email it for approval", "Chase the reply"],
+  podcasts: ["Upload", "Pick the clips", "Caption them", "Crop and rename"],
+  music: ["Cover art video", "Vertical short", "Lyric video", "Canvas loop"],
+  coaches: ["Download from Zoom", "Upload it again", "Write the notes", "Cut a clip"],
+  webinars: ["Download the stream", "Find the good parts", "Cut the clips", "Write show notes"],
+  "local-ai": ["Open the agent", "Explain the style again", "Wait", "Fix and re-run"],
+};

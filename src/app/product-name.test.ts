@@ -25,6 +25,8 @@ const LITERAL_NAMES = [
   "uninstall Takewon.", // the same name in Windows Installed apps
   "Takewon Site Prototype.html", // design prototype file name
   "Takewon License", // the licence's own name, as its LICENSE file gives it
+  "Takewon_", // desktop installer file names, as the release build names them
+  "Takewon-", // the same, for the .rpm
 ];
 
 const SKIP = new Set([

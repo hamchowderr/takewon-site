@@ -31,8 +31,15 @@ describe("Use-case pages", () => {
     const { container } = render(<UseCasePage id={id} />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(c.title);
     expect(within(screen.getByRole("list", { name: "What comes out" })).getAllByRole("listitem")).toHaveLength(c.outputs.length);
-    expect(container.querySelectorAll(".uc-job video")).toHaveLength(4);
+    // the steps are pills on top of one large recording, numbered in order (Chowderr 2026-12-10, "the AI Apps way")
+    const how = container.querySelector("section#how[data-feature-tabs]")!;
+    expect(within(how as HTMLElement).getAllByRole("tab")).toHaveLength(4);
+    expect(how.querySelectorAll("video")).toHaveLength(4);
     expect(container).toHaveTextContent(c.without);
+    // the week without is a small scene of the same steps done by hand, not a gray box with a sentence
+    expect(screen.getByRole("img", { name: /^The same steps done by hand for every recording/ })).toBeInTheDocument();
+    // no gray cards, no eyebrow chip, no alternating rows
+    expect(container.querySelectorAll(".mm-card, .uc-eyebrow, .uc-job")).toHaveLength(0);
     expect(container.querySelectorAll(".faq [data-slot=accordion-item]")).toHaveLength(3);
     const more = container.querySelectorAll(".uc-more a");
     expect([...more].map((a) => a.getAttribute("href"))).toEqual(CASES.filter((x) => x.id !== id).map((x) => `/use-cases/${x.id}`));
@@ -43,8 +50,18 @@ describe("Use-case pages", () => {
     expect(container.textContent).not.toMatch(/\d+\s?%|hours? saved|\bx faster\b/i);
   });
 
+  it("every recording has a pill name and a docs link", () => {
+    for (const c of CASES) for (const j of caseJobs(c.id)) {
+      expect(j.name, j.video).toBeTruthy();
+      expect(j.href, j.video).toMatch(/^\/docs\//);
+      expect(existsSync(`content/docs/(using)/${j.href.slice(6)}.mdx`), j.href).toBe(true);
+    }
+  });
+
   it("the hub lists every group", () => {
-    render(<UseCaseHub />);
+    const { container } = render(<UseCaseHub />);
+    expect(within(screen.getByRole("tablist", { name: "Who it’s for" })).getAllByRole("tab").map((t) => t.textContent)).toEqual(CASES.map((c) => c.tab));
+    expect(container.querySelectorAll(".mm-card")).toHaveLength(0);
     const links = screen.getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("/use-cases/"));
     expect(links.map((a) => a.getAttribute("href"))).toEqual(CASES.map((c) => `/use-cases/${c.id}`));
   });
