@@ -90,6 +90,23 @@ test("on /ai-apps the chat plays by itself through to approving the clips", asyn
   await expect(chat.getByText(/Clips 1 and 2 are approved/)).toBeVisible({ timeout: 20_000 });
 });
 
+// Chowderr 2026-12-09 6:26 PM PT: the clips in the chat play, with a note saying to click one.
+test("on /ai-apps a clip in the chat plays when clicked, and the chat waits while it plays", async ({ page }) => {
+  await page.goto("/ai-apps");
+  const chat = page.getByRole("group", { name: /A chat in Claude/ });
+  await chat.scrollIntoViewIfNeeded();
+  await chat.getByRole("button", { name: "Run it" }).click();
+  await expect(chat.getByText("Click a clip to play it")).toBeVisible({ timeout: 5000 });
+  await chat.getByRole("button", { name: "Play Crew interview clip 2.mp4" }).click();
+  const video = chat.getByRole("button", { name: "Pause Crew interview clip 2.mp4" }).locator("video");
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.3);
+  await expect(chat.getByText("Click a clip to play it")).toHaveCount(0);
+  await page.waitForTimeout(4000);
+  await expect(chat.getByText(/Is anything else waiting/)).toHaveCount(0);
+  await chat.getByRole("button", { name: "Pause Crew interview clip 2.mp4" }).click();
+  await expect(chat.getByText(/Is anything else waiting/)).toBeVisible({ timeout: 8000 });
+});
+
 test("on /ai-apps Cursor has its own connect steps and its mcp.json", async ({ page }) => {
   await page.goto("/ai-apps");
   const tabs = page.getByRole("tablist", { name: "Connect an app" });

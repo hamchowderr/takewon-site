@@ -46,7 +46,7 @@ export function ToolsTabs() {
         ))}
       </TabsList>
       {MCP_TOOLS.map((t) => (
-        <TabsContent key={t.group} value={slug(t.group)} className="min-h-[360px] p-6 data-[state=inactive]:hidden md:p-8">
+        <TabsContent key={t.group} value={slug(t.group)} className="p-6 data-[state=inactive]:hidden md:p-8">
           <h3 className="font-display text-[1.25rem] text-[var(--ink)]">{t.group}</h3>
           <ul aria-label={t.group} className="mt-5 grid gap-x-8 sm:grid-cols-2">
             {t.items.map(([name, what]) => (

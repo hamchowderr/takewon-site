@@ -1,9 +1,8 @@
 "use client";
 
 import type { ToolUIPart } from "ai";
-import { Play, RotateCcw } from "lucide-react";
+import { CornerLeftUp, Pause, Play, RotateCcw } from "lucide-react";
 import { useInView, useReducedMotion } from "motion/react";
-import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { siClaude } from "simple-icons";
 import { Confirmation, ConfirmationAccepted, ConfirmationAction, ConfirmationActions, ConfirmationRejected, ConfirmationRequest, ConfirmationTitle } from "@/components/ai-elements/confirmation";
@@ -16,10 +15,58 @@ const ASK = "Run my captions automation on my latest upload.";
 const ASK2 = "Is anything else waiting for my review?";
 const ASK3 = "Approve the first two. Send the third back: the captions cover his face.";
 const CLIPS = [
-  { name: "Crew interview clip 1.mp4", src: "/media/split/tiktok.jpg" },
-  { name: "Crew interview clip 2.mp4", src: "/media/split/youtube.jpg" },
-  { name: "Crew interview clip 3.mp4", src: "/media/split/facebook.jpg" },
+  { name: "Crew interview clip 1.mp4", src: "/media/split/tiktok" },
+  { name: "Crew interview clip 2.mp4", src: "/media/split/youtube" },
+  { name: "Crew interview clip 3.mp4", src: "/media/split/facebook" },
 ];
+
+/** One clip the run made: the real video, played and paused by clicking it. */
+function ClipVideo({ name, src, onPlaying }: { name: string; src: string; onPlaying: (on: boolean) => void }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const toggle = () => {
+    const v = ref.current;
+    if (!v) return;
+    if (v.paused) {
+      void v.play()?.catch(() => {});
+    } else v.pause();
+  };
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={toggle}
+        aria-pressed={playing}
+        aria-label={`${playing ? "Pause" : "Play"} ${name}`}
+        className="group flex w-full cursor-pointer flex-col gap-1.5 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+      >
+        <video
+          ref={ref}
+          src={`${src}.mp4`}
+          poster={`${src}.jpg`}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          data-clip
+          onPlay={() => {
+            setPlaying(true);
+            onPlaying(true);
+          }}
+          onPause={() => {
+            setPlaying(false);
+            onPlaying(false);
+          }}
+          className="aspect-[9/16] w-full rounded-lg object-cover shadow-sm transition-transform duration-200 group-hover:-translate-y-0.5"
+        />
+        <span className="flex items-start gap-1 text-[12px] leading-tight text-[var(--accent-ink)]">
+          {playing ? <Pause aria-hidden className="mt-px size-3 shrink-0" /> : <Play aria-hidden className="mt-px size-3 shrink-0" />}
+          {name}
+        </span>
+      </button>
+    </li>
+  );
+}
 
 /**
  * Where the chat is. 1: the first answer waits for a yes. 2: the run is going. 3: its clips are back.
@@ -61,6 +108,13 @@ export function AskDemo() {
   const [played, setTurn] = useState<Turn>(1);
   const [said1, setFirst] = useState<boolean>();
   const [said3, setThird] = useState<boolean>();
+  // a clip the visitor clicked holds the chat where it is until they pause it
+  const [watching, setWatching] = useState(0);
+  const [watched, setWatched] = useState(false);
+  const onClip = (on: boolean) => {
+    if (on) setWatched(true);
+    setWatching((n) => Math.max(0, n + (on ? 1 : -1)));
+  };
   // with reduced motion the chat shows finished, with both answers yes
   const turn: Turn = still ? 7 : played;
   const first = still ? true : said1;
@@ -69,14 +123,14 @@ export function AskDemo() {
   // the chat moves on by itself while it is on screen, saying yes for the visitor if they don't answer
   useEffect(() => {
     // once the run has started it finishes even off screen; the rest waits until the chat is in view
-    if ((!seen && turn !== 2) || still || turn === 7 || first === false) return;
+    if ((!seen && turn !== 2) || still || turn === 7 || first === false || watching > 0) return;
     const id = window.setTimeout(() => {
       if (turn === 1) setFirst(true);
       if (turn === 6) setThird(true);
       setTurn((t) => (t + 1) as Turn);
     }, WAIT[turn]);
     return () => window.clearTimeout(id);
-  }, [turn, seen, still, first]);
+  }, [turn, seen, still, first, watching]);
 
   const answerFirst = (yes: boolean) => {
     setFirst(yes);
@@ -90,6 +144,8 @@ export function AskDemo() {
     setTurn(1);
     setFirst(undefined);
     setThird(undefined);
+    setWatching(0);
+    setWatched(false);
   };
 
   const runState: ToolUIPart["state"] = first === undefined ? "approval-requested" : first === false ? "output-denied" : turn === 2 ? "input-available" : "output-available";
@@ -151,12 +207,15 @@ export function AskDemo() {
                 <p>Done. It made 3 clips, and they are waiting in Review for someone to approve:</p>
                 <ul className="grid grid-cols-3 gap-2">
                   {CLIPS.map((c) => (
-                    <li key={c.name} className="flex flex-col gap-1.5">
-                      <Image src={c.src} alt="" width={120} height={213} className="aspect-[9/16] w-full rounded-lg object-cover" />
-                      <span className="text-[12px] leading-tight text-[var(--accent-ink)]">{c.name}</span>
-                    </li>
+                    <ClipVideo key={c.name} name={c.name} src={c.src} onPlaying={onClip} />
                   ))}
                 </ul>
+                {!watched && (
+                  <p className="flex items-center gap-1.5 text-[13px] font-medium text-[var(--accent)]" data-clip-hint>
+                    <CornerLeftUp aria-hidden className="size-4 motion-safe:animate-bounce" />
+                    Click a clip to play it
+                  </p>
+                )}
               </MessageContent>
             </Message>
           )}
