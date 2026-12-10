@@ -1,15 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { siApplepodcasts, siInstagram, siSpotify, siTiktok, siYoutube } from "simple-icons";
 import { Cta1 } from "@/components/ballmac/blocks/cta-1/cta-1";
 import { DropboxMark, GoogleDriveMark, GoogleMeetMark, OneDriveMark, TeamsMark, ZoomMark } from "@/components/brand/AppLogos";
 import { BrandIcon } from "@/components/brand/Logo";
+import { BrandMark } from "@/components/brand/BrandMark";
 import { FaqSection } from "@/components/hyperblur/faq-section";
 import { FeaturesLiveTabs } from "@/components/hyperblur/features-live-tabs";
 import { HeroScrollExpand } from "@/components/hyperblur/hero-scroll-expand";
 import { ShowcaseCursorPreview } from "@/components/hyperblur/showcase-cursor-preview";
 import { EarlyAccess } from "@/components/sections/EarlyAccess";
+import { type HubApp, IntegrationHub } from "@/components/uiloft/integration-hub";
 import { OutputMedia } from "./OutputMedia";
 import { HowItRuns } from "./HowItRuns";
 import { Loop } from "./Recording";
@@ -19,21 +21,21 @@ import { HERO, MEASURES, MEDIA, OUTPUTS, POINTS, QUESTIONS, READY_MADES } from "
 const H2 = "font-display text-[clamp(2rem,4vw,3.25rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance";
 const LEDE = "mt-4 max-w-[56ch] text-[clamp(16px,1.4vw,18px)] leading-relaxed text-pretty text-[var(--soft)]";
 
-const COMES_IN: { name: string; mark: ReactNode }[] = [
-  { name: "Zoom", mark: <ZoomMark /> },
-  { name: "Google Meet", mark: <GoogleMeetMark /> },
-  { name: "Microsoft Teams", mark: <TeamsMark /> },
-  { name: "Dropbox", mark: <DropboxMark /> },
-  { name: "Google Drive", mark: <GoogleDriveMark /> },
-  { name: "OneDrive", mark: <OneDriveMark /> },
+const COMES_IN: HubApp[] = [
+  { name: "Zoom", text: "Cloud recordings come in by themselves", mark: <ZoomMark /> },
+  { name: "Google Meet", text: "Meet recordings come in by themselves", mark: <GoogleMeetMark /> },
+  { name: "Microsoft Teams", text: "Teams recordings come in by themselves", mark: <TeamsMark /> },
+  { name: "Dropbox", text: "Drop an episode in a folder you picked", mark: <DropboxMark /> },
+  { name: "Google Drive", text: "Drop an episode in a folder you picked", mark: <GoogleDriveMark /> },
+  { name: "OneDrive", text: "Drop an episode in a folder you picked", mark: <OneDriveMark /> },
 ];
 
 const MADE_FOR = [
-  { name: "YouTube", icon: siYoutube },
-  { name: "Spotify", icon: siSpotify },
-  { name: "Apple Podcasts", icon: siApplepodcasts },
-  { name: "TikTok", icon: siTiktok },
-  { name: "Instagram", icon: siInstagram },
+  { name: "YouTube", icon: siYoutube, text: "The episode video, teasers and thumbnails" },
+  { name: "Spotify", icon: siSpotify, text: "The MP3, brought to -14 LUFS" },
+  { name: "Apple Podcasts", icon: siApplepodcasts, text: "The MP3, at -16 LUFS if you set it" },
+  { name: "TikTok", icon: siTiktok, text: "Vertical clips that follow the speaker" },
+  { name: "Instagram", icon: siInstagram, text: "Clips, teasers and the carousel" },
 ];
 
 /** The still on each output's tab, from the same run. */
@@ -58,22 +60,6 @@ const READY: Record<string, { href: string; art: string; alt: string }> = {
   "Carousel From A Video": { href: "/docs/brand-kits", art: "carousel-1.jpg", alt: "The first slide of the episode's carousel" },
   "Branded Thumbnails For Finished Videos": { href: "/docs/brand-kits", art: "thumbnail-1.jpg", alt: "A thumbnail with the host beside the episode's name" },
 };
-
-function Logos({ label, items }: { label: string; items: { name: string; mark: ReactNode }[] }) {
-  return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-      <h3 className="shrink-0 text-[14px] font-semibold text-[var(--mute)] sm:w-[7.5rem]">{label}</h3>
-      <ul className="flex flex-wrap items-center gap-x-6 gap-y-3" aria-label={label}>
-        {items.map((it) => (
-          <li key={it.name} className="flex items-center gap-2 text-[15px] text-[var(--ink)] [&_svg]:size-5">
-            {it.mark}
-            {it.name}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
 
 /**
  * takewon for podcast teams: one real episode opening up to fill the screen, everything it
@@ -116,27 +102,21 @@ export function PodcastPage() {
         action={<SoundDialog />}
       />
 
-      <section data-clip="Where" aria-labelledby="where-title" className="py-[clamp(56px,8vw,112px)]">
+      <section data-clip="Where" aria-labelledby="where-title" className="bg-[var(--panel)] py-[clamp(56px,8vw,112px)]">
         <div className="wrap">
-          <h2 id="where-title" className={`${H2} max-w-[20ch]`}>
-            Where your episodes already are
-          </h2>
-          <div className="mt-10 flex flex-col gap-6 border-y border-[var(--line)] py-8">
-            <Logos label="Comes in from" items={COMES_IN} />
-            <Logos label="Made for" items={MADE_FOR.map((m) => ({ name: m.name, mark: <BrandIcon icon={m.icon} /> }))} />
-          </div>
-          <ul className="mt-12 grid gap-10 md:grid-cols-3 md:gap-12">
-            {POINTS.map((p) => (
-              <li key={p.title}>
-                <h3 className="text-[17px] font-semibold tracking-[-0.01em] text-[var(--ink)]">{p.title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-[var(--soft)]">{p.body}</p>
-              </li>
-            ))}
-          </ul>
+          <IntegrationHub
+            headingId="where-title"
+            title="Where your episodes already are"
+            description="Episodes come in from where you record and store them. What they become is made for where your listeners are."
+            inputs={COMES_IN}
+            outputs={MADE_FOR.map((m) => ({ name: m.name, text: m.text, mark: <BrandIcon icon={m.icon} /> }))}
+            hub={<BrandMark size={44} />}
+            features={POINTS}
+          />
         </div>
       </section>
 
-      <div data-clip="Outputs" id="outputs" className="wrap scroll-mt-20 pb-[clamp(56px,8vw,112px)]">
+      <div data-clip="Outputs" id="outputs" className="wrap scroll-mt-20 py-[clamp(56px,8vw,112px)]">
         <FeaturesLiveTabs
           aria-labelledby="outputs-title"
           headingId="outputs-title"

@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { PodcastPage } from "./PodcastPage";
 import { OUTPUTS, QUESTIONS, READY_MADES } from "./podcast-data";
@@ -60,6 +60,19 @@ describe("Podcast use case page", () => {
     expect(rows).toHaveLength(READY_MADES.length);
     READY_MADES.forEach((r, i) => expect(rows[i]).toHaveTextContent(r.name));
     for (const a of rows) expect(existsSync(`content/docs/(using)/${a.getAttribute("href")!.slice(6)}.mdx`), a.href).toBe(true);
+  });
+
+  it("shows where episodes come in and what they are made for, each app named and explained", () => {
+    const { container } = render(<PodcastPage />);
+    const where = container.querySelector<HTMLElement>("[data-clip='Where']")!;
+    const names = within(where).getAllByRole("button").map((b) => b.textContent?.replace(/:.*/, ""));
+    expect(names).toEqual([
+      ...["Zoom", "Google Meet", "Microsoft Teams", "Dropbox", "Google Drive", "OneDrive"].map((n) => `Comes in from ${n}`),
+      ...["YouTube", "Spotify", "Apple Podcasts", "TikTok", "Instagram"].map((n) => `Made for ${n}`),
+    ]);
+    const spotify = within(where).getByRole("button", { name: /Made for Spotify: The MP3, brought to -14 LUFS/ });
+    fireEvent.click(spotify);
+    expect(spotify).toHaveAttribute("aria-pressed", "true");
   });
 
   it("answers the podcast team's questions, with no made-up numbers", () => {

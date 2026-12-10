@@ -13,9 +13,9 @@ export const HERO = {
 
 /** What a podcast team runs it on, and why that matters to them. */
 export const POINTS = [
-  { title: "Runs on your own computer or server", body: "Or on ours, hosted. Either way the steps run there, not in a tool that bills by the minute." },
-  { title: "Files stay in your own storage", body: "Every file lands in your Library and your storage, named and filed, ready to upload." },
-  { title: "No AI charged per episode", body: "The podcast ready-mades are plain editing steps. A step that uses your AI, like show notes, says so." },
+  { title: "Runs on your own computer or server", text: "Or on ours, hosted. Either way the steps run there, not in a tool that bills by the minute.", flow: ["Episode lands", "Runs where you host it"] },
+  { title: "Files stay in your own storage", text: "Every file lands in your Library and your storage, named and filed, ready to upload.", flow: ["Episode 8", "Library", "Your storage"] },
+  { title: "No AI charged per episode", text: "The podcast ready-mades are plain editing steps. A step that uses your AI, like show notes, says so.", flow: ["Even out loudness", "Convert to MP3"] },
 ];
 
 /** The outputs of one episode, each a real file from the episode 8 run. */
