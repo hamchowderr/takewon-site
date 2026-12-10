@@ -2,12 +2,13 @@ import Link from "next/link";
 import { Check, Minus } from "lucide-react";
 
 const EDITIONS = [
-  { name: "Community", price: "Free", line: "For one person per team", cta: { label: "Download Free", short: "Download", href: "#download" }, dark: false },
+  { name: "Community", price: "Free", line: "For one person", cta: { label: "Download Free", short: "Download", href: "#download" }, dark: false },
   { name: "Business", price: "Contact us", line: "For a team", cta: { label: "Compare Editions", short: "Compare", href: "/pricing" }, dark: true },
 ] as const;
 
-/** What each edition has: Community has the first four, Business has them all. */
+/** What each edition has: Community has the first five, Business has them all. */
 const ROWS: { name: string; community: boolean }[] = [
+  { name: "The desktop app", community: true },
   { name: "Every editing step", community: true },
   { name: "Automations", community: true },
   { name: "Webhooks", community: true },
@@ -38,9 +39,9 @@ export function Editions() {
             {EDITIONS.map((e) => (
               <th key={e.name} scope="col" id={`ed-${e.name}`} className="px-1.5 pt-6 pb-5 text-center align-top font-normal sm:px-5 sm:pt-7">
                 <span className="block font-[family-name:var(--display)] text-[1.3rem] font-bold max-sm:text-[1.05rem] tracking-[-0.02em] text-[var(--ink)]">{e.name}</span>
-                <span className="mt-1 block text-[14px] text-[var(--soft)] max-sm:text-[12.5px]">
-                  {e.price} &middot; {e.line}
-                </span>
+                {/* price and who it's for on their own lines, so both buttons sit at the same height */}
+                <span className="mt-1 block text-[14px] font-semibold text-[var(--ink)] max-sm:text-[13px]">{e.price}</span>
+                <span className="block text-[14px] text-[var(--soft)] max-sm:text-[12.5px]">{e.line}</span>
                 <Link className={`btn ${e.dark ? "dark" : "primary"} mt-4 max-sm:!min-h-0 max-sm:!px-3 max-sm:!py-2 max-sm:!text-[13px]`} href={e.cta.href} aria-label={e.cta.label}>
                   <span className="max-sm:hidden">{e.cta.label}</span>
                   <span className="sm:hidden">{e.cta.short}</span>

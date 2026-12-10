@@ -163,3 +163,12 @@ test("on /install, each need and each way to install is a pill, and its panel en
   expect(w.y + w.height - (g.y + g.height)).toBeLessThanOrEqual(2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+// Chowderr 2026-12-10: the two editions' buttons sit level with each other
+test("on /install, both edition buttons sit at the same height", async ({ page }) => {
+  await page.goto("/install");
+  const table = page.getByRole("table", { name: "What each edition has" });
+  const a = (await table.getByRole("link", { name: "Download Free" }).boundingBox())!;
+  const b = (await table.getByRole("link", { name: "Compare Editions" }).boundingBox())!;
+  expect(Math.abs(a.y - b.y)).toBeLessThanOrEqual(1);
+});
