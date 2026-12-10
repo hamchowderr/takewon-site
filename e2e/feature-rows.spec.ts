@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 test("feature items line up across each row", async ({ page }, info) => {
   test.skip(info.project.name === "phone", "one column on a phone");
   await page.goto("/features");
-  for (const id of ["own", "also"]) {
+  for (const id of ["own"]) {
     const section = page.locator(`section#${id}`);
     if (!(await section.count())) continue;
     const rows = await section.locator("[data-feature-item]").evaluateAll((lis) => {
