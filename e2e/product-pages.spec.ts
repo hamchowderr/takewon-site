@@ -49,5 +49,96 @@ test("on /ai-apps, the connect steps switch from one app to another", async ({ p
   const tabs = page.getByRole("tablist", { name: "Connect an app" });
   await tabs.scrollIntoViewIfNeeded();
   await tabs.getByRole("tab", { name: "ChatGPT" }).click();
-  await expect(page.getByRole("tabpanel")).toContainText("Developer mode");
+  await expect(page.locator("[data-slot=tabs]").filter({ has: tabs }).getByRole("tabpanel")).toContainText("Developer mode");
+});
+
+// Chowderr 2026-12-09: AI Apps is built from Vercel AI Elements; the example chat answers the visitor.
+test("on /ai-apps the example chat asks first, then shows the run and its clips", async ({ page }) => {
+  await page.goto("/ai-apps");
+  const chat = page.getByRole("group", { name: /A chat in Claude/ });
+  await chat.scrollIntoViewIfNeeded();
+  await expect(chat.getByText("Awaiting Approval")).toBeVisible();
+  await chat.getByRole("button", { name: "Run it" }).click();
+  await expect(chat.getByText(/It made 3 clips/)).toBeVisible({ timeout: 5000 });
+  await expect(chat.getByText("Completed").first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+// Chowderr 2026-12-09: the gaps are shown as pictures of them, with no gray boxes, and the address can be copied.
+test("on /ai-apps the three gaps are pictures, and the connect address has a copy button", async ({ page }) => {
+  await page.goto("/ai-apps");
+  const before = page.locator("#before");
+  await before.scrollIntoViewIfNeeded();
+  await expect(before.getByRole("img")).toHaveCount(3);
+  for (const img of await before.getByRole("img").all()) {
+    expect(await img.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(255, 255, 255)");
+  }
+  const tabs = page.getByRole("tablist", { name: "Connect an app" });
+  await tabs.scrollIntoViewIfNeeded();
+  await expect(page.locator("[data-slot=tabs]").filter({ has: tabs }).getByRole("tabpanel").getByRole("button", { name: "Copy the address" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+// Chowderr 2026-12-09: the chat plays by itself, longer, and each coding app has its own connect steps.
+test("on /ai-apps the chat plays by itself through to approving the clips", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/ai-apps");
+  const chat = page.getByRole("group", { name: /A chat in Claude/ });
+  await chat.scrollIntoViewIfNeeded();
+  await expect(chat.getByText(/It made 3 clips/)).toBeVisible({ timeout: 15_000 });
+  await expect(chat.getByText(/Is anything else waiting for my review/)).toBeVisible({ timeout: 15_000 });
+  await expect(chat.getByText(/Clips 1 and 2 are approved/)).toBeVisible({ timeout: 20_000 });
+});
+
+// Chowderr 2026-12-09 6:34 PM PT: the clips in the chat play by themselves; nobody has to click.
+test("on /ai-apps the clips in the chat play by themselves", async ({ page }) => {
+  await page.goto("/ai-apps");
+  const chat = page.getByRole("group", { name: /A chat in Claude/ });
+  await chat.scrollIntoViewIfNeeded();
+  await chat.getByRole("button", { name: "Run it" }).click();
+  await expect(chat.getByText(/It made 3 clips/)).toBeVisible({ timeout: 5000 });
+  for (const video of await chat.locator("video[data-clip]").all()) {
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.3);
+  }
+});
+
+// Chowderr 2026-12-09 6:35 PM PT: no empty space at the bottom of the tools panel, and no scroll bar in the chat.
+test("on /ai-apps each tool group's panel ends where its tools end, and the chat shows no scroll bar", async ({ page }) => {
+  await page.goto("/ai-apps");
+  const tabs = page.getByRole("tablist", { name: "Tool groups" });
+  await tabs.scrollIntoViewIfNeeded();
+  for (const tab of await tabs.getByRole("tab").all()) {
+    await tab.click();
+    const panel = page.locator("[data-slot=tabs]").filter({ has: tabs }).getByRole("tabpanel");
+    const gap = await panel.evaluate((p) => p.getBoundingClientRect().bottom - p.querySelector("ul")!.getBoundingClientRect().bottom);
+    expect(gap).toBeLessThanOrEqual(12);
+  }
+  const chat = page.getByRole("group", { name: /A chat in Claude/ });
+  const bars = await chat.evaluate((c) =>
+    Array.from(c.querySelectorAll("*")).filter((e) => e.scrollHeight > e.clientHeight + 1 && getComputedStyle(e).overflowY !== "visible" && getComputedStyle(e).scrollbarWidth !== "none").length,
+  );
+  expect(bars).toBe(0);
+});
+
+test("on /ai-apps Cursor has its own connect steps and its mcp.json", async ({ page }) => {
+  await page.goto("/ai-apps");
+  const tabs = page.getByRole("tablist", { name: "Connect an app" });
+  await tabs.scrollIntoViewIfNeeded();
+  await tabs.getByRole("tab", { name: "Cursor" }).click();
+  const panel = page.locator("[data-slot=tabs]").filter({ has: tabs }).getByRole("tabpanel");
+  await expect(panel).toContainText("New MCP Server");
+  await expect(panel).toContainText('"mcpServers"');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("on /ai-apps the takewon hub leans toward the mouse", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones have no mouse");
+  await page.goto("/ai-apps");
+  const flow = page.getByRole("group", { name: /connect to takewon/ });
+  await flow.scrollIntoViewIfNeeded();
+  const box = (await flow.boundingBox())!;
+  const hub = flow.locator("[data-hub]");
+  const before = await hub.evaluate((el) => getComputedStyle(el).transform);
+  await page.mouse.move(box.x + box.width - 10, box.y + 10, { steps: 8 });
+  await expect.poll(() => hub.evaluate((el) => getComputedStyle(el).transform), { timeout: 3000 }).not.toBe(before);
 });

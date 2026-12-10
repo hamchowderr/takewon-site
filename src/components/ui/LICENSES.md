@@ -4,6 +4,9 @@
 - `button.tsx`, `checkbox.tsx`, `dialog.tsx`, `field.tsx`, `input.tsx`, `label.tsx`, `navigation-menu.tsx`, `radio-group.tsx`, `separator.tsx`, `sheet.tsx`, `table.tsx`, `tabs.tsx`: shadcn/ui (https://github.com/shadcn-ui/ui), MIT License, Copyright (c) 2023 shadcn.
 - `terminal.tsx`: Magic UI (https://github.com/magicuidesign/magicui), MIT License, Copyright (c) Magic UI.
 - `../kibo-ui/snippet/index.tsx`: Kibo UI (https://github.com/haydenbleasel/kibo), MIT License, Copyright (c) Hayden Bleasel.
+- `alert.tsx`, `badge.tsx`, `button-group.tsx`, `collapsible.tsx`, `tooltip.tsx`: shadcn/ui (https://github.com/shadcn-ui/ui), MIT License, Copyright (c) 2023 shadcn.
+- `animated-beam.tsx`: Magic UI (https://github.com/magicuidesign/magicui), MIT License, Copyright (c) 2023 Magic UI.
+- `../ai-elements/*`: Vercel AI Elements (https://github.com/vercel/ai-elements), Apache License 2.0, Copyright Vercel, Inc. The only change: the `@ts-expect-error` lines for tool states the installed AI SDK already has are removed.
 - `item.tsx`: Launch UI (https://github.com/launch-ui/launch-ui), MIT License, Copyright (c) 2024 Mikolaj Dobrucki.
 
 All are copied unchanged apart from the `cn` import path. The FAQ list in `src/components/sections/Faq.tsx` follows Launch UI's FAQ block (same MIT License) on top of `accordion.tsx`. The MIT License text:
