@@ -17,6 +17,8 @@ const ROWS: { name: string; community: boolean }[] = [
   { name: "More than one team", community: false },
   { name: "Approvals", community: false },
   { name: "Client review", community: false },
+  { name: "A written licence for client work", community: false },
+  { name: "A 4-week group cohort with Chowderr", community: false },
 ];
 
 function Has({ yes, edition }: { yes: boolean; edition: string }) {

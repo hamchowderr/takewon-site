@@ -215,7 +215,7 @@ describe("the Product pages", () => {
     expect(within(editions).getAllByRole("columnheader").map((h) => h.id)).toEqual(["ed-Community", "ed-Business"]);
     expect(within(editions).getByRole("link", { name: "Download Free" })).toHaveAttribute("href", "#download");
     expect(within(editions).getByRole("link", { name: "Compare Editions" })).toHaveAttribute("href", "/pricing");
-    expect(within(editions).getAllByRole("img", { name: "In Business" })).toHaveLength(9);
+    expect(within(editions).getAllByRole("img", { name: "In Business" })).toHaveLength(11);
     expect(within(editions).getAllByRole("img", { name: "In Community" })).toHaveLength(5);
     // the hero doesn't repeat the download buttons that sit right under it
     expect(container.querySelector("section.uc-hero a[href='#download'], [data-os]")).toBeNull();
