@@ -1,54 +1,70 @@
 import Link from "next/link";
-import { Check, Download, Users } from "lucide-react";
+import { Check, Minus } from "lucide-react";
 
 const EDITIONS = [
-  {
-    name: "Community",
-    price: "Free",
-    line: "For one person per team.",
-    points: ["Every editing step", "Automations", "Webhooks", "The agent"],
-    cta: { label: "Download Free", href: "#download" },
-    Icon: Download,
-  },
-  {
-    name: "Business",
-    price: "Contact us",
-    line: "Everything in Community, for a team.",
-    points: ["Team members", "More than one team", "Approvals", "Client review"],
-    cta: { label: "Compare Editions", href: "/pricing" },
-    Icon: Users,
-  },
+  { name: "Community", price: "Free", line: "For one person per team", cta: { label: "Download Free", short: "Download", href: "#download" }, dark: false },
+  { name: "Business", price: "Contact us", line: "For a team", cta: { label: "Compare Editions", short: "Compare", href: "/pricing" }, dark: true },
+] as const;
+
+/** What each edition has: Community has the first four, Business has them all. */
+const ROWS: { name: string; community: boolean }[] = [
+  { name: "Every editing step", community: true },
+  { name: "Automations", community: true },
+  { name: "Webhooks", community: true },
+  { name: "The agent", community: true },
+  { name: "Team members", community: false },
+  { name: "More than one team", community: false },
+  { name: "Approvals", community: false },
+  { name: "Client review", community: false },
 ];
 
-/** The two editions side by side, each with what it adds and one next step. */
+function Has({ yes, edition }: { yes: boolean; edition: string }) {
+  return yes ? (
+    <Check className="mx-auto size-[18px] text-[var(--accent)]" role="img" aria-label={`In ${edition}`} />
+  ) : (
+    <Minus className="mx-auto size-[18px] text-[var(--line)]" role="img" aria-label={`Not in ${edition}`} />
+  );
+}
+
+/** The two editions as one table: their names and next steps on top, what each has under them. */
 export function Editions() {
   return (
-    <div className="mt-8 grid gap-4 md:grid-cols-2">
-      {EDITIONS.map((e) => (
-        <article key={e.name} aria-labelledby={`ed-${e.name}`} className="flex flex-col rounded-2xl bg-white p-6 shadow-[0_0_0_1px_rgba(0,0,0,.04),0_12px_24px_rgba(0,0,0,.04)] sm:p-8">
-          <div className="flex items-center gap-3">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-ink)]">
-              <e.Icon className="size-5" aria-hidden="true" />
-            </span>
-            <h3 id={`ed-${e.name}`} className="font-display text-[1.35rem] text-[var(--ink)]">
-              {e.name}
-            </h3>
-            <span className="ml-auto rounded-full bg-[var(--panel)] px-3 py-1 text-[13px] font-medium text-[var(--ink)]">{e.price}</span>
-          </div>
-          <p className="mt-3 text-[15px] text-[var(--soft)]">{e.line}</p>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-            {e.points.map((p) => (
-              <li key={p} className="flex items-center gap-2.5 text-[15px] text-[var(--ink)]">
-                <Check className="size-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-                {p}
-              </li>
+    <div className="mx-auto mt-10 max-w-[760px] overflow-hidden rounded-2xl bg-white shadow-[0_0_0_1px_rgba(11,11,18,.06),0_1px_2px_rgba(11,11,18,.04),0_24px_60px_-24px_rgba(11,11,18,.18)]">
+      <table className="w-full table-fixed border-collapse text-[15px] max-sm:text-[14px]">
+        <caption className="sr-only">What each edition has</caption>
+        <thead>
+          <tr>
+            <td className="w-[40%] p-0 max-sm:w-[34%]" />
+            {EDITIONS.map((e) => (
+              <th key={e.name} scope="col" id={`ed-${e.name}`} className="px-1.5 pt-6 pb-5 text-center align-top font-normal sm:px-5 sm:pt-7">
+                <span className="block font-[family-name:var(--display)] text-[1.3rem] font-bold max-sm:text-[1.05rem] tracking-[-0.02em] text-[var(--ink)]">{e.name}</span>
+                <span className="mt-1 block text-[14px] text-[var(--soft)] max-sm:text-[12.5px]">
+                  {e.price} &middot; {e.line}
+                </span>
+                <Link className={`btn ${e.dark ? "dark" : "primary"} mt-4 max-sm:!min-h-0 max-sm:!px-3 max-sm:!py-2 max-sm:!text-[13px]`} href={e.cta.href} aria-label={e.cta.label}>
+                  <span className="max-sm:hidden">{e.cta.label}</span>
+                  <span className="sm:hidden">{e.cta.short}</span>
+                </Link>
+              </th>
             ))}
-          </ul>
-          <Link className={`btn ${e.name === "Community" ? "primary" : "dark"} mt-7 self-start`} href={e.cta.href}>
-            {e.cta.label}
-          </Link>
-        </article>
-      ))}
+          </tr>
+        </thead>
+        <tbody>
+          {ROWS.map((r) => (
+            <tr key={r.name} className="border-t border-[var(--line)]">
+              <th scope="row" className="py-3.5 pr-2 pl-4 text-left font-medium text-[var(--ink)] sm:pr-3 sm:pl-7">
+                {r.name}
+              </th>
+              <td className="py-3.5 text-center">
+                <Has yes={r.community} edition="Community" />
+              </td>
+              <td className="py-3.5 text-center">
+                <Has yes edition="Business" />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

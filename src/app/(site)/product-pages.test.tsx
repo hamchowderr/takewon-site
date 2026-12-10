@@ -208,12 +208,17 @@ describe("the Product pages", () => {
     const needs = screen.getByRole("tablist", { name: "What it needs" });
     expect(within(needs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["A computer that stays on", "Docker", "A storage bucket", "A key for the agent's model", "A domain"]);
     expect(container.querySelector("[data-bento-card]")).toBeNull();
-    // the editions side by side, Business never named after the licence key
-    const community = screen.getByRole("article", { name: "Community" });
-    const business = screen.getByRole("article", { name: "Business" });
-    expect(within(community).getByRole("link", { name: "Download Free" })).toHaveAttribute("href", "#download");
-    expect(within(business).getByRole("link", { name: "Compare Editions" })).toHaveAttribute("href", "/pricing");
-    expect(within(community).getAllByRole("listitem")).toHaveLength(within(business).getAllByRole("listitem").length);
+    // Chowderr 2026-12-10: Mac minis, more model providers, and the editions as one table, not two cards
+    expect(within(screen.getByRole("list", { name: "Computers it runs on" })).getByRole("img", { name: "Mac mini" })).toBeInTheDocument();
+    for (const name of ["OpenAI", "Google Gemini", "OpenRouter", "Vercel AI Gateway"]) expect(within(screen.getByRole("list", { name: "Models that work" })).getByRole("img", { name })).toBeInTheDocument();
+    const editions = screen.getByRole("table", { name: "What each edition has" });
+    expect(within(editions).getAllByRole("columnheader").map((h) => h.id)).toEqual(["ed-Community", "ed-Business"]);
+    expect(within(editions).getByRole("link", { name: "Download Free" })).toHaveAttribute("href", "#download");
+    expect(within(editions).getByRole("link", { name: "Compare Editions" })).toHaveAttribute("href", "/pricing");
+    expect(within(editions).getAllByRole("img", { name: "In Business" })).toHaveLength(8);
+    expect(within(editions).getAllByRole("img", { name: "In Community" })).toHaveLength(4);
+    // the hero doesn't repeat the download buttons that sit right under it
+    expect(container.querySelector("section.uc-hero a[href='#download'], [data-os]")).toBeNull();
     for (const name of ["Cloudflare R2", "AWS S3", "Anthropic", "Docker"]) expect(screen.getAllByRole("img", { name }).length).toBeGreaterThan(0);
     expect(container.querySelector('a[href="/docs/self-hosting/install"]')).not.toBeNull();
     expect(container.textContent).not.toMatch(/no server (required|needed)|licence key adds/i);
@@ -228,7 +233,6 @@ describe("the Product pages", () => {
     const links = within(screen.getByRole("list", { name: "Downloads" })).getAllByRole("link");
     expect(links).toHaveLength(3);
     for (const a of links) expect(a).toHaveAttribute("href", "https://github.com/hamchowderr/takewon/releases/latest");
-    expect(screen.getByRole("link", { name: /Download the desktop app/ })).toHaveAttribute("href", "#download");
   });
 
   it("/install shows each way to install on its own tab: the server commands and the agent prompts", async () => {

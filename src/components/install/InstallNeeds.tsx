@@ -10,9 +10,17 @@ const PART_ICONS: Record<string, ReactNode> = {
 };
 
 /** The computer it needs: one tile per part, the smallest size large and the size for a team under it. */
-export function MachineTiles({ machine }: { machine: { part: string; smallest: string; team: string }[] }) {
+export function MachineTiles({
+  machine,
+  kinds,
+}: {
+  machine: { part: string; smallest: string; team: string }[];
+  kinds?: { name: string; mark: ReactNode }[];
+}) {
   return (
-    <ul aria-label="The computer it needs" className="grid w-full max-w-[620px] gap-2.5 sm:grid-cols-3">
+    <div className="flex w-full max-w-[620px] flex-col items-center gap-3">
+    {kinds && <LogoPills label="Computers it runs on" marks={kinds} wide />}
+    <ul aria-label="The computer it needs" className="grid w-full gap-2.5 sm:grid-cols-3">
       {machine.map((m) => (
         <li key={m.part} className={`${row} flex-col items-start gap-2 py-3.5`}>
           <span className="flex items-center gap-2 text-[13px] font-medium text-[var(--soft)]">
@@ -24,13 +32,14 @@ export function MachineTiles({ machine }: { machine: { part: string; smallest: s
         </li>
       ))}
     </ul>
+    </div>
   );
 }
 
 /** Logos as named pills: the services that work, each in its own published mark. */
-export function LogoPills({ label, marks }: { label: string; marks: { name: string; mark: ReactNode }[] }) {
+export function LogoPills({ label, marks, wide }: { label: string; marks: { name: string; mark: ReactNode }[]; wide?: boolean }) {
   return (
-    <ul aria-label={label} className="flex w-full max-w-[400px] flex-wrap justify-center gap-2">
+    <ul aria-label={label} className={`flex w-full flex-wrap justify-center gap-2 ${wide ? "max-w-[620px]" : "max-w-[400px]"}`}>
       {marks.map((m) => (
         <li key={m.name} className={`${row.replace("w-full ", "")} gap-2 py-2 [&_img]:size-5 [&_svg]:size-5`}>
           <span role="img" aria-label={m.name} className="flex">

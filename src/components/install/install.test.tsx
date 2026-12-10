@@ -1,16 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { osFrom } from "./DownloadForYou";
 import { releaseFiles } from "@/lib/releases";
 
-describe("the install page's download button", () => {
-  it("knows a Mac, a Windows PC and a Linux computer, and offers nothing for a phone", () => {
-    expect(osFrom("macOS", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)")).toBe("mac");
-    expect(osFrom("Win32", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")).toBe("windows");
-    expect(osFrom("Linux x86_64", "Mozilla/5.0 (X11; Linux x86_64)")).toBe("linux");
-    expect(osFrom("iPhone", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)")).toBeNull();
-    expect(osFrom("Linux armv8l", "Mozilla/5.0 (Linux; Android 15)")).toBeNull();
-  });
-
+describe("the install page's downloads", () => {
   it("names each installer the way the desktop build names it, with a Mac file first for Apple silicon", () => {
     const files = releaseFiles("1.2.3");
     expect(files.find((f) => f.os === "mac")!.file).toBe("Takewon_1.2.3_aarch64.dmg");

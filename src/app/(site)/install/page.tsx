@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, Download, Globe, HardDrive, KeyRound, Server } from "lucide-react";
-import { siAnthropic, siApple, siBackblaze, siCloudflare, siDigitalocean, siDocker, siGoogle, siLinux, siMinio } from "simple-icons";
+import { siAnthropic, siApple, siBackblaze, siCloudflare, siDigitalocean, siDocker, siGooglegemini, siLinux, siMinio, siNeon, siNetlify, siOpenrouter, siVercel } from "simple-icons";
 import { BrandIcon, FileLogo } from "@/components/brand/Logo";
-import { DownloadForYou } from "@/components/install/DownloadForYou";
 import { InstallWays } from "@/components/install/InstallWays";
 import { DockerCheck, DomainRow, LogoPills, MachineTiles } from "@/components/install/InstallNeeds";
 import { Editions } from "@/components/install/Editions";
@@ -33,21 +32,34 @@ const STORAGE = [
   { name: "Backblaze B2", mark: <BrandIcon icon={siBackblaze} /> },
   { name: "MinIO", mark: <BrandIcon icon={siMinio} /> },
 ];
+/** The model providers the agent calls directly, and the gateways that reach them with one key. */
 const MODELS = [
   { name: "Anthropic", mark: <BrandIcon icon={siAnthropic} /> },
   { name: "OpenAI", mark: <FileLogo name="chatgpt" /> },
-  { name: "Google", mark: <BrandIcon icon={siGoogle} /> },
+  { name: "Google Gemini", mark: <BrandIcon icon={siGooglegemini} /> },
+  { name: "OpenRouter", mark: <BrandIcon icon={siOpenrouter} /> },
+  { name: "Vercel AI Gateway", mark: <BrandIcon icon={siVercel} /> },
+  { name: "Netlify AI Gateway", mark: <BrandIcon icon={siNetlify} /> },
+  { name: "Neon AI Gateway", mark: <BrandIcon icon={siNeon} /> },
+];
+
+/** The computers people run it on. */
+const KINDS = [
+  { name: "Mac mini", mark: <BrandIcon icon={siApple} mono /> },
+  { name: "Windows PC", mark: <FileLogo name="windows" /> },
+  { name: "Linux PC", mark: <BrandIcon icon={siLinux} mono /> },
+  { name: "A server you rent", mark: <Server className="size-5 text-[var(--accent)]" aria-hidden="true" /> },
 ];
 
 /** What it needs, from What you need: the computer, then what to have ready. */
 const NEEDS: Need[] = [
   {
     name: "A computer that stays on",
-    description: "Your own computer or a server. The smallest size runs it for one person; the larger size is for a team.",
+    description: "A Mac mini on a shelf, a PC that stays on, or a server you rent. The smallest size runs it for one person; the larger size is for a team.",
     href: "/docs/self-hosting/requirements",
     cta: "Everything it needs",
     icon: <Server />,
-    scene: <MachineTiles machine={MACHINE} />,
+    scene: <MachineTiles machine={MACHINE} kinds={KINDS} />,
   },
   {
     name: "Docker",
@@ -67,11 +79,11 @@ const NEEDS: Need[] = [
   },
   {
     name: "A key for the agent's model",
-    description: "Anthropic by default, or OpenAI or Google. Plain editing steps use no AI.",
+    description: "Anthropic by default, or OpenAI or Google. One key from a gateway such as OpenRouter reaches them all. Plain editing steps use no AI.",
     href: "/docs/self-hosting/requirements",
     cta: "Models that work",
     icon: <KeyRound />,
-    scene: <LogoPills label="Models that work" marks={MODELS} />,
+    scene: <LogoPills label="Models that work" marks={MODELS} wide />,
   },
   {
     name: "A domain",
@@ -100,12 +112,9 @@ export default async function InstallProductPage() {
         title="Install takewon"
         lede={LEDE}
         ctas={
-          <>
-            <DownloadForYou files={release?.files ?? null} />
-            <Link className="btn" href="/docs/self-hosting/install">
-              Read the Install Guide
-            </Link>
-          </>
+          <Link className="btn dark" href="/docs/self-hosting/install">
+            Read the Install Guide
+          </Link>
         }
       />
 
@@ -186,9 +195,9 @@ export default async function InstallProductPage() {
       <section data-clip="Editions" id="editions" aria-labelledby="editions-title" className="py-[clamp(40px,6vw,80px)]">
         <div className="wrap">
           <h2 id="editions-title" className="mx-auto max-w-[24ch] text-center text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.1] tracking-[-0.03em] text-balance">
-            Free to run, with Business for teams
+            Two editions, one app
           </h2>
-          <p className="mx-auto mt-3 max-w-[60ch] text-center text-[17px] leading-relaxed text-pretty text-[var(--soft)]">takewon is source-available. Both editions run the same app on your own machine.</p>
+          <p className="mx-auto mt-3 max-w-[60ch] text-center text-[17px] leading-relaxed text-pretty text-[var(--soft)]">takewon is source-available. Community is free; Business adds what a team needs. Both run on your own machine.</p>
           <Editions />
         </div>
       </section>
