@@ -211,7 +211,7 @@ test("the hero plays real dashboard recordings", async ({ page, request, isMobil
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.readyState)).toBeGreaterThan(1);
   await pickTab(page, isMobile, "Or Build Your Own");
   await expect(video).toHaveAttribute("src", "/media/agent-builds.mp4");
-  for (const f of ["agent-builds", "live-run", "review", "outputs"]) {
+  for (const f of ["agent-builds", "live-run", "review", "recently-made"]) {
     expect((await request.get(`/media/${f}.mp4`)).status(), f).toBe(200);
     expect((await request.get(`/media/${f}.jpg`)).status(), f).toBe(200);
   }

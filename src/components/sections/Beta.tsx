@@ -136,31 +136,31 @@ export const SHOWCASE: { video: string; title: string; body: string; alt: string
     video: "runs",
     title: "Watch it run by itself",
     body: "A new upload starts the run, and each step lights up as it finishes, with nobody at the desk.",
-    alt: "Screen recording: Space interviews.mp4 is uploaded, the Clips for social run starts by itself, cuts 3 clips, captions them and pauses for approval. Sped up while it works.",
+    alt: "Screen recording: Crew interview.mp4 is uploaded, the Clips For Social run starts by itself, cuts an Instagram Reels clip and captions it, then starts the Brand Every Clip automation that follows it.",
   },
   {
     video: "steps",
     title: "Ask the agent for your own",
     body: "Describe what you need. The agent builds it, tries it on your file and adds it to an automation.",
-    alt: "Screen recording: someone asks the agent for a step that draws a progress bar along the bottom of a video. The agent writes it, tries it on Crew interview, saves it for the team, then adds it to an automation.",
+    alt: "Screen recording: someone asks the agent for a step that draws a thin frame in the brand colour around a video. The agent writes it, tries it on Crew interview and saves it for the team, then builds an automation that captions a video and adds the frame, and tries it.",
   },
   {
     video: "library",
     title: "Find any moment by what was said",
     body: "Every upload gets a transcript, so the library finds the exact second something was said.",
-    alt: "Screen recording: the Library is searched for the word history, the result opens the video at the moment it was said, then it gets five stars and two tags.",
+    alt: "Screen recording: the Library is searched for the word oceanography, the result opens the video at the moment it was said, then it gets five stars and two tags.",
   },
   {
     video: "review",
     title: "Approve before anything goes out",
     body: "Clips wait for a yes from the right person, with comments pinned to the exact moment.",
-    alt: "Screen recording: the Review list opens a review of three clips side by side, a captioned clip plays, a comment is pinned to the paused moment, and the clips are approved.",
+    alt: "Screen recording: the Review list opens a review of two clips an automation made, a captioned clip plays, a comment is pinned to the paused moment, and the clips are approved.",
   },
   {
     video: "editors",
     title: "Finish it in your editor",
     body: "Timelines for Premiere Pro, DaVinci Resolve and Final Cut Pro, plus CapCut-ready clips.",
-    alt: "Screen recording: a finished run's Open in editor window with timelines for Premiere Pro, DaVinci Resolve and Final Cut Pro, and the finished clips for CapCut.",
+    alt: "Screen recording: a finished run's Open in editor window with timelines for Premiere Pro, DaVinci Resolve and Final Cut Pro, and the finished clips to download.",
   },
 ];
 
@@ -202,7 +202,7 @@ export function BetaHero() {
         </ul>
         <PlatformStrip />
         <HeroParallax>
-          <FeatureVideo dir="" name="agent-builds" label="Screen recording: someone describes a job to the agent, and it builds the automation from plain editing steps." />
+          <FeatureVideo dir="" name="agent-builds" label="Screen recording: someone asks the agent for TikTok clips with captions and the team logo from each new interview. The agent builds the automation from plain editing steps, tries it on Meet Zena Cardman and opens it." />
         </HeroParallax>
         <p className="beta-stage-cap">Describe a job once. The agent builds the automation, and plain editing runs it on every upload.</p>
       </div>
