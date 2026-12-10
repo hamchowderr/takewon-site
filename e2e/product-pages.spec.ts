@@ -33,19 +33,20 @@ for (const [path, , label] of PAGES) {
   });
 }
 
-// Chowderr 2026-12-09: the Features page showed the home page's recordings again; its cards now show
-// the app's screens, and nothing overlays anything, so each picture ends above the card's words.
-test("on /features every card's picture sits above its words, and the page never scrolls sideways", async ({ page }) => {
+// Chowderr 2026-12-09: Features works like AI Apps: one large recording per feature, playing by itself,
+// moving on to the next feature when it ends, with no empty space and nothing scrolling sideways.
+test("on /features each part shows one feature's recording at a time, and a click picks another", async ({ page }) => {
   await page.goto("/features");
-  const cards = page.locator("[data-bento-card]");
-  await expect(cards).toHaveCount(16);
-  for (const card of await cards.all()) {
-    await card.scrollIntoViewIfNeeded();
-    const picture = await card.locator(":scope > div").first().boundingBox();
-    const words = await card.locator("h3").boundingBox();
-    const icon = await card.locator("svg.h-12").boundingBox();
-    expect(picture!.y + picture!.height, (await card.locator("h3").textContent())!).toBeLessThanOrEqual(icon!.y + 1);
-    expect(words!.y).toBeGreaterThan(icon!.y);
+  for (const id of ["build", "run", "deliver"]) {
+    const part = page.locator(`section#${id}`);
+    await part.scrollIntoViewIfNeeded();
+    await expect(part.getByRole("tabpanel")).toHaveCount(1);
+    const tabs = part.getByRole("tab");
+    await tabs.nth(1).click();
+    await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+    const panel = part.getByRole("tabpanel");
+    const gap = await panel.evaluate((p) => p.getBoundingClientRect().bottom - p.querySelector("a")!.getBoundingClientRect().bottom);
+    expect(gap).toBeLessThanOrEqual(2);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
@@ -149,22 +150,28 @@ test("on /ai-apps the takewon hub leans toward the mouse", async ({ page, isMobi
   await expect.poll(() => hub.evaluate((el) => getComputedStyle(el).transform), { timeout: 3000 }).not.toBe(before);
 });
 
-// Chowderr 2026-12-09 chose "Play recordings in the cards": a card's recording plays while it is on
-// screen and pauses when scrolled away; with reduced motion it stays still.
-test("on /features a card's recording plays while on screen and pauses off screen", async ({ page }) => {
+// Chowderr 2026-12-09: the recordings play by themselves while on screen, pause when scrolled away,
+// and the next feature comes up when one ends; with reduced motion they stay still.
+test("on /features a recording plays while on screen, pauses off screen, then moves on when it ends", async ({ page }) => {
   await page.goto("/features");
-  const clip = page.locator("#run video").first();
-  await clip.scrollIntoViewIfNeeded();
+  const part = page.locator("section#run");
+  await part.scrollIntoViewIfNeeded();
+  const clip = part.getByRole("tabpanel").locator("video");
   await expect.poll(() => clip.evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0), { timeout: 10_000 }).toBe(true);
   await page.locator("footer").scrollIntoViewIfNeeded();
   await expect.poll(() => clip.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  await part.scrollIntoViewIfNeeded();
+  await clip.evaluate((v: HTMLVideoElement) => {
+    v.currentTime = Math.max(0, v.duration - 0.5);
+  });
+  await expect(part.getByRole("tab").nth(1)).toHaveAttribute("aria-selected", "true", { timeout: 5000 });
 });
 
 test.describe("with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
-  test("on /features the card recordings stay still", async ({ page }) => {
+  test("on /features the recordings stay still", async ({ page }) => {
     await page.goto("/features");
-    const clip = page.locator("#run video").first();
+    const clip = page.locator("section#run").getByRole("tabpanel").locator("video");
     await clip.scrollIntoViewIfNeeded();
     await page.waitForTimeout(1500);
     expect(await clip.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);

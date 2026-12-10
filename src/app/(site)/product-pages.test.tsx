@@ -55,39 +55,36 @@ describe("the Product pages", () => {
   });
 
   // Chowderr 2026-12-02: "Did you look at n8n pages?" Features follows n8n's Build, Run and Govern parts.
-  // Chowderr 2026-12-09: "it repeats the home page", so each part is a bento grid. He then chose
-  // "Play recordings in the cards": Build, Run and Deliver cards loop the app's own screen recordings.
-  it("/features has Build, Run and Deliver as bento grids whose cards play the app's recordings", async () => {
+  // Chowderr 2026-12-09: the AI Apps way on every Product page: each part is a row of features and one
+  // large recording of the chosen one, playing by itself, with no cards and no empty space.
+  it("/features has Build, Run and Deliver as tabs, each feature one large recording of the app", async () => {
     const { default: Page } = await LOAD.features!();
     const { container } = render(<Page />);
-    const parts = Array.from(container.querySelectorAll<HTMLElement>("section[data-bento-part]"));
-    expect(parts.map((p) => p.id)).toEqual(["build", "run", "deliver", "also"]);
+    const parts = Array.from(container.querySelectorAll<HTMLElement>("section[data-feature-tabs]"));
+    expect(parts.map((p) => p.id)).toEqual(["build", "run", "deliver"]);
+    expect(container.querySelector("[data-bento-card]")).toBeNull();
     for (const part of parts) {
-      const cards = part.querySelectorAll("[data-bento-card]");
-      expect(cards, part.id).toHaveLength(4);
-      for (const card of cards) {
-        expect(card.querySelector("h3"), part.id).not.toBeNull();
-        expect(card.querySelector("img, ul, [role=img], [aria-label]"), `${part.id}: ${card.querySelector("h3")!.textContent}`).not.toBeNull();
-      }
+      const title = part.querySelector("h2")!.textContent!;
+      expect(within(screen.getByRole("tablist", { name: title })).getAllByRole("tab"), part.id).toHaveLength(4);
+      expect(part.querySelectorAll("[role=tabpanel]"), part.id).toHaveLength(4);
     }
     for (const img of container.querySelectorAll("img[src*='docs']")) expect(img.getAttribute("alt")).not.toBe("");
-    // 11 of the 12 Build/Run/Deliver cards are recordings; captions stays a still screen
-    const clips = parts.slice(0, 3).flatMap((p) => Array.from(p.querySelectorAll("video")));
+    // 11 of the 12 features are recordings; captions stays a still screen
+    const clips = parts.flatMap((p) => Array.from(p.querySelectorAll("video")));
     expect(clips).toHaveLength(11);
     for (const v of clips) {
       expect(v.getAttribute("aria-label"), v.getAttribute("src")!).toBeTruthy();
-      expect(v.muted && v.loop && v.hasAttribute("playsinline")).toBe(true);
+      expect(v.muted && v.hasAttribute("playsinline")).toBe(true);
       expect(v.getAttribute("poster")).toMatch(/^\/media\/features\/.+\.jpg$/);
       readFileSync(`public${v.getAttribute("src")}`);
     }
-    expect(parts[3].querySelector("video")).toBeNull();
   });
 
-  it("every /features card links to the guide for it", async () => {
+  it("every /features feature links to the guide for it", async () => {
     const { default: Page } = await LOAD.features!();
     const { container } = render(<Page />);
-    const links = Array.from(container.querySelectorAll<HTMLAnchorElement>("[data-bento-card] a"));
-    expect(links.length).toBeGreaterThanOrEqual(16);
+    const links = Array.from(container.querySelectorAll<HTMLAnchorElement>("section[data-feature-tabs] [role=tabpanel] a"));
+    expect(links).toHaveLength(12);
     for (const a of links) {
       const href = a.getAttribute("href")!;
       expect(href, a.textContent!).toMatch(/^\/docs\//);
@@ -95,7 +92,7 @@ describe("the Product pages", () => {
     }
   });
 
-  it("/features lists Own on its own band and Also as cards, and names every chat app and storage logo", async () => {
+  it("/features lists Own on its own band and Also as items, and names every chat app and storage logo", async () => {
     const { default: Page } = await LOAD.features!();
     render(<Page />);
     const own = screen.getByRole("heading", { name: "Yours to run and keep", level: 2 }).closest("section")!;
