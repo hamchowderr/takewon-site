@@ -54,7 +54,7 @@ export const MCP_TOOLS: { group: string; items: [string, string][] }[] = [
 ];
 
 /** How to connect each app, word for word as the docs give it. "the address" is the takewon MCP address. */
-export const MCP_CONNECT: { app: string; steps: string[]; code?: (url: string) => string }[] = [
+export const MCP_CONNECT: { app: string; steps: string[]; code?: { label: string; text: (url: string) => string } }[] = [
   {
     app: "Claude",
     steps: [
@@ -72,9 +72,30 @@ export const MCP_CONNECT: { app: string; steps: string[]; code?: (url: string) =
     ],
   },
   {
-    app: "Cursor, VS Code, Claude Code and Others",
-    steps: ["Add a remote MCP server with the address above.", "The app opens takewon to sign in."],
-    code: (url) => `claude mcp add --transport http takewon ${url}`,
+    app: "Claude Code",
+    steps: [
+      "In a terminal, run the command shown here.",
+      "In Claude Code, run /mcp, pick takewon and choose Authenticate.",
+      "takewon opens to sign in; pick the team and choose Allow.",
+    ],
+    code: { label: "The command", text: (url) => `claude mcp add --transport http takewon ${url}` },
+  },
+  {
+    app: "Cursor",
+    steps: [
+      "Open your mcp.json: in Cursor's settings, under MCP, choose New MCP Server.",
+      "Add takewon with the address as its url, as shown here, and save.",
+      "takewon shows as needing a sign-in. Choose it, sign in to takewon, pick the team and choose Allow.",
+    ],
+    code: { label: "In mcp.json", text: (url) => JSON.stringify({ mcpServers: { takewon: { url } } }, null, 2) },
+  },
+  {
+    app: "VS Code",
+    steps: [
+      "Open the Command Palette and run MCP: Add Server.",
+      "Choose HTTP, paste the address and name it takewon.",
+      "takewon opens to sign in; pick the team and choose Allow.",
+    ],
   },
   {
     app: "n8n",
@@ -82,6 +103,13 @@ export const MCP_CONNECT: { app: string; steps: string[]; code?: (url: string) =
       "In an AI Agent node, add the MCP Client Tool. Set Endpoint to the address above and Server Transport to HTTP Streamable.",
       "Set Authentication to MCP OAuth2 and make a new MCP OAuth2 API credential. Leave Register Client Automatically on and paste the address above into Server URL.",
       "Choose Connect my account, sign in to takewon, pick the team and choose Allow.",
+    ],
+  },
+  {
+    app: "Other apps",
+    steps: [
+      "Add a remote MCP server (HTTP, also called Streamable HTTP) with the address above.",
+      "The app opens takewon to sign in; pick the team and choose Allow.",
     ],
   },
 ];

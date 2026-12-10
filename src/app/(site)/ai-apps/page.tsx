@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Play, BookOpen, Hammer, MessageSquareText, Search, ShieldCheck } from "lucide-react";
+import { Hammer, MessageSquareText, ShieldCheck } from "lucide-react";
 import { ProductHero, productMetadata } from "@/components/ProductPage";
 import { AiGaps } from "@/components/product/AiGaps";
 import { AppsFlow } from "@/components/product/AppsFlow";
 import { AskDemo } from "@/components/product/AskDemo";
 import { ConnectTabs } from "@/components/product/ConnectTabs";
+import { ToolsTabs } from "@/components/product/ToolsTabs";
 import { EarlyAccess } from "@/components/sections/EarlyAccess";
 import { Faq } from "@/components/sections/Faq";
 import { MCP_URL } from "@/lib/contact";
-import { MCP_TOOLS } from "@/lib/mcp-tools";
 
 const PATH = "/ai-apps";
 const LEDE =
@@ -21,14 +21,6 @@ const ROWS = [
   { icon: <Hammer className="size-5" />, title: "Build automations from the chat", body: "Describe an automation and the app saves it as a draft. Nothing runs until it is published, and then every new upload runs on plain editing steps, with no AI on each video." },
   { icon: <ShieldCheck className="size-5" />, title: "It asks before it changes anything", body: "Before it starts, changes, sends or decides anything, the app asks you to confirm. It acts as you, in the one team you picked." },
 ];
-
-const GROUP_ICON: Record<string, React.ReactNode> = {
-  "Look things up": <Search className="size-5" />,
-  "Make and change": <Hammer className="size-5" />,
-  "Run and review": <Play className="size-5" />,
-  Storyboards: <BookOpen className="size-5" />,
-  "Carousels and help": <MessageSquareText className="size-5" />,
-};
 
 const QUESTIONS = [
   { q: "Do I need an API key?", a: "No. Every app signs in to takewon as you, with the same sign-in you use in the dashboard. There are no API keys to make or look after." },
@@ -103,26 +95,7 @@ export default function AiAppsProductPage() {
             Everything it can do
           </h2>
           <p className="mx-auto mt-3 max-w-[50ch] text-center text-[17px] text-[var(--soft)]">These are the tools your AI app gets. It asks you before it starts, changes or sends anything.</p>
-          <div className="mx-auto mt-12 max-w-[1120px] columns-1 gap-x-14 sm:columns-2 lg:columns-3">
-            {MCP_TOOLS.map((t) => (
-              <div key={t.group} className="mb-12 break-inside-avoid">
-                <div className="flex items-center gap-3">
-                  <span className="flex size-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-ink)] [&_svg]:size-[18px]" aria-hidden="true">
-                    {GROUP_ICON[t.group]}
-                  </span>
-                  <h3 className="font-display text-[1.1rem] text-[var(--ink)]">{t.group}</h3>
-                </div>
-                <ul className="mt-4" aria-label={t.group}>
-                  {t.items.map(([name, what]) => (
-                    <li key={name} className="border-t border-[var(--line)] py-3">
-                      <p className="text-[15px] font-semibold text-[var(--ink)]">{name}</p>
-                      <p className="mt-0.5 text-[14px] leading-snug text-[var(--soft)]">{what}</p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+          <ToolsTabs />
         </div>
       </section>
 

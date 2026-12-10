@@ -120,7 +120,11 @@ describe("the Product pages", () => {
     const chat = screen.getByRole("group", { name: /A chat in Claude/ });
     expect(within(chat).getByText("Run my captions automation on my latest upload.")).toBeInTheDocument();
     expect(within(chat).getByText("Awaiting Approval")).toBeInTheDocument();
+    // the tools show one group at a time, like a panel in an app (Chowderr 2026-12-09)
+    const groups = screen.getByRole("tablist", { name: "Tool groups" });
+    expect(within(groups).getAllByRole("tab").map((t) => t.textContent)).toEqual(MCP_TOOLS.map((t) => `${t.group}${t.items.length}`));
     for (const t of MCP_TOOLS) {
+      fireEvent.mouseDown(within(groups).getByRole("tab", { name: new RegExp(`^${t.group}`) }));
       expect(screen.getByRole("heading", { name: t.group, level: 3 })).toBeInTheDocument();
       expect(within(screen.getByRole("list", { name: t.group })).getAllByRole("listitem")).toHaveLength(t.items.length);
     }
@@ -140,19 +144,39 @@ describe("the Product pages", () => {
     expect(screen.queryByText(/It made 3 clips/)).toBeNull();
   });
 
+  it("/ai-apps chat finishes the run it started, then plays on only while it is on screen", async () => {
+    const { AskDemo } = await import("@/components/product/AskDemo");
+    vi.useFakeTimers();
+    try {
+      render(<AskDemo />);
+      fireEvent.click(screen.getByRole("button", { name: "Run it" }));
+      // off screen it does not play by itself, so nothing more appears on its own
+      await vi.advanceTimersByTimeAsync(20000);
+      expect(screen.getByText(/It made 3 clips/)).toBeInTheDocument();
+      expect(screen.queryByText(/Is anything else waiting/)).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("/ai-apps shows one app's connect steps at a time, from the same list the docs use", async () => {
     const { default: Page } = await LOAD["ai-apps"]!();
     render(<Page />);
     const tabs = screen.getByRole("tablist", { name: "Connect an app" });
+    const connect = tabs.closest<HTMLElement>("[data-slot=tabs]")!;
     expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(MCP_CONNECT.map((c) => c.app));
-    expect(screen.getByRole("tabpanel")).toHaveTextContent(MCP_CONNECT[0]!.steps[0]!);
-    expect(within(screen.getByRole("tabpanel")).getByText(MCP_URL)).toBeInTheDocument();
-    expect(within(screen.getByRole("tabpanel")).getByRole("button", { name: "Copy the address" })).toBeInTheDocument();
+    expect(within(connect).getByRole("tabpanel")).toHaveTextContent(MCP_CONNECT[0]!.steps[0]!);
+    expect(within(within(connect).getByRole("tabpanel")).getByText(MCP_URL)).toBeInTheDocument();
+    expect(within(within(connect).getByRole("tabpanel")).getByRole("button", { name: "Copy the address" })).toBeInTheDocument();
     fireEvent.mouseDown(within(tabs).getByRole("tab", { name: "n8n" }));
     expect(within(tabs).getByRole("tab", { name: "n8n" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tabpanel")).toHaveTextContent("MCP Client Tool");
+    expect(within(connect).getByRole("tabpanel")).toHaveTextContent("MCP Client Tool");
     fireEvent.keyDown(within(tabs).getByRole("tab", { name: "n8n" }), { key: "ArrowRight" });
-    await waitFor(() => expect(within(tabs).getByRole("tab", { name: "Claude" })).toHaveAttribute("aria-selected", "true"));
+    await waitFor(() => expect(within(tabs).getByRole("tab", { name: "Other apps" })).toHaveAttribute("aria-selected", "true"));
+    // Cursor, VS Code and Claude Code each have their own steps (Chowderr 2026-12-09)
+    for (const app of ["Claude Code", "Cursor", "VS Code"]) expect(within(tabs).getByRole("tab", { name: app })).toBeInTheDocument();
+    fireEvent.mouseDown(within(tabs).getByRole("tab", { name: "Claude Code" }));
+    expect(within(within(connect).getByRole("tabpanel")).getByText(`claude mcp add --transport http takewon ${MCP_URL}`)).toBeInTheDocument();
   });
 
   it("/install links the three install guides, shows where it runs and what the desktop app does, and never says no server is needed", async () => {

@@ -35,6 +35,7 @@ const files = {
   aws: { src: "/logos/aws.svg", alt: "AWS" },
   windows: { src: "/logos/windows.svg", alt: "Windows" },
   chatgpt: { src: "/logos/chatgpt.svg", alt: "ChatGPT" },
+  vscode: { src: "/logos/vscode.png", alt: "Visual Studio Code" },
 } as const;
 
 export function FileLogo({ name, size = 24 }: { name: keyof typeof files; size?: number }) {

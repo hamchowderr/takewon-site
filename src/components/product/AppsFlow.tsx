@@ -1,9 +1,9 @@
 "use client";
 
 import { CheckCircle2, LayoutList, Play, Upload, Workflow } from "lucide-react";
-import { useRef, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { siClaude, siCursor } from "simple-icons";
-import { useReducedMotion } from "motion/react";
+import { motion, useInView, useMotionValueEvent, useReducedMotion, useSpring } from "motion/react";
 import { AnimatedBeam } from "@/components/ui/animated-beam";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { ChatGptMark } from "@/components/brand/AppLogos";
@@ -62,6 +62,32 @@ export function AppsFlow() {
   const r3 = useRef<HTMLSpanElement>(null);
   const r4 = useRef<HTMLSpanElement>(null);
   const still = useReducedMotion();
+  const near = useInView(box, { amount: 0.3 });
+  // the takewon hub leans toward the mouse, and the beams follow it
+  const x = useSpring(0, { stiffness: 120, damping: 18, mass: 0.6 });
+  const y = useSpring(0, { stiffness: 120, damping: 18, mass: 0.6 });
+  const [off, setOff] = useState({ x: 0, y: 0 });
+  useMotionValueEvent(x, "change", (v) => setOff((o) => ({ ...o, x: Math.round(v * 2) / 2 })));
+  useMotionValueEvent(y, "change", (v) => setOff((o) => ({ ...o, y: Math.round(v * 2) / 2 })));
+  useEffect(() => {
+    if (still || !near || !window.matchMedia("(pointer: fine)").matches) {
+      x.set(0);
+      y.set(0);
+      return;
+    }
+    const move = (e: PointerEvent) => {
+      const r = box.current?.getBoundingClientRect();
+      if (!r) return;
+      const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+      const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+      x.set(Math.max(-1, Math.min(1, dx)) * 44);
+      y.set(Math.max(-1, Math.min(1, dy)) * 28);
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => window.removeEventListener("pointermove", move);
+  }, [still, near, x, y]);
+  const toHub = { endXOffset: off.x, endYOffset: off.y };
+  const fromHub = { startXOffset: off.x, startYOffset: off.y };
   const beam = { containerRef: box, pathColor: "#0b0b12", pathOpacity: 0.12, gradientStartColor: "#5b3df5", gradientStopColor: "#b8afff", duration: still ? 1e6 : 4 };
 
   return (
@@ -74,10 +100,15 @@ export function AppsFlow() {
         <Dot node={APPS[4]} ref={a4} />
       </div>
       <span className="flex flex-col items-center gap-2">
-        <span ref={hub} className="relative z-10 flex size-20 items-center justify-center rounded-3xl bg-white shadow-[0_0_0_1px_rgba(0,0,0,.05),0_12px_32px_rgba(109,92,255,.18)] sm:size-24">
-          <BrandMark size={44} />
+        {/* the beams aim at this still spot plus the hub's offset; the hub itself moves inside it */}
+        <span ref={hub} className="relative z-10 size-20 sm:size-24">
+          <motion.span style={{ x, y }} data-hub className="flex size-full items-center justify-center rounded-3xl bg-white shadow-[0_0_0_1px_rgba(0,0,0,.05),0_12px_32px_rgba(109,92,255,.18)]">
+            <BrandMark size={44} />
+          </motion.span>
         </span>
-        <span className="font-display text-[15px] text-[var(--ink)]">takewon</span>
+        <motion.span style={{ x, y }} className="font-display text-[15px] text-[var(--ink)]">
+          takewon
+        </motion.span>
       </span>
       <div className="flex flex-col gap-4 sm:gap-5">
         <Dot node={REACH[0]} ref={r0} />
@@ -86,16 +117,16 @@ export function AppsFlow() {
         <Dot node={REACH[3]} ref={r3} />
         <Dot node={REACH[4]} ref={r4} />
       </div>
-      <AnimatedBeam {...beam} fromRef={a0} toRef={hub} curvature={36} />
-      <AnimatedBeam {...beam} fromRef={a1} toRef={hub} curvature={18} delay={0.3} />
-      <AnimatedBeam {...beam} fromRef={a2} toRef={hub} delay={0.6} />
-      <AnimatedBeam {...beam} fromRef={a3} toRef={hub} curvature={-18} delay={0.9} />
-      <AnimatedBeam {...beam} fromRef={a4} toRef={hub} curvature={-36} delay={1.2} />
-      <AnimatedBeam {...beam} fromRef={hub} toRef={r0} curvature={36} delay={1.5} />
-      <AnimatedBeam {...beam} fromRef={hub} toRef={r1} curvature={18} delay={1.8} />
-      <AnimatedBeam {...beam} fromRef={hub} toRef={r2} delay={2.1} />
-      <AnimatedBeam {...beam} fromRef={hub} toRef={r3} curvature={-18} delay={2.4} />
-      <AnimatedBeam {...beam} fromRef={hub} toRef={r4} curvature={-36} delay={2.7} />
+      <AnimatedBeam {...beam} fromRef={a0} toRef={hub} {...toHub} curvature={36} />
+      <AnimatedBeam {...beam} fromRef={a1} toRef={hub} {...toHub} curvature={18} delay={0.3} />
+      <AnimatedBeam {...beam} fromRef={a2} toRef={hub} {...toHub} delay={0.6} />
+      <AnimatedBeam {...beam} fromRef={a3} toRef={hub} {...toHub} curvature={-18} delay={0.9} />
+      <AnimatedBeam {...beam} fromRef={a4} toRef={hub} {...toHub} curvature={-36} delay={1.2} />
+      <AnimatedBeam {...beam} fromRef={hub} toRef={r0} {...fromHub} curvature={36} delay={1.5} />
+      <AnimatedBeam {...beam} fromRef={hub} toRef={r1} {...fromHub} curvature={18} delay={1.8} />
+      <AnimatedBeam {...beam} fromRef={hub} toRef={r2} {...fromHub} delay={2.1} />
+      <AnimatedBeam {...beam} fromRef={hub} toRef={r3} {...fromHub} curvature={-18} delay={2.4} />
+      <AnimatedBeam {...beam} fromRef={hub} toRef={r4} {...fromHub} curvature={-36} delay={2.7} />
     </div>
   );
 }
