@@ -90,21 +90,34 @@ test("on /ai-apps the chat plays by itself through to approving the clips", asyn
   await expect(chat.getByText(/Clips 1 and 2 are approved/)).toBeVisible({ timeout: 20_000 });
 });
 
-// Chowderr 2026-12-09 6:26 PM PT: the clips in the chat play, with a note saying to click one.
-test("on /ai-apps a clip in the chat plays when clicked, and the chat waits while it plays", async ({ page }) => {
+// Chowderr 2026-12-09 6:34 PM PT: the clips in the chat play by themselves; nobody has to click.
+test("on /ai-apps the clips in the chat play by themselves", async ({ page }) => {
   await page.goto("/ai-apps");
   const chat = page.getByRole("group", { name: /A chat in Claude/ });
   await chat.scrollIntoViewIfNeeded();
   await chat.getByRole("button", { name: "Run it" }).click();
-  await expect(chat.getByText("Click a clip to play it")).toBeVisible({ timeout: 5000 });
-  await chat.getByRole("button", { name: "Play Crew interview clip 2.mp4" }).click();
-  const video = chat.getByRole("button", { name: "Pause Crew interview clip 2.mp4" }).locator("video");
-  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.3);
-  await expect(chat.getByText("Click a clip to play it")).toHaveCount(0);
-  await page.waitForTimeout(4000);
-  await expect(chat.getByText(/Is anything else waiting/)).toHaveCount(0);
-  await chat.getByRole("button", { name: "Pause Crew interview clip 2.mp4" }).click();
-  await expect(chat.getByText(/Is anything else waiting/)).toBeVisible({ timeout: 8000 });
+  await expect(chat.getByText(/It made 3 clips/)).toBeVisible({ timeout: 5000 });
+  for (const video of await chat.locator("video[data-clip]").all()) {
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.3);
+  }
+});
+
+// Chowderr 2026-12-09 6:35 PM PT: no empty space at the bottom of the tools panel, and no scroll bar in the chat.
+test("on /ai-apps each tool group's panel ends where its tools end, and the chat shows no scroll bar", async ({ page }) => {
+  await page.goto("/ai-apps");
+  const tabs = page.getByRole("tablist", { name: "Tool groups" });
+  await tabs.scrollIntoViewIfNeeded();
+  for (const tab of await tabs.getByRole("tab").all()) {
+    await tab.click();
+    const panel = page.locator("[data-slot=tabs]").filter({ has: tabs }).getByRole("tabpanel");
+    const gap = await panel.evaluate((p) => p.getBoundingClientRect().bottom - p.querySelector("ul")!.getBoundingClientRect().bottom);
+    expect(gap).toBeLessThanOrEqual(12);
+  }
+  const chat = page.getByRole("group", { name: /A chat in Claude/ });
+  const bars = await chat.evaluate((c) =>
+    Array.from(c.querySelectorAll("*")).filter((e) => e.scrollHeight > e.clientHeight + 1 && getComputedStyle(e).overflowY !== "visible" && getComputedStyle(e).scrollbarWidth !== "none").length,
+  );
+  expect(bars).toBe(0);
 });
 
 test("on /ai-apps Cursor has its own connect steps and its mcp.json", async ({ page }) => {

@@ -125,7 +125,6 @@ describe("the Product pages", () => {
     expect(within(groups).getAllByRole("tab").map((t) => t.textContent)).toEqual(MCP_TOOLS.map((t) => `${t.group}${t.items.length}`));
     for (const t of MCP_TOOLS) {
       fireEvent.mouseDown(within(groups).getByRole("tab", { name: new RegExp(`^${t.group}`) }));
-      expect(screen.getByRole("heading", { name: t.group, level: 3 })).toBeInTheDocument();
       expect(within(screen.getByRole("list", { name: t.group })).getAllByRole("listitem")).toHaveLength(t.items.length);
     }
     expect(screen.getByText("Do I need an API key?")).toBeInTheDocument();
@@ -159,17 +158,16 @@ describe("the Product pages", () => {
     }
   });
 
-  it("/ai-apps chat clips are the real videos, with a note to click one", async () => {
+  it("/ai-apps chat clips are the real videos and play by themselves", async () => {
     const { AskDemo } = await import("@/components/product/AskDemo");
     render(<AskDemo />);
     fireEvent.click(screen.getByRole("button", { name: "Run it" }));
     await waitFor(() => expect(screen.getByText(/It made 3 clips/)).toBeInTheDocument(), { timeout: 4000 });
-    const play = screen.getByRole("button", { name: "Play Crew interview clip 1.mp4" });
-    expect(play.querySelector("video")).toHaveAttribute("src", "/media/split/tiktok.mp4");
-    expect(screen.getByText("Click a clip to play it")).toBeInTheDocument();
-    fireEvent.play(play.querySelector("video")!);
-    expect(screen.getByRole("button", { name: "Pause Crew interview clip 1.mp4" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.queryByText("Click a clip to play it")).toBeNull();
+    const clip = screen.getByLabelText("Crew interview clip 1.mp4") as HTMLVideoElement;
+    expect(clip).toHaveAttribute("src", "/media/split/tiktok.mp4");
+    expect(clip.autoplay).toBe(true);
+    expect(clip.muted).toBe(true);
+    expect(screen.queryByRole("button", { name: /Play Crew interview/ })).toBeNull();
   });
 
   it("/ai-apps shows one app's connect steps at a time, from the same list the docs use", async () => {

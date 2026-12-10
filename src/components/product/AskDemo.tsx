@@ -1,7 +1,7 @@
 "use client";
 
 import type { ToolUIPart } from "ai";
-import { CornerLeftUp, Pause, Play, RotateCcw } from "lucide-react";
+import { Play, RotateCcw } from "lucide-react";
 import { useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { siClaude } from "simple-icons";
@@ -20,50 +20,23 @@ const CLIPS = [
   { name: "Crew interview clip 3.mp4", src: "/media/split/facebook" },
 ];
 
-/** One clip the run made: the real video, played and paused by clicking it. */
-function ClipVideo({ name, src, onPlaying }: { name: string; src: string; onPlaying: (on: boolean) => void }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const toggle = () => {
-    const v = ref.current;
-    if (!v) return;
-    if (v.paused) {
-      void v.play()?.catch(() => {});
-    } else v.pause();
-  };
+/** One clip the run made: the real video, playing by itself (still with reduced motion). */
+function ClipVideo({ name, src, still }: { name: string; src: string; still: boolean }) {
   return (
-    <li>
-      <button
-        type="button"
-        onClick={toggle}
-        aria-pressed={playing}
-        aria-label={`${playing ? "Pause" : "Play"} ${name}`}
-        className="group flex w-full cursor-pointer flex-col gap-1.5 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-      >
-        <video
-          ref={ref}
-          src={`${src}.mp4`}
-          poster={`${src}.jpg`}
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          data-clip
-          onPlay={() => {
-            setPlaying(true);
-            onPlaying(true);
-          }}
-          onPause={() => {
-            setPlaying(false);
-            onPlaying(false);
-          }}
-          className="aspect-[9/16] w-full rounded-lg object-cover shadow-sm transition-transform duration-200 group-hover:-translate-y-0.5"
-        />
-        <span className="flex items-start gap-1 text-[12px] leading-tight text-[var(--accent-ink)]">
-          {playing ? <Pause aria-hidden className="mt-px size-3 shrink-0" /> : <Play aria-hidden className="mt-px size-3 shrink-0" />}
-          {name}
-        </span>
-      </button>
+    <li className="flex flex-col gap-1.5">
+      <video
+        src={`${src}.mp4`}
+        poster={`${src}.jpg`}
+        autoPlay={!still}
+        muted
+        loop
+        playsInline
+        preload={still ? "none" : "auto"}
+        aria-label={name}
+        data-clip
+        className="aspect-[9/16] w-full rounded-lg object-cover shadow-sm"
+      />
+      <span className="text-[12px] leading-tight text-[var(--accent-ink)]">{name}</span>
     </li>
   );
 }
@@ -108,13 +81,6 @@ export function AskDemo() {
   const [played, setTurn] = useState<Turn>(1);
   const [said1, setFirst] = useState<boolean>();
   const [said3, setThird] = useState<boolean>();
-  // a clip the visitor clicked holds the chat where it is until they pause it
-  const [watching, setWatching] = useState(0);
-  const [watched, setWatched] = useState(false);
-  const onClip = (on: boolean) => {
-    if (on) setWatched(true);
-    setWatching((n) => Math.max(0, n + (on ? 1 : -1)));
-  };
   // with reduced motion the chat shows finished, with both answers yes
   const turn: Turn = still ? 7 : played;
   const first = still ? true : said1;
@@ -123,14 +89,14 @@ export function AskDemo() {
   // the chat moves on by itself while it is on screen, saying yes for the visitor if they don't answer
   useEffect(() => {
     // once the run has started it finishes even off screen; the rest waits until the chat is in view
-    if ((!seen && turn !== 2) || still || turn === 7 || first === false || watching > 0) return;
+    if ((!seen && turn !== 2) || still || turn === 7 || first === false) return;
     const id = window.setTimeout(() => {
       if (turn === 1) setFirst(true);
       if (turn === 6) setThird(true);
       setTurn((t) => (t + 1) as Turn);
     }, WAIT[turn]);
     return () => window.clearTimeout(id);
-  }, [turn, seen, still, first, watching]);
+  }, [turn, seen, still, first]);
 
   const answerFirst = (yes: boolean) => {
     setFirst(yes);
@@ -144,8 +110,6 @@ export function AskDemo() {
     setTurn(1);
     setFirst(undefined);
     setThird(undefined);
-    setWatching(0);
-    setWatched(false);
   };
 
   const runState: ToolUIPart["state"] = first === undefined ? "approval-requested" : first === false ? "output-denied" : turn === 2 ? "input-available" : "output-available";
@@ -166,7 +130,7 @@ export function AskDemo() {
           </button>
         )}
       </div>
-      <Conversation className="h-[460px]">
+      <Conversation className="h-[460px] [&_*]:[scrollbar-width:none] [&_*::-webkit-scrollbar]:hidden">
         <ConversationContent className="gap-5 px-5 pb-6">
           <You>{ASK}</You>
           <Message from="assistant">
@@ -207,15 +171,9 @@ export function AskDemo() {
                 <p>Done. It made 3 clips, and they are waiting in Review for someone to approve:</p>
                 <ul className="grid grid-cols-3 gap-2">
                   {CLIPS.map((c) => (
-                    <ClipVideo key={c.name} name={c.name} src={c.src} onPlaying={onClip} />
+                    <ClipVideo key={c.name} name={c.name} src={c.src} still={still} />
                   ))}
                 </ul>
-                {!watched && (
-                  <p className="flex items-center gap-1.5 text-[13px] font-medium text-[var(--accent)]" data-clip-hint>
-                    <CornerLeftUp aria-hidden className="size-4 motion-safe:animate-bounce" />
-                    Click a clip to play it
-                  </p>
-                )}
               </MessageContent>
             </Message>
           )}
