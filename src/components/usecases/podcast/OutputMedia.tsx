@@ -1,10 +1,6 @@
-"use client";
-
 import Image from "next/image";
-import { useState, type ReactNode } from "react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { slug } from "@/lib/slug";
-import { MEDIA, OUTPUTS, TRANSCRIPT } from "./podcast-data";
+import type { ReactNode } from "react";
+import { MEDIA, TRANSCRIPT } from "./podcast-data";
 import { Audio, Video } from "./Player";
 
 /** A small caption under a file: what it is, in the same words the app's Library uses. */
@@ -13,7 +9,7 @@ function Caption({ children }: { children: ReactNode }) {
 }
 
 /** The real file (or files) one output tab shows, from the episode 8 run. */
-function Media({ id }: { id: string }) {
+export function OutputMedia({ id }: { id: string }) {
   switch (id) {
     case "episode":
       return (
@@ -93,51 +89,3 @@ function Media({ id }: { id: string }) {
   }
 }
 
-/**
- * Section 3: one tab per thing a single episode becomes, each showing the real file from the
- * episode's run beside a few words on how it was made.
- */
-export function EpisodeOutputs() {
-  const [at, setAt] = useState(slug(OUTPUTS[0]!.name));
-  return (
-    <section data-clip="Outputs" id="outputs" aria-labelledby="outputs-title" className="py-[clamp(48px,7vw,96px)]">
-      <div className="wrap">
-        <h2 id="outputs-title" className="mx-auto max-w-[24ch] text-center text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.1] tracking-[-0.03em] text-balance">
-          One episode, everything that comes out
-        </h2>
-        <p className="mx-auto mt-3 max-w-[60ch] text-center text-[17px] leading-relaxed text-pretty text-[var(--soft)]">
-          All of it made from a 4 minute cut of one real episode, by the ready-mades below, with nobody editing.
-        </p>
-        <Tabs value={at} onValueChange={setAt} className="mx-auto mt-10 w-full max-w-[1040px] gap-8">
-          <TabsList aria-label="What one episode becomes" className="mx-auto h-auto w-full flex-wrap justify-center gap-x-7 gap-y-1 rounded-none bg-transparent p-0 shadow-[inset_0_-1px_0_var(--line)] group-data-[orientation=horizontal]/tabs:h-auto max-sm:flex-nowrap max-sm:justify-start max-sm:gap-x-5 max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
-            {OUTPUTS.map((o) => (
-              <TabsTrigger
-                key={o.id}
-                value={slug(o.name)}
-                className="h-auto flex-none cursor-pointer rounded-none border-0 border-b-2 border-transparent bg-transparent px-0 pt-2 pb-3 text-[15px] font-semibold text-[var(--soft)] shadow-none transition-colors hover:text-[var(--ink)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] data-[state=active]:border-[var(--ink)] data-[state=active]:bg-transparent data-[state=active]:text-[var(--ink)] data-[state=active]:shadow-none max-sm:text-[14px]"
-              >
-                {o.tab}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          {OUTPUTS.map((o) => (
-            <TabsContent key={o.id} value={slug(o.name)} forceMount className="data-[state=inactive]:hidden">
-              <div className="grid items-start gap-8 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
-                <div className={o.id === "clips" ? "mx-auto w-full max-w-[520px]" : undefined}>
-                  <Media id={o.id} />
-                </div>
-                <div className="lg:pt-2">
-                  <h3 className="font-display text-[1.35rem] leading-tight tracking-[-0.02em] text-[var(--ink)]">{o.name}</h3>
-                  <p className="mt-3 text-[16px] leading-relaxed text-pretty text-[var(--soft)]">{o.body}</p>
-                  <p className="mt-5 text-[14px] text-[var(--mute)]">
-                    Made by <span className="font-semibold text-[var(--ink)]">{o.made}</span>
-                  </p>
-                </div>
-              </div>
-            </TabsContent>
-          ))}
-        </Tabs>
-      </div>
-    </section>
-  );
-}

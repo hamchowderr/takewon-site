@@ -1,19 +1,23 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { siApplepodcasts, siInstagram, siSpotify, siTiktok, siYoutube } from "simple-icons";
+import { Cta1 } from "@/components/ballmac/blocks/cta-1/cta-1";
 import { DropboxMark, GoogleDriveMark, GoogleMeetMark, OneDriveMark, TeamsMark, ZoomMark } from "@/components/brand/AppLogos";
 import { BrandIcon } from "@/components/brand/Logo";
+import { FaqSection } from "@/components/hyperblur/faq-section";
+import { FeaturesLiveTabs } from "@/components/hyperblur/features-live-tabs";
+import { HeroScrollExpand } from "@/components/hyperblur/hero-scroll-expand";
+import { ShowcaseCursorPreview } from "@/components/hyperblur/showcase-cursor-preview";
 import { EarlyAccess } from "@/components/sections/EarlyAccess";
-import { FaqList } from "@/components/sections/Faq";
-import { EpisodeOutputs } from "./EpisodeOutputs";
-import { Video } from "./Player";
-import { ReadyMades } from "./ReadyMades";
-import { Recording } from "./Recording";
-import { HERO, MEASURES, MEDIA, POINTS, QUESTIONS, RUN_STEPS } from "./podcast-data";
+import { OutputMedia } from "./OutputMedia";
+import { HowItRuns } from "./HowItRuns";
+import { Loop } from "./Recording";
+import { SoundDialog } from "./SoundDialog";
+import { HERO, MEASURES, MEDIA, OUTPUTS, POINTS, QUESTIONS, READY_MADES } from "./podcast-data";
 
-const H2 = "text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.1] tracking-[-0.03em] text-balance";
-const LEDE = "mt-3 max-w-[60ch] text-[17px] leading-relaxed text-pretty text-[var(--soft)]";
+const H2 = "font-display text-[clamp(2rem,4vw,3.25rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance";
+const LEDE = "mt-4 max-w-[56ch] text-[clamp(16px,1.4vw,18px)] leading-relaxed text-pretty text-[var(--soft)]";
 
 const COMES_IN: { name: string; mark: ReactNode }[] = [
   { name: "Zoom", mark: <ZoomMark /> },
@@ -32,14 +36,37 @@ const MADE_FOR = [
   { name: "Instagram", icon: siInstagram },
 ];
 
+/** The still on each output's tab, from the same run. */
+const MINI: Record<string, string> = {
+  episode: "finished-episode.jpg",
+  clips: "speaker-clip.jpg",
+  teasers: "teaser-15.jpg",
+  youtube: "youtube-episode.jpg",
+  carousel: "carousel-1.jpg",
+  thumbnails: "thumbnail-1.jpg",
+  transcript: "episode-clip.jpg",
+};
+
+/** Each ready-made's docs page and the real output it makes, shown as you point at it. */
+const READY: Record<string, { href: string; art: string; alt: string }> = {
+  "Podcast Package": { href: "/docs/brand-kits", art: "finished-episode.jpg", alt: "The finished episode opening on the show's intro" },
+  "Podcast Master And Transcript": { href: "/docs/automations", art: "episode-clip.jpg", alt: "The host and guest on the episode's call" },
+  "Clips That Follow The Speaker": { href: "/docs/steps-and-jobs", art: "speaker-clip.jpg", alt: "A vertical clip holding on the person talking" },
+  "Teasers In Three Lengths": { href: "/docs/captions", art: "teaser-15.jpg", alt: "The 15 second captioned teaser" },
+  "Episode To Audio And Transcript": { href: "/docs/library", art: "host.jpg", alt: "The host of the show on the call" },
+  "Episode Video For YouTube": { href: "/docs/triggers", art: "youtube-episode.jpg", alt: "Cover art with a moving sound wave" },
+  "Carousel From A Video": { href: "/docs/brand-kits", art: "carousel-1.jpg", alt: "The first slide of the episode's carousel" },
+  "Branded Thumbnails For Finished Videos": { href: "/docs/brand-kits", art: "thumbnail-1.jpg", alt: "A thumbnail with the host beside the episode's name" },
+};
+
 function Logos({ label, items }: { label: string; items: { name: string; mark: ReactNode }[] }) {
   return (
-    <div>
-      <h3 className="text-[14px] font-semibold text-[var(--mute)]">{label}</h3>
-      <ul className="mt-4 grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-6" aria-label={label}>
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+      <h3 className="shrink-0 text-[14px] font-semibold text-[var(--mute)] sm:w-[7.5rem]">{label}</h3>
+      <ul className="flex flex-wrap items-center gap-x-6 gap-y-3" aria-label={label}>
         {items.map((it) => (
-          <li key={it.name} className="flex flex-col items-center gap-2 text-center text-[13px] text-[var(--soft)]">
-            <span className="flex size-12 items-center justify-center rounded-xl bg-white shadow-[0_0_0_1px_rgba(0,0,0,.05),0_4px_12px_rgba(0,0,0,.05)] [&_svg]:size-6">{it.mark}</span>
+          <li key={it.name} className="flex items-center gap-2 text-[15px] text-[var(--ink)] [&_svg]:size-5">
+            {it.mark}
             {it.name}
           </li>
         ))}
@@ -48,72 +75,60 @@ function Logos({ label, items }: { label: string; items: { name: string; mark: R
   );
 }
 
-/** A text column beside a screen recording, for the sections that show the app at work. */
-function Split({ id, clip, title, lede, children, media, flip = false }: { id: string; clip: string; title: string; lede: string; children?: ReactNode; media: ReactNode; flip?: boolean }) {
-  return (
-    <section data-clip={clip} id={id} aria-labelledby={`${id}-title`} className="py-[clamp(48px,7vw,96px)]">
-      <div className={`wrap grid items-center gap-10 lg:gap-16 ${flip ? "lg:grid-cols-[1.45fr_1fr]" : "lg:grid-cols-[1fr_1.45fr]"}`}>
-        <div className={flip ? "lg:order-2" : undefined}>
-          <h2 id={`${id}-title`} className={H2}>
-            {title}
-          </h2>
-          <p className={LEDE}>{lede}</p>
-          {children}
-        </div>
-        <div className={flip ? "lg:order-1" : undefined}>{media}</div>
-      </div>
-    </section>
-  );
-}
-
 /**
- * takewon for podcast teams, its own page: what one real episode became, how it ran, the
- * back catalogue, review, the ready-mades, a podcast team's questions, then the beta form.
+ * takewon for podcast teams: one real episode opening up to fill the screen, everything it
+ * became, how it ran in the app, what a show is judged on, the ready-mades, questions, the form.
  */
 export function PodcastPage() {
   return (
     <>
-      <section data-clip="Intro" className="pt-[clamp(32px,5vw,64px)] pb-[clamp(40px,6vw,80px)]" aria-labelledby="uc-title">
-        <div className="wrap grid items-center gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
-          <div>
-            <nav aria-label="Breadcrumb" className="uc-crumbs">
-              <Link href="/use-cases">Use Cases</Link>
-              <span aria-hidden="true">/</span>
-              <span aria-current="page">Podcast Teams</span>
-            </nav>
-            <h1 id="uc-title" className="mt-4 max-w-[16ch] font-display text-[clamp(2.4rem,5vw,4rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-balance">
-              {HERO.title}
-            </h1>
-            <p className="mt-5 max-w-[46ch] text-[clamp(17px,1.5vw,19px)] leading-relaxed text-pretty text-[var(--soft)]">{HERO.lede}</p>
-            <div className="uc-ctas mt-8 !justify-start">
-              <Link className="btn dark" href="#early">
-                Join the Beta
-              </Link>
-              <Link className="btn" href="#ready-mades">
-                See the Podcast Ready-Mades
-              </Link>
-            </div>
-          </div>
-          <figure className="mx-auto w-full max-w-[300px]">
-            <Video tall src={`${MEDIA}/speaker-clip.mp4`} poster={`${MEDIA}/speaker-clip.jpg`} label="A captioned vertical clip from episode 8 of What's Appening, following whoever is talking" />
-            <figcaption className="mt-3 text-center text-[13px] text-[var(--mute)]">A clip takewon cut from episode 8 of What&rsquo;s Appening</figcaption>
-          </figure>
-        </div>
-      </section>
+      <HeroScrollExpand
+        data-clip="Intro"
+        aria-labelledby="uc-title"
+        headingId="uc-title"
+        height="calc(100svh - 68px - var(--tl-h, 0px))"
+        style={{ "--hb-va1-top": "68px" } as CSSProperties}
+        title={HERO.title}
+        titleStart="One episode."
+        titleEnd="Every feed."
+        subtitle={HERO.lede}
+        actions={
+          <>
+            <Link className="btn hb-va1-light" href="#early">
+              Join the Beta
+            </Link>
+            <Link className="btn hb-va1-alt" href="#outputs">
+              See What It Made
+            </Link>
+          </>
+        }
+        topStart={
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2">
+            <Link href="/use-cases">Use Cases</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Podcast Teams</span>
+          </nav>
+        }
+        topEnd={<span className="max-sm:hidden">What&rsquo;s Appening, episode 8</span>}
+        media={<Loop src={`${MEDIA}/episode-clip.mp4`} poster={`${MEDIA}/episode-clip.jpg`} label="What's Appening episode 8: the host and guest on a call" width={1280} height={720} />}
+        stamp="EPISODE 8 · 21:47"
+        caption={<>&ldquo;You&rsquo;re saying, don&rsquo;t start with coding, start with understanding APIs.&rdquo;</>}
+        action={<SoundDialog />}
+      />
 
-      <section data-clip="Where" aria-labelledby="where-title" className="py-[clamp(40px,6vw,80px)]">
+      <section data-clip="Where" aria-labelledby="where-title" className="py-[clamp(56px,8vw,112px)]">
         <div className="wrap">
-          <h2 id="where-title" className={H2}>
+          <h2 id="where-title" className={`${H2} max-w-[20ch]`}>
             Where your episodes already are
           </h2>
-          <div className="mt-10 grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
+          <div className="mt-10 flex flex-col gap-6 border-y border-[var(--line)] py-8">
             <Logos label="Comes in from" items={COMES_IN} />
             <Logos label="Made for" items={MADE_FOR.map((m) => ({ name: m.name, mark: <BrandIcon icon={m.icon} /> }))} />
           </div>
-          <ul className="mt-14 grid gap-8 md:grid-cols-3">
+          <ul className="mt-12 grid gap-10 md:grid-cols-3 md:gap-12">
             {POINTS.map((p) => (
               <li key={p.title}>
-                <h3 className="font-display text-[1.1rem] tracking-[-0.01em] text-[var(--ink)]">{p.title}</h3>
+                <h3 className="text-[17px] font-semibold tracking-[-0.01em] text-[var(--ink)]">{p.title}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-[var(--soft)]">{p.body}</p>
               </li>
             ))}
@@ -121,88 +136,94 @@ export function PodcastPage() {
         </div>
       </section>
 
-      <EpisodeOutputs />
+      <div data-clip="Outputs" id="outputs" className="wrap scroll-mt-20 pb-[clamp(56px,8vw,112px)]">
+        <FeaturesLiveTabs
+          aria-labelledby="outputs-title"
+          headingId="outputs-title"
+          title="One episode, everything that comes out"
+          subtitle="All of it made from a 4 minute cut of one real episode, by the ready-mades below, with nobody editing."
+          items={OUTPUTS.map((o) => ({
+            label: o.tab,
+            title: o.name,
+            body: o.body,
+            mini: <Image src={`${MEDIA}/${MINI[o.id]}`} alt="" width={320} height={200} sizes="160px" />,
+            view: <OutputMedia id={o.id} />,
+            foot: (
+              <>
+                Made by <b>{o.made}</b>
+              </>
+            ),
+          }))}
+        />
+      </div>
 
-      <Split
-        id="how"
-        clip="How"
-        title="How it runs"
-        lede="Podcast Package on the episode, as the run page shows it. Each step lights up as it finishes."
-        media={<Recording name="podcast-run" label="Podcast Package running on the episode: intro and outro, music, loudness and MP3, each step finishing in turn" />}
-      >
-        <ol className="mt-8 flex flex-col gap-5">
-          {RUN_STEPS.map((s, i) => (
-            <li key={s.title} className="grid grid-cols-[2rem_1fr] gap-3">
-              <span className="font-mono text-[13px] tabular-nums text-[var(--mute)]" aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span>
-                <span className="font-semibold text-[var(--ink)]">{s.title}</span>
-                <span className="mt-1 block text-[15px] leading-relaxed text-[var(--soft)]">{s.body}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-6 text-[15px] leading-relaxed text-[var(--soft)]">
-          Automations set to follow it start by themselves when it is done, like the YouTube video from the MP3.
-        </p>
-      </Split>
-
-      <section data-clip="Measured" aria-labelledby="measured-title" className="bg-[var(--panel)] py-[clamp(48px,7vw,96px)]">
+      <section data-clip="How" id="how" aria-labelledby="how-title" className="bg-[var(--ink)] py-[clamp(64px,9vw,128px)]">
         <div className="wrap">
-          <h2 id="measured-title" className={`${H2} max-w-[24ch]`}>
+          <HowItRuns />
+        </div>
+      </section>
+
+      <section data-clip="Measured" aria-labelledby="measured-title" className="py-[clamp(64px,9vw,128px)]">
+        <div className="wrap">
+          <h2 id="measured-title" className={`${H2} max-w-[18ch]`}>
             What your show is measured on
           </h2>
-          <ul className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-2">
+          <ul className="mt-12 grid gap-x-16 gap-y-12 md:grid-cols-2">
             {MEASURES.map((m) => (
-              <li key={m.title} className="border-t border-[var(--line)] pt-5">
-                <h3 className="font-display text-[1.25rem] tracking-[-0.015em] text-[var(--ink)]">{m.title}</h3>
-                <p className="mt-2 max-w-[48ch] text-[16px] leading-relaxed text-[var(--soft)]">{m.body}</p>
+              <li key={m.title} className="max-w-[34ch] text-[clamp(1.2rem,1.9vw,1.55rem)] leading-[1.3] tracking-[-0.02em] text-pretty">
+                <h3 className="inline font-semibold text-[var(--ink)]">{m.title}.</h3> <span className="text-[var(--mute)]">{m.body}</span>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      <Split
-        id="catalogue"
-        clip="Catalogue"
-        flip
-        title="Your back catalogue too"
-        lede="Drop old episodes into a Dropbox folder you picked, or a folder the desktop app watches, and the same automations run on each one. Every episode is transcribed once, so you can search what was ever said and open the episode at that moment."
-        media={<Recording name="podcast-library" label="Searching the Library for APIs opens episode 8 at the moment it was said" />}
-      />
-
-      <Split
-        id="review"
-        clip="Review"
-        title="Your editor or client checks first"
-        lede="Add an approval step and the clips wait in Review. Pause on a moment, leave a comment there, then approve or send them back. Nothing goes on until someone says yes."
-        media={<Recording name="podcast-review" label="Reviewing the episode's clips: a comment on the paused moment, then Approve" />}
-      />
-
-      <ReadyMades />
-
-      <section data-clip="FAQ" className="faq" id="faq" aria-labelledby="faq-title">
-        <div className="wrap faq-in">
-          <div className="sec-head">
-            <h2 id="faq-title">Questions podcast teams ask</h2>
-          </div>
-          <FaqList items={QUESTIONS} />
-        </div>
-      </section>
-
-      <section data-clip="Close" aria-labelledby="close-title" className="pt-[clamp(48px,7vw,96px)]">
+      <section data-clip="Ready-mades" id="ready-mades" aria-labelledby="ready-mades-title" className="bg-[var(--panel)] py-[clamp(64px,9vw,128px)]">
         <div className="wrap">
-          <div className="grid grid-cols-2 gap-3 overflow-hidden rounded-2xl">
-            <Image src={`${MEDIA}/host.jpg`} alt="The host of What's Appening on the call" width={1280} height={720} sizes="(max-width: 1200px) 50vw, 600px" className="h-auto w-full" />
-            <Image src={`${MEDIA}/guest.jpg`} alt="The guest on the same call" width={1280} height={720} sizes="(max-width: 1200px) 50vw, 600px" className="h-auto w-full" />
-          </div>
-          <h2 id="close-title" className={`${H2} mx-auto mt-10 max-w-[24ch] text-center`}>
-            Record the next one. The rest is already set up.
+          <h2 id="ready-mades-title" className={`${H2} max-w-[18ch]`}>
+            Ready-mades for podcast teams
           </h2>
+          <p className={LEDE}>Add one and it runs on every new episode. Each is plain steps you can open and change.</p>
+          <ShowcaseCursorPreview
+            className="mt-12"
+            cardLabel="Read how it works"
+            items={READY_MADES.map((r) => ({
+              name: r.name,
+              line: r.steps.join(" · "),
+              meta: `${r.steps.length} ${r.steps.length === 1 ? "step" : "steps"}`,
+              href: READY[r.name]!.href,
+              art: <Image src={`${MEDIA}/${READY[r.name]!.art}`} alt={READY[r.name]!.alt} width={640} height={400} sizes="320px" />,
+            }))}
+          />
         </div>
       </section>
+
+      <div data-clip="FAQ" id="faq" className="wrap scroll-mt-20 py-[clamp(64px,9vw,128px)]">
+        <FaqSection
+          headingId="faq-title"
+          title="Questions podcast teams ask"
+          subtitle="Anything else, ask us."
+          contact={{ label: "Ask a Question", href: "/support" }}
+          items={QUESTIONS.map((x) => ({ question: x.q, answer: x.a }))}
+        />
+      </div>
+
+      <div data-clip="Close">
+        <Cta1
+          headingId="close-title"
+          lead={
+            <div className="mx-auto mb-8 flex w-fit [&>*+*]:-ml-3" aria-hidden="true">
+              {["host", "guest"].map((n) => (
+                <Image key={n} src={`${MEDIA}/${n}.jpg`} alt="" width={120} height={120} className="size-14 rounded-full object-cover ring-4 ring-white" />
+              ))}
+            </div>
+          }
+          title="Record the next one. The rest is already set up."
+          description="Join the beta and run these on your own episodes."
+          primaryAction={{ label: "Join the Beta", href: "#early" }}
+          secondaryAction={{ label: "See the Ready-Mades", href: "#ready-mades" }}
+        />
+      </div>
 
       <EarlyAccess />
     </>

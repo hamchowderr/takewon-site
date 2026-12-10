@@ -18,47 +18,53 @@ vi.mock("@/components/kibo-ui/video-player", () => {
 });
 vi.mock("next/navigation", () => ({ usePathname: () => "/use-cases/podcasts", useRouter: () => ({ push: () => {} }), useSearchParams: () => new URLSearchParams() }));
 
-// Chowderr 2026-12-10: the podcast page from the approved outline, built on one real episode (What's Appening ep. 8)
+// Chowderr 2026-12-10: the podcast page from the approved outline, built on one real episode (What's Appening ep. 8),
+// redesigned the same day from registry blocks (Hyperblur, Ballmac) after reference research
 describe("Podcast use case page", () => {
-  it("has the ten sections in order, each named for the timeline bar", () => {
+  it("has every section in order, each named for the timeline bar", () => {
     const { container } = render(<PodcastPage />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("One episode in. Everything the show needs out.");
-    const clips = [...container.querySelectorAll("section")].map((s) => s.getAttribute("data-clip"));
-    expect(clips.every(Boolean)).toBe(true);
-    for (const id of ["outputs", "how", "catalogue", "review", "ready-mades", "early"]) expect(container.querySelector(`#${id}`), id).not.toBeNull();
+    const clips = [...container.querySelectorAll("[data-clip]")].map((s) => s.getAttribute("data-clip"));
+    expect(clips).toEqual(["Intro", "Where", "Outputs", "How", "Measured", "Ready-mades", "FAQ", "Close", "Beta"]);
+    for (const id of ["outputs", "how", "ready-mades", "faq", "early"]) expect(container.querySelector(`#${id}`), id).not.toBeNull();
   });
 
   it("only uses files that are on the site", () => {
     const { container } = render(<PodcastPage />);
     const used = [...container.querySelectorAll("[src], [poster], img")]
       .flatMap((el) => [el.getAttribute("src"), el.getAttribute("poster")])
+      .map((u) => (u?.startsWith("/_next/image") ? decodeURIComponent(new URL(u, "http://x").searchParams.get("url") ?? "") : u))
       .filter((u): u is string => !!u && u.startsWith("/media/"));
     expect(used.length).toBeGreaterThan(10);
     for (const u of new Set(used)) expect(existsSync(`public${u}`), u).toBe(true);
   });
 
+  it("opens on the real line from the episode, with a way to hear it", () => {
+    render(<PodcastPage />);
+    expect(screen.getByText(/start with understanding APIs/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Watch with Sound/ })).toBeInTheDocument();
+  });
+
   it("shows each output on its own tab, made by a ready-made that the page lists", () => {
     render(<PodcastPage />);
-    const tabs = within(screen.getByRole("tablist", { name: "What one episode becomes" })).getAllByRole("tab");
-    expect(tabs.map((t) => t.textContent)).toEqual(OUTPUTS.map((o) => o.tab));
+    const tabs = within(screen.getByRole("tablist", { name: "One episode, everything that comes out" })).getAllByRole("tab");
+    expect(tabs).toHaveLength(OUTPUTS.length);
+    OUTPUTS.forEach((o, i) => expect(tabs[i]).toHaveTextContent(o.tab));
     const names = new Set(READY_MADES.map((r) => r.name));
     for (const o of OUTPUTS) expect(names.has(o.made), o.made).toBe(true);
   });
 
   it("links every ready-made to a docs page that exists", () => {
     const { container } = render(<PodcastPage />);
-    const cards = container.querySelectorAll("#ready-mades [data-bento-card]");
-    expect(cards).toHaveLength(READY_MADES.length);
-    for (const c of cards) {
-      const href = c.querySelector("a")!.getAttribute("href")!;
-      expect(href).toMatch(/^\/docs\//);
-      expect(existsSync(`content/docs/(using)/${href.slice(6)}.mdx`), href).toBe(true);
-    }
+    const rows = [...container.querySelectorAll<HTMLAnchorElement>("#ready-mades a[href^='/docs/']")];
+    expect(rows).toHaveLength(READY_MADES.length);
+    READY_MADES.forEach((r, i) => expect(rows[i]).toHaveTextContent(r.name));
+    for (const a of rows) expect(existsSync(`content/docs/(using)/${a.getAttribute("href")!.slice(6)}.mdx`), a.href).toBe(true);
   });
 
   it("answers the podcast team's questions, with no made-up numbers", () => {
     const { container } = render(<PodcastPage />);
-    expect(container.querySelectorAll(".faq [data-slot=accordion-item]")).toHaveLength(QUESTIONS.length);
+    expect(container.querySelectorAll("#faq button[aria-expanded]")).toHaveLength(QUESTIONS.length);
     expect(container.textContent).not.toMatch(/\d+\s?%|hours? saved|\bx faster\b|open source|no server/i);
   });
 });
