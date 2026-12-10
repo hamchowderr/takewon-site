@@ -2,10 +2,21 @@ import { readFileSync } from "node:fs";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { MENU } from "@/components/menu";
+import { MCP_URL } from "@/lib/contact";
 import { MCP_CONNECT, MCP_TOOLS } from "@/lib/mcp-tools";
 import sitemap from "../sitemap";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
+// Shiki's WebAssembly highlighter does not load in jsdom; the browser tests cover the real code block.
+vi.mock("@/components/ai-elements/code-block", () => ({
+  CodeBlock: ({ code, children }: { code: string; children?: React.ReactNode }) => (
+    <div>
+      <pre>{code}</pre>
+      {children}
+    </div>
+  ),
+  CodeBlockCopyButton: (props: React.ComponentProps<"button">) => <button type="button" {...props} />,
+}));
 
 // Chowderr 2026-12-02: "Every thing under 'Product' should have their own pages as well."
 const LOAD: Record<string, () => Promise<{ default: () => React.JSX.Element }>> = {
@@ -118,28 +129,88 @@ describe("the Product pages", () => {
   });
 
   // laid out like n8n's MCP page: the old way, now, rows, connect steps, flow, questions
-  it("/ai-apps has the old way, the apps, the connect steps, the flow, every tool group and its own questions", async () => {
+  // Chowderr 2026-12-09: rebuilt from registry components (Magic UI Animated Beam, Vercel AI Elements)
+  it("/ai-apps has the apps flow, the old way, an example chat, every tool group and its own questions", async () => {
     const { default: Page } = await LOAD["ai-apps"]!();
-    const { container } = render(<Page />);
+    render(<Page />);
     expect(screen.getByRole("link", { name: "View the Setup Guide" })).toHaveAttribute("href", "/docs/ai-apps");
-    expect(screen.getByRole("list", { name: "Works with" }).textContent).toContain("ChatGPT");
-    expect(container.querySelectorAll("#before-title ~ .fp-cards li, section[aria-labelledby='before-title'] .fp-cards > li")).toHaveLength(3);
-    expect(container.querySelectorAll(".pp-flow li")).toHaveLength(5);
-    for (const t of MCP_TOOLS) expect(screen.getByRole("heading", { name: t.group, level: 3 })).toBeInTheDocument();
+    const flow = screen.getByRole("group", { name: /connect to takewon/ });
+    for (const app of ["Claude", "ChatGPT", "Cursor", "Claude Code", "n8n", "Uploads", "Review"]) expect(within(flow).getByRole("img", { name: app })).toBeInTheDocument();
+    const before = document.getElementById("before")!;
+    expect(within(before).getAllByRole("heading", { level: 3 })).toHaveLength(3);
+    // each gap is shown as a picture of it, not a box with an icon (Chowderr 2026-12-09)
+    for (const name of [/same cuts again by hand/, /can't see your uploads/, /every cut on every video spends tokens/]) expect(within(before).getByRole("img", { name })).toBeInTheDocument();
+    const chat = screen.getByRole("group", { name: /A chat in Claude/ });
+    expect(within(chat).getByText("Run my captions automation on my latest upload.")).toBeInTheDocument();
+    expect(within(chat).getByText("Awaiting Approval")).toBeInTheDocument();
+    // the tools show one group at a time, like a panel in an app (Chowderr 2026-12-09)
+    const groups = screen.getByRole("tablist", { name: "Tool groups" });
+    expect(within(groups).getAllByRole("tab").map((t) => t.textContent)).toEqual(MCP_TOOLS.map((t) => `${t.group}${t.items.length}`));
+    for (const t of MCP_TOOLS) {
+      fireEvent.mouseDown(within(groups).getByRole("tab", { name: new RegExp(`^${t.group}`) }));
+      expect(within(screen.getByRole("list", { name: t.group })).getAllByRole("listitem")).toHaveLength(t.items.length);
+    }
     expect(screen.getByText("Do I need an API key?")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "More about takewon" })).toBeNull();
+  });
+
+  it("/ai-apps example chat runs only after the visitor says yes, and nothing runs on no", async () => {
+    const { AskDemo } = await import("@/components/product/AskDemo");
+    render(<AskDemo />);
+    fireEvent.click(screen.getByRole("button", { name: "Run it" }));
+    expect(screen.getByText("You said yes, so takewon started the run.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText(/It made 3 clips/)).toBeInTheDocument(), { timeout: 4000 });
+    fireEvent.click(screen.getByRole("button", { name: "Start over" }));
+    fireEvent.click(screen.getByRole("button", { name: "No" }));
+    expect(screen.getByText("You said no, so nothing ran.")).toBeInTheDocument();
+    expect(screen.queryByText(/It made 3 clips/)).toBeNull();
+  });
+
+  it("/ai-apps chat finishes the run it started, then plays on only while it is on screen", async () => {
+    const { AskDemo } = await import("@/components/product/AskDemo");
+    vi.useFakeTimers();
+    try {
+      render(<AskDemo />);
+      fireEvent.click(screen.getByRole("button", { name: "Run it" }));
+      // off screen it does not play by itself, so nothing more appears on its own
+      await vi.advanceTimersByTimeAsync(20000);
+      expect(screen.getByText(/It made 3 clips/)).toBeInTheDocument();
+      expect(screen.queryByText(/Is anything else waiting/)).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("/ai-apps chat clips are the real videos and play by themselves", async () => {
+    const { AskDemo } = await import("@/components/product/AskDemo");
+    render(<AskDemo />);
+    fireEvent.click(screen.getByRole("button", { name: "Run it" }));
+    await waitFor(() => expect(screen.getByText(/It made 3 clips/)).toBeInTheDocument(), { timeout: 4000 });
+    const clip = screen.getByLabelText("Crew interview clip 1.mp4") as HTMLVideoElement;
+    expect(clip).toHaveAttribute("src", "/media/split/tiktok.mp4");
+    expect(clip.autoplay).toBe(true);
+    expect(clip.muted).toBe(true);
+    expect(screen.queryByRole("button", { name: /Play Crew interview/ })).toBeNull();
   });
 
   it("/ai-apps shows one app's connect steps at a time, from the same list the docs use", async () => {
     const { default: Page } = await LOAD["ai-apps"]!();
     render(<Page />);
     const tabs = screen.getByRole("tablist", { name: "Connect an app" });
+    const connect = tabs.closest<HTMLElement>("[data-slot=tabs]")!;
     expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(MCP_CONNECT.map((c) => c.app));
-    expect(screen.getByRole("tabpanel")).toHaveTextContent(MCP_CONNECT[0]!.steps[0]!);
+    expect(within(connect).getByRole("tabpanel")).toHaveTextContent(MCP_CONNECT[0]!.steps[0]!);
+    expect(within(within(connect).getByRole("tabpanel")).getByText(MCP_URL)).toBeInTheDocument();
+    expect(within(within(connect).getByRole("tabpanel")).getByRole("button", { name: "Copy the address" })).toBeInTheDocument();
     fireEvent.mouseDown(within(tabs).getByRole("tab", { name: "n8n" }));
     expect(within(tabs).getByRole("tab", { name: "n8n" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tabpanel")).toHaveTextContent("MCP Client Tool");
+    expect(within(connect).getByRole("tabpanel")).toHaveTextContent("MCP Client Tool");
     fireEvent.keyDown(within(tabs).getByRole("tab", { name: "n8n" }), { key: "ArrowRight" });
-    await waitFor(() => expect(within(tabs).getByRole("tab", { name: "Claude" })).toHaveAttribute("aria-selected", "true"));
+    await waitFor(() => expect(within(tabs).getByRole("tab", { name: "Other apps" })).toHaveAttribute("aria-selected", "true"));
+    // Cursor, VS Code and Claude Code each have their own steps (Chowderr 2026-12-09)
+    for (const app of ["Claude Code", "Cursor", "VS Code"]) expect(within(tabs).getByRole("tab", { name: app })).toBeInTheDocument();
+    fireEvent.mouseDown(within(tabs).getByRole("tab", { name: "Claude Code" }));
+    expect(within(within(connect).getByRole("tabpanel")).getByText(`claude mcp add --transport http takewon ${MCP_URL}`)).toBeInTheDocument();
   });
 
   it("/install links the three install guides, shows where it runs and what the desktop app does, and never says no server is needed", async () => {
