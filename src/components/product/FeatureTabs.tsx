@@ -14,7 +14,7 @@ export type FeatureTab = {
   description: string;
   href: string;
   cta: string;
-  icon: ReactNode;
+  icon?: ReactNode;
   /** A screen recording in public/media/features, by name, or a still of the app's own screen. */
   media:
     | { video: string; label: string }
@@ -89,6 +89,7 @@ export function FeatureTabs({
   lede,
   items,
   tone,
+  numbered,
 }: {
   id: string;
   clip: string;
@@ -96,6 +97,8 @@ export function FeatureTabs({
   lede: string;
   items: FeatureTab[];
   tone?: string;
+  /** Number the pills 1, 2, 3 instead of showing icons, for steps that follow one another. */
+  numbered?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const seen = useInView(box, { amount: 0.4 });
@@ -151,15 +154,24 @@ export function FeatureTabs({
             aria-label={title}
             className="mx-auto h-auto flex-wrap justify-center gap-2 bg-transparent p-0 group-data-[orientation=horizontal]/tabs:h-auto"
           >
-            {items.map((it) => (
+            {items.map((it, n) => (
               <TabsTrigger
                 key={it.name}
                 value={slug(it.name)}
                 className="h-auto flex-none cursor-pointer gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold max-sm:px-3 max-sm:py-1.5 max-sm:text-[13px] max-sm:[&_span]:hidden text-[var(--soft)] shadow-[0_0_0_1px_var(--line)] transition-colors hover:text-[var(--ink)] data-[state=active]:bg-[var(--ink)] data-[state=active]:text-white data-[state=active]:shadow-none [&_svg]:size-4"
               >
-                <span className="flex" aria-hidden="true">
-                  {it.icon}
-                </span>
+                {numbered ? (
+                  <span
+                    className="flex size-5 items-center justify-center rounded-full bg-current/15 text-[12px] font-semibold"
+                    aria-hidden="true"
+                  >
+                    {n + 1}
+                  </span>
+                ) : (
+                  <span className="flex" aria-hidden="true">
+                    {it.icon}
+                  </span>
+                )}
                 {it.name}
               </TabsTrigger>
             ))}
