@@ -30,7 +30,7 @@ After that, the app keeps itself up to date.
 ## 4. Run takewon on this computer
 
 1. On the Connect screen, choose Run one on this computer. The app checks the cores, memory, free disk and Docker, and says how to fix whatever falls short.
-2. Enter your storage bucket (endpoint, name, access key, secret key; leave the region empty for R2). The app runs the toolkit on this computer with it, so you never connect one in the dashboard.
+2. Enter your storage bucket (endpoint, name, access key, secret key; leave the region empty for R2). Videos are edited on this computer and kept in that bucket, with nothing to connect later in the dashboard.
 3. Pick your AI gateway (OpenRouter unless you use another) and enter its key.
 4. For the addresses, give a Cloudflare token with Zone: Read, DNS: Edit and Cloudflare Tunnel: Edit, made at dash.cloudflare.com. Pick your domain and a name. The app makes a free Cloudflare Tunnel, with nothing opened on your router, and uses the token once without keeping it. Already have a tunnel or a reverse proxy? Choose I have my own and type the four addresses.
 5. The app downloads the programs (about 9 GB the first time), starts them, sets up the backend and opens the dashboard.
