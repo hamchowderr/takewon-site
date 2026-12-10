@@ -143,12 +143,17 @@ test("on /ai-apps the takewon hub leans toward the mouse", async ({ page, isMobi
   await expect.poll(() => hub.evaluate((el) => getComputedStyle(el).transform), { timeout: 3000 }).not.toBe(before);
 });
 
-// Chowderr 2026-12-09: picking a step shows that step's own screen of the app.
-test("on /how-it-works, picking a step shows its screen and its words", async ({ page }) => {
+// Chowderr 2026-12-10: the steps work like AI Apps' tool groups: pills on top, one recording, no gap below.
+test("on /how-it-works, picking a step shows its recording and its words, with no space left under them", async ({ page }) => {
   await page.goto("/how-it-works");
-  const steps = page.getByRole("tablist", { name: "The steps" });
+  const steps = page.getByRole("tablist", { name: "With takewon, you set it up once" });
   await steps.getByRole("tab", { name: /Your automations run/ }).click();
-  await expect(page.getByRole("img", { name: /The Runs page/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Read a run" })).toHaveAttribute("href", "/docs/runs");
+  const panel = page.locator("section#steps").getByRole("tabpanel");
+  await expect(panel.locator("video")).toHaveAttribute("src", "/media/features/runs.mp4");
+  const link = panel.getByRole("link", { name: "Read a run" });
+  await expect(link).toHaveAttribute("href", "/docs/runs");
+  const p = (await panel.boundingBox())!;
+  const l = (await link.boundingBox())!;
+  expect(p.y + p.height - (l.y + l.height)).toBeLessThanOrEqual(2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

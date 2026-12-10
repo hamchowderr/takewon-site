@@ -97,23 +97,26 @@ describe("the Product pages", () => {
   });
 
   // Chowderr 2026-12-09: "The how it works page is very bland and lacking."
-  it("/how-it-works shows where recordings come from and go, the old way, five steps with the app's screens, and where AI is used", async () => {
+  it("/how-it-works shows where recordings come from and go, the old way as scenes, five steps with the app's recordings, and where AI is used", async () => {
     const { default: Page } = await LOAD["how-it-works"]!();
     const { container } = render(<Page />);
     const flow = screen.getByRole("group", { name: /Recordings come in from/ });
     for (const name of ["Upload", "Zoom", "Google Meet", "Microsoft Teams", "Dropbox", "TikTok", "Instagram", "YouTube", "LinkedIn", "Facebook"]) expect(within(flow).getByRole("img", { name })).toBeInTheDocument();
+    // the old way is shown as small scenes, like on AI Apps (Chowderr 2026-12-10)
     const before = screen.getByRole("heading", { name: /same job again/, level: 2 }).closest("section")!;
-    expect(before.querySelectorAll("[data-feature-item] svg")).toHaveLength(3);
-    const steps = screen.getByRole("tablist", { name: "The steps" });
+    for (const name of [/exported by hand four times/, /run through AI again/, /nobody knows which one was approved/]) expect(within(before).getByRole("img", { name })).toBeInTheDocument();
+    // five steps as pill tabs, each with the app's own recording
+    const steps = screen.getByRole("tablist", { name: "With takewon, you set it up once" });
     expect(within(steps).getAllByRole("tab")).toHaveLength(5);
-    expect(screen.getByRole("img", { name: /The Library page/ })).toBeInTheDocument();
+    const part = container.querySelector("section#steps[data-feature-tabs]")!;
+    expect(part.querySelectorAll("video")).toHaveLength(5);
+    for (const v of Array.from(part.querySelectorAll("video"))) expect(v.getAttribute("poster")).toMatch(/^\/media\/features\/.+\.jpg$/);
     const ai = screen.getByRole("heading", { name: "AI builds it once. Plain editing runs it.", level: 2 }).closest("section")!;
     expect(within(ai).getByText("Uses AI")).toBeInTheDocument();
     expect(within(ai).getByText("No AI")).toBeInTheDocument();
     const [once, every] = Array.from(ai.querySelectorAll("ol"));
     expect(once.children.length).toBe(every.children.length);
-    // the home page's recordings and its scroll scene are not repeated here
-    expect(container.querySelector("video")).toBeNull();
+    // the home page's scroll scene is not repeated here
     expect(container.querySelector("#how-it-works")).toBeNull();
   });
 
