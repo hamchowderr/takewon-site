@@ -33,7 +33,7 @@ describe("the beta page", () => {
 
   it("says what happens after applying, ending with the 3-day check-in", () => {
     render(<BetaPage />);
-    const steps = within(document.querySelector(".beta-after")! as HTMLElement).getAllByRole("listitem");
+    const steps = within(screen.getByRole("list", { name: "After you apply" })).getAllByRole("listitem");
     expect(steps.map((s) => s.querySelector("h3")!.textContent)).toEqual([
       "I read your application",
       "You get an invite email",
@@ -93,10 +93,14 @@ describe("the beta page", () => {
 
   it("uses icons and scroll effects, but never the sparkle icon", () => {
     const { container } = render(<BetaPage />);
-    expect(container.querySelectorAll(".beta-icon svg").length).toBeGreaterThanOrEqual(16);
+    expect(container.querySelectorAll(".beta-icon svg").length).toBeGreaterThanOrEqual(10);
     expect(container.querySelector(".beta-progress")).not.toBeNull();
-    expect(container.querySelector(".beta-sticky-list")).not.toBeNull();
-    expect(container.querySelector(".beta-hscroll")).not.toBeNull();
+    // Chowderr 2026-12-10: the AI Apps way: the real app as numbered pills over one large recording, and no
+    // sideways-scrolling or sticky side list that leaves empty space
+    const now = container.querySelector("section#now[data-feature-tabs]")!;
+    expect(within(now as HTMLElement).getAllByRole("tab")).toHaveLength(6);
+    expect(now.querySelectorAll("video")).toHaveLength(6);
+    expect(container.querySelector(".beta-sticky-list, .beta-hscroll, .beta-eyebrow")).toBeNull();
     expect(readFileSync("src/components/sections/Beta.tsx", "utf8")).not.toMatch(/Sparkle/);
   });
 });

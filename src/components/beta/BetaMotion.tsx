@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { motion, useScroll, useSpring, useTransform, type Variants } from "motion/react";
 import {
   Bug,
@@ -8,23 +8,15 @@ import {
   CircleDashed,
   Clapperboard,
   Compass,
-  Film,
   Gift,
   KeyRound,
-  LayoutTemplate,
-  Mail,
   MessageCircle,
-  MessageSquareText,
   PhoneCall,
   Play,
   Repeat,
   Scissors,
-  Search,
-  UserPlus,
-  Inbox,
   type LucideIcon,
 } from "lucide-react";
-import { FeatureVideo } from "@/components/FeatureVideo";
 import { MovingIcon } from "@/components/MovingIcon";
 import FacebookIcon from "@/components/itshover/facebook-icon";
 import InstagramIcon from "@/components/itshover/instagram-icon";
@@ -33,27 +25,6 @@ import TiktokIcon from "@/components/itshover/tiktok-icon";
 import TwitterXIcon from "@/components/itshover/twitter-x-icon";
 import YoutubeIcon from "@/components/itshover/youtube-icon";
 import { useReducedMotion } from "@/lib/useReducedMotion";
-
-/* ---------- small hooks ---------- */
-
-function useMedia(query: string, server = false) {
-  return useSyncExternalStore(
-    (cb) => {
-      const mq = window.matchMedia?.(query);
-      mq?.addEventListener("change", cb);
-      return () => mq?.removeEventListener("change", cb);
-    },
-    () => window.matchMedia?.(query).matches ?? server,
-    () => server,
-  );
-}
-
-/** Desktop and motion allowed: the pinned and scroll-linked effects run. Otherwise the plain layout shows. */
-function useRich() {
-  const wide = useMedia("(min-width: 761px)");
-  const reduce = useReducedMotion();
-  return wide && !reduce;
-}
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -166,125 +137,6 @@ export function Aims({ aims }: { aims: { title: string; body: string }[] }) {
         </StaggerItem>
       ))}
     </Stagger>
-  );
-}
-
-/* ---------- sticky: the steps stay put while the recordings scroll past ---------- */
-
-const SHOW_ICONS = [LayoutTemplate, Play, MessageSquareText, Search, CircleCheckBig, Film];
-
-export function StickyShowcase({ items }: { items: { video: string; title: string; body: string; alt: string }[] }) {
-  const [active, setActive] = useState(0);
-  const rows = useRef<(HTMLDivElement | null)[]>([]);
-  useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.i));
-      },
-      { rootMargin: "-45% 0px -45% 0px" },
-    );
-    rows.current.forEach((r) => r && io.observe(r));
-    return () => io.disconnect();
-  }, []);
-  return (
-    <div className="beta-sticky">
-      <ol className="beta-sticky-list" aria-label="What you can do in the beta">
-        {items.map((c, i) => {
-          const Icon = SHOW_ICONS[i]!;
-          const on = i === active;
-          return (
-            <li key={c.video} className={on ? "on" : undefined}>
-              <a
-                href={`#show-${c.video}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  rows.current[i]?.scrollIntoView({ behavior: "smooth", block: "center" });
-                }}
-              >
-                <motion.span className="beta-icon" aria-hidden="true" animate={on ? { scale: 1.12, rotate: [0, -10, 8, 0] } : { scale: 1, rotate: 0 }} transition={{ duration: 0.5 }}>
-                  <Icon size={20} strokeWidth={2} />
-                </motion.span>
-                <span className="beta-sticky-t">{c.title}</span>
-              </a>
-              <motion.p initial={false} animate={on ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }} transition={{ duration: 0.4, ease }}>
-                {c.body}
-              </motion.p>
-            </li>
-          );
-        })}
-      </ol>
-      <div className="beta-sticky-media">
-        {items.map((c, i) => (
-          <div
-            key={c.video}
-            id={`show-${c.video}`}
-            data-i={i}
-            ref={(el) => {
-              rows.current[i] = el;
-            }}
-            className={i === active ? "beta-shot on" : "beta-shot"}
-          >
-            <div className="beta-shot-text">
-              <h3>{c.title}</h3>
-              <p>{c.body}</p>
-            </div>
-            <FeatureVideo name={c.video} label={c.alt} />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* ---------- horizontal scroll: the steps after applying slide sideways as you scroll down ---------- */
-
-const AFTER_ICONS = [Inbox, Mail, UserPlus, MessageCircle];
-
-export function HorizontalSteps({ steps, children }: { steps: { title: string; body: string }[]; children?: ReactNode }) {
-  const rich = useRich();
-  const ref = useRef<HTMLDivElement>(null);
-  const track = useRef<HTMLOListElement>(null);
-  const [dist, setDist] = useState(0);
-  useEffect(() => {
-    if (!rich) return;
-    const measure = () => {
-      const t = track.current;
-      const pin = t?.parentElement;
-      // slide until the last step's right edge meets the right edge of the page column
-      if (t && pin) setDist(Math.max(0, t.scrollWidth - pin.clientWidth));
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [rich]);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const x = useTransform(scrollYProgress, [0.08, 0.92], [0, -dist]);
-  const line = useTransform(scrollYProgress, [0.05, 0.95], [0, 1]);
-  return (
-    <div className={rich ? "beta-hscroll rich" : "beta-hscroll"} ref={ref}>
-      <div className="beta-hscroll-pin">
-        {children}
-        <motion.ol className="beta-after" ref={track} style={rich ? { x } : undefined} tabIndex={rich ? undefined : 0} aria-label="After you apply">
-          {rich ? <motion.span className="beta-after-line" style={{ scaleX: line }} aria-hidden="true" /> : null}
-          {steps.map((s, i) => {
-            const Icon = AFTER_ICONS[i]!;
-            return (
-              <li key={s.title}>
-                <span className="beta-n" aria-hidden="true">
-                  {i + 1}
-                </span>
-                <span className="beta-after-icon" aria-hidden="true">
-                  <Icon size={30} strokeWidth={1.8} />
-                </span>
-                <h3>{s.title}</h3>
-                <p>{s.body}</p>
-              </li>
-            );
-          })}
-        </motion.ol>
-      </div>
-    </div>
   );
 }
 

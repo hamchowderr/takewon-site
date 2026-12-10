@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CalendarCheck, CreditCard, Mail, ShieldCheck } from "lucide-react";
-import { Aims, FloatingLogos, HeroGlow, PlatformStrip, HeroParallax, HorizontalSteps, Points, RoadStages, ScrollProgress, StickyShowcase } from "@/components/beta/BetaMotion";
+import { Aims, FloatingLogos, HeroGlow, PlatformStrip, HeroParallax, Points, RoadStages, ScrollProgress } from "@/components/beta/BetaMotion";
+import { FeatureTabs, type FeatureTab } from "@/components/product/FeatureTabs";
 import { FeatureVideo } from "@/components/FeatureVideo";
 import { EarlyAccessForm } from "@/components/EarlyAccessForm";
 import { FaqList } from "@/components/sections/Faq";
@@ -125,39 +126,51 @@ export const BETA_FAQ: { q: string; a: React.ReactNode }[] = [
 
 
 /** What testers use from day one, each shown by a real recording of the production app. Team names and files in them are demo data. */
-export const SHOWCASE: { video: string; title: string; body: string; alt: string }[] = [
+export const SHOWCASE: { video: string; title: string; body: string; alt: string; href: string; cta: string }[] = [
   {
     video: "templates",
+    href: "/docs/automations",
+    cta: "How automations work",
     title: "Switch on a ready-made automation",
     body: "Clips, captions, transcripts or audio. Pick one, switch it on, and it runs on every new upload.",
     alt: "Screen recording: New automation, pick Clips for social, choose TikTok in the clips step and switch the automation on.",
   },
   {
     video: "runs",
+    href: "/docs/runs",
+    cta: "Read a run",
     title: "Watch it run by itself",
     body: "A new upload starts the run, and each step lights up as it finishes, with nobody at the desk.",
     alt: "Screen recording: Crew interview.mp4 is uploaded, the Clips For Social run starts by itself, cuts an Instagram Reels clip and captions it, then starts the Brand Every Clip automation that follows it.",
   },
   {
     video: "steps",
+    href: "/docs/agent",
+    cta: "What the agent can do",
     title: "Ask the agent for your own",
     body: "Describe what you need. The agent builds it, tries it on your file and adds it to an automation.",
     alt: "Screen recording: someone asks the agent for a step that draws a thin frame in the brand colour around a video. The agent writes it, tries it on Crew interview and saves it for the team, then builds an automation that captions a video and adds the frame, and tries it.",
   },
   {
     video: "library",
+    href: "/docs/library",
+    cta: "Search your library",
     title: "Find any moment by what was said",
     body: "Every upload gets a transcript, so the library finds the exact second something was said.",
     alt: "Screen recording: the Library is searched for the word oceanography, the result opens the video at the moment it was said, then it gets five stars and two tags.",
   },
   {
     video: "review",
+    href: "/docs/review",
+    cta: "How review works",
     title: "Approve before anything goes out",
     body: "Clips wait for a yes from the right person, with comments pinned to the exact moment.",
     alt: "Screen recording: the Review list opens a review of two clips an automation made, a captioned clip plays, a comment is pinned to the paused moment, and the clips are approved.",
   },
   {
     video: "editors",
+    href: "/docs/runs",
+    cta: "See a finished run",
     title: "Finish it in your editor",
     body: "Timelines for Premiere Pro, DaVinci Resolve and Final Cut Pro, plus CapCut-ready clips.",
     alt: "Screen recording: a finished run's Open in editor window with timelines for Premiere Pro, DaVinci Resolve and Final Cut Pro, and the finished clips to download.",
@@ -210,20 +223,25 @@ export function BetaHero() {
   );
 }
 
+const SHOWCASE_TABS: FeatureTab[] = SHOWCASE.map((it) => ({
+  name: it.title,
+  description: it.body,
+  href: it.href,
+  cta: it.cta,
+  media: { video: it.video, label: it.alt },
+}));
+
+/** The real app, the AI Apps way: numbered pills on top and one large recording that plays by itself. */
 export function BetaNow() {
   return (
-    <section data-clip="Testing" className="beta-sec" id="now" aria-labelledby="now-title">
-      <div className="wrap">
-        <Reveal className="sec-head">
-          <p className="beta-eyebrow">In the beta now</p>
-          <h2 id="now-title">
-            What you’ll be testing. <span className="accent-ink">The real app.</span>
-          </h2>
-          <p>Recorded as it runs. This is what you get the day your invite arrives.</p>
-        </Reveal>
-        <StickyShowcase items={SHOWCASE} />
-      </div>
-    </section>
+    <FeatureTabs
+      id="now"
+      clip="Testing"
+      title="What you’ll be testing: the real app"
+      lede="Recorded as it runs. This is what you get the day your invite arrives."
+      items={SHOWCASE_TABS}
+      numbered
+    />
   );
 }
 
@@ -232,7 +250,6 @@ export function BetaDeal() {
     <section data-clip="Deal" className="beta-sec" id="deal" aria-labelledby="deal-title">
       <div className="wrap">
         <Reveal className="sec-head">
-          <p className="beta-eyebrow">The deal</p>
           <h2 id="deal-title">What the beta is</h2>
           <p>A small group using takewon early, for free, in exchange for honest feedback.</p>
         </Reveal>
@@ -251,16 +268,25 @@ export function BetaDeal() {
   );
 }
 
+/** After applying: four short steps in a row, read at a glance, with nothing to scroll sideways. */
 export function BetaAfter() {
   return (
     <section data-clip="Steps" className="beta-sec" id="after" aria-labelledby="after-title">
       <div className="wrap">
-        <HorizontalSteps steps={AFTER}>
-          <Reveal className="sec-head">
-            <p className="beta-eyebrow">After you apply</p>
-            <h2 id="after-title">From application to your first run</h2>
-          </Reveal>
-        </HorizontalSteps>
+        <Reveal className="sec-head">
+          <h2 id="after-title">From application to your first run</h2>
+        </Reveal>
+        <ol aria-label="After you apply" data-after-steps className="m-0 mt-10 grid list-none gap-x-8 gap-y-8 p-0 sm:grid-cols-2 lg:grid-cols-4">
+          {AFTER.map((s, i) => (
+            <li key={s.title} className="flex flex-col gap-2">
+              <span className="flex size-9 items-center justify-center rounded-full bg-[var(--ink)] text-[15px] font-semibold text-white" aria-hidden="true">
+                {i + 1}
+              </span>
+              <h3 className="mt-2 font-display text-[1.2rem] leading-snug text-[var(--ink)]">{s.title}</h3>
+              <p className="m-0 text-[15px] leading-relaxed text-[var(--soft)]">{s.body}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
@@ -273,7 +299,6 @@ export function BetaRoadmap() {
     <section data-clip="Roadmap" className="beta-sec beta-roadmap" id="roadmap" aria-labelledby="roadmap-title">
       <div className="wrap">
         <Reveal className="sec-head">
-          <p className="beta-eyebrow">The goal</p>
           <h2 id="roadmap-title">
             Your content, <span className="accent-ink">social media ready.</span>
           </h2>
@@ -321,7 +346,6 @@ export function BetaApply() {
     <section data-clip="Apply" className="early beta-apply" id="early" aria-labelledby="apply-title">
       <div className="wrap beta-apply-in">
         <div className="beta-apply-text">
-          <p className="beta-eyebrow">Apply</p>
           <h2 id="apply-title">Apply for the Beta</h2>
           <p className="early-lede">Three short steps, about two minutes. I reply to everyone myself.</p>
           <div className="socials">

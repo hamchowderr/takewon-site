@@ -46,28 +46,19 @@ test("every link on the beta page points at a real page or section", async ({ pa
   }
 });
 
-test("the steps after applying slide sideways as you scroll on wide screens, and swipe with snap on phones", async ({ page, isMobile }) => {
+// Chowderr 2026-12-10: no pinned sideways track; the four steps sit in a row and end where their words end.
+test("the steps after applying sit side by side on wide screens and stack on phones, with nothing to scroll sideways", async ({ page, isMobile }) => {
   await page.goto("/beta");
-  const track = page.locator("#after .beta-after");
-  if (isMobile) {
-    const snap = await track.evaluate((el) => getComputedStyle(el).scrollSnapType);
-    expect(snap).toContain("x");
-    expect(await track.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
-    return;
-  }
-  await expect(page.locator("#after .beta-hscroll.rich")).toHaveCount(1);
-  const xAt = () => track.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
-  await page.locator("#after").scrollIntoViewIfNeeded();
-  const start = await page.locator("#after .beta-hscroll").evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-  await page.evaluate((y) => window.scrollTo(0, y), start);
-  await page.waitForTimeout(400);
-  const before = await xAt();
-  await page.evaluate((y) => window.scrollTo(0, y + window.innerHeight), start);
-  await page.waitForTimeout(600);
-  expect(await xAt()).toBeLessThan(before - 100);
+  const steps = page.getByRole("list", { name: "After you apply" }).getByRole("listitem");
+  await expect(steps).toHaveCount(4);
+  const first = (await steps.nth(0).boundingBox())!;
+  const last = (await steps.nth(3).boundingBox())!;
+  if (isMobile) expect(last.y).toBeGreaterThan(first.y);
+  else expect(Math.abs(last.y - first.y)).toBeLessThan(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("the beta page has its scroll effects: progress bar, sticky steps beside the recordings, icons", async ({ page, isMobile }) => {
+test("the beta page has its scroll effects: progress bar, the real app as pills over one recording, icons", async ({ page }) => {
   await page.goto("/beta");
   await expect(page.locator(".beta-progress")).toHaveCount(1);
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
@@ -75,7 +66,11 @@ test("the beta page has its scroll effects: progress bar, sticky steps beside th
     .poll(() => page.locator(".beta-progress").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a))
     .toBeGreaterThan(0.15);
   expect(await page.locator("#deal .beta-icon svg").count()).toBe(7);
-  if (!isMobile) {
-    expect(await page.locator(".beta-sticky-list").evaluate((el) => getComputedStyle(el).position)).toBe("sticky");
-  }
+  const now = page.locator("section#now");
+  await now.getByRole("tablist").getByRole("tab").nth(3).click();
+  const panel = now.getByRole("tabpanel");
+  await expect(panel.locator("video")).toHaveAttribute("src", "/media/features/library.mp4");
+  const p = (await panel.boundingBox())!;
+  const l = (await panel.getByRole("link", { name: "Search your library" }).boundingBox())!;
+  expect(p.y + p.height - (l.y + l.height)).toBeLessThanOrEqual(2);
 });
