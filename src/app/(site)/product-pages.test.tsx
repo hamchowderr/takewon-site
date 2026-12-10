@@ -19,7 +19,7 @@ vi.mock("@/components/ai-elements/code-block", () => ({
 }));
 
 // Chowderr 2026-12-02: "Every thing under 'Product' should have their own pages as well."
-const LOAD: Record<string, () => Promise<{ default: () => React.JSX.Element }>> = {
+const LOAD: Record<string, () => Promise<{ default: () => React.JSX.Element | Promise<React.JSX.Element> }>> = {
   features: () => import("./features/page"),
   "how-it-works": () => import("./how-it-works/page"),
   "ai-apps": () => import("./ai-apps/page"),
@@ -45,10 +45,10 @@ describe("the Product pages", () => {
     ["features", "Build it once. Every recording runs by itself.", "Features"],
     ["how-it-works", "From a recording to clips for every feed", "How It Works"],
     ["ai-apps", "Run takewon from inside your AI app", "Use from AI Apps"],
-    ["install", "Runs on your own computer, or on a server you own", "Install on Your Computer"],
+    ["install", "Install takewon", "Install on Your Computer"],
   ])("/%s has its headline, its place in the menu, and the beta form", async (dir, h1, label) => {
     const { default: Page } = await LOAD[dir]!();
-    const { container } = render(<Page />);
+    const { container } = render(await Page());
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(h1);
     expect(container.querySelector(".uc-eyebrow")).toHaveTextContent(`Product/${label}`);
     expect(container.querySelector("#early")).not.toBeNull();
@@ -190,14 +190,63 @@ describe("the Product pages", () => {
     expect(within(within(connect).getByRole("tabpanel")).getByText(`claude mcp add --transport http takewon ${MCP_URL}`)).toBeInTheDocument();
   });
 
-  it("/install links the three install guides, shows where it runs and what the desktop app does, and never says no server is needed", async () => {
+  it("/install offers every desktop installer of the newest release, the three ways to install and what it needs", async () => {
+    const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ version: "0.1.213", pub_date: "2026-12-08T06:25:16.174Z" })));
     const { default: Page } = await LOAD.install!();
-    const { container } = render(<Page />);
-    for (const href of ["/docs/self-hosting/install", "/docs/self-hosting/install-server", "/docs/self-hosting/install-with-ai"]) expect(container.querySelector(`a[href="${href}"]`), href).not.toBeNull();
-    expect(container.querySelectorAll(".pp-where li")).toHaveLength(2);
-    expect(container.querySelectorAll(".pp-flow li")).toHaveLength(5);
-    expect(container.textContent).not.toMatch(/no server (required|needed)/i);
+    const { container } = render(await Page());
+    fetch.mockRestore();
+    const downloads = screen.getByRole("list", { name: "Downloads" });
+    const hrefs = within(downloads).getAllByRole("link").map((a) => a.getAttribute("href"));
+    expect(hrefs).toHaveLength(7);
+    for (const file of ["Takewon_0.1.213_aarch64.dmg", "Takewon_0.1.213_x64.dmg", "Takewon_0.1.213_x64-setup.exe", "Takewon_0.1.213_x64_en-US.msi", "Takewon_0.1.213_amd64.AppImage", "Takewon_0.1.213_amd64.deb", "Takewon-0.1.213-1.x86_64.rpm"])
+      expect(hrefs).toContain(`https://github.com/hamchowderr/takewon/releases/download/desktop-v0.1.213/${file}`);
+    expect(container).toHaveTextContent("Version 0.1.213 · December 8, 2026");
+    expect(within(screen.getByRole("tablist", { name: "Ways to install" })).getAllByRole("tab").map((t) => t.getAttribute("aria-label"))).toEqual(["Desktop app", "A server you own", "Your AI agent"]);
+    expect(screen.getByRole("list", { name: "What the desktop app does" }).querySelectorAll("li")).toHaveLength(5);
+    // Chowderr 2026-12-10: the AI Apps way: each need is a pill on top, with its picture, words and guide link in one panel
+    expect(screen.getByRole("list", { name: "The computer it needs" })).toHaveTextContent("8 GB");
+    const needs = screen.getByRole("tablist", { name: "What it needs" });
+    expect(within(needs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["A computer that stays on", "Docker", "A storage bucket", "A key for the agent's model", "A domain"]);
+    expect(container.querySelector("[data-bento-card]")).toBeNull();
+    // Chowderr 2026-12-10: Mac minis, more model providers, and the editions as one table, not two cards
+    expect(within(screen.getByRole("list", { name: "Computers it runs on" })).getByRole("img", { name: "Mac mini" })).toBeInTheDocument();
+    for (const name of ["OpenAI", "Google Gemini", "OpenRouter", "Vercel AI Gateway"]) expect(within(screen.getByRole("list", { name: "Models that work" })).getByRole("img", { name })).toBeInTheDocument();
+    const editions = screen.getByRole("table", { name: "What each edition has" });
+    expect(within(editions).getAllByRole("columnheader").map((h) => h.id)).toEqual(["ed-Community", "ed-Business"]);
+    expect(within(editions).getByRole("link", { name: "Download Free" })).toHaveAttribute("href", "#download");
+    expect(within(editions).getByRole("link", { name: "Compare Editions" })).toHaveAttribute("href", "/pricing");
+    expect(within(editions).getAllByRole("img", { name: "In Business" })).toHaveLength(11);
+    expect(within(editions).getAllByRole("img", { name: "In Community" })).toHaveLength(5);
+    // the hero doesn't repeat the download buttons that sit right under it
+    expect(container.querySelector("section.uc-hero a[href='#download'], [data-os]")).toBeNull();
+    for (const name of ["Cloudflare R2", "AWS S3", "Anthropic", "Docker"]) expect(screen.getAllByRole("img", { name }).length).toBeGreaterThan(0);
+    expect(container.querySelector('a[href="/docs/self-hosting/install"]')).not.toBeNull();
+    expect(container.textContent).not.toMatch(/no server (required|needed)|licence key adds/i);
     expect(container.textContent).toContain("must be on for automations to run");
+  });
+
+  it("/install falls back to the releases list when the newest release can't be read", async () => {
+    const fetch = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("offline"));
+    const { default: Page } = await LOAD.install!();
+    render(await Page());
+    fetch.mockRestore();
+    const links = within(screen.getByRole("list", { name: "Downloads" })).getAllByRole("link");
+    expect(links).toHaveLength(3);
+    for (const a of links) expect(a).toHaveAttribute("href", "https://github.com/hamchowderr/takewon/releases/latest");
+  });
+
+  it("/install shows each way to install on its own tab: the server commands and the agent prompts", async () => {
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("offline"));
+    const { default: Page } = await LOAD.install!();
+    render(await Page());
+    vi.restoreAllMocks();
+    const tabs = screen.getByRole("tablist", { name: "Ways to install" });
+    fireEvent.mouseDown(within(tabs).getByRole("tab", { name: "Your AI agent" }));
+    expect(screen.getByRole("button", { name: "Copy the prompt" })).toBeInTheDocument();
+    expect(screen.getByText(/Install takewon on this computer/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Read the agent guide" })).toHaveAttribute("href", "/docs/self-hosting/install-with-ai");
+    fireEvent.mouseDown(within(tabs).getByRole("tab", { name: "A server you own" }));
+    expect(screen.getByRole("link", { name: "Read the server guide" })).toHaveAttribute("href", "/docs/self-hosting/install-server");
   });
 
   it("keep their phone-only rules out of the desktop styles", () => {
