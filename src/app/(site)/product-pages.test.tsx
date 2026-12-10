@@ -54,18 +54,45 @@ describe("the Product pages", () => {
     expect(container.querySelector("#early")).not.toBeNull();
   });
 
-  // Chowderr 2026-12-02: "Did you look at n8n pages?" Features follows n8n's Build, Run and Govern parts
-  it("/features has Build, Run, Deliver and Own parts, each listing what it does with a recording", async () => {
+  // Chowderr 2026-12-02: "Did you look at n8n pages?" Features follows n8n's Build, Run and Govern parts.
+  // Chowderr 2026-12-09: the AI Apps way on every Product page: each part is a row of features and one
+  // large recording of the chosen one, playing by itself, with no cards and no empty space.
+  it("/features has Build, Run and Deliver as tabs, each feature one large recording of the app", async () => {
     const { default: Page } = await LOAD.features!();
     const { container } = render(<Page />);
-    expect(Array.from(container.querySelectorAll(".fp-label")).map((l) => l.textContent)).toEqual(["Build", "Run", "Deliver", "Own"]);
-    for (const part of container.querySelectorAll("section.fp")) {
-      expect(part.querySelectorAll(".fp-list button").length, part.id).toBeGreaterThanOrEqual(4);
-      expect(part.querySelector(".fp-stage video"), part.id).not.toBeNull();
+    const parts = Array.from(container.querySelectorAll<HTMLElement>("section[data-feature-tabs]"));
+    expect(parts.map((p) => p.id)).toEqual(["build", "run", "deliver"]);
+    expect(container.querySelector("[data-bento-card]")).toBeNull();
+    for (const part of parts) {
+      const title = part.querySelector("h2")!.textContent!;
+      expect(within(screen.getByRole("tablist", { name: title })).getAllByRole("tab"), part.id).toHaveLength(4);
+      expect(part.querySelectorAll("[role=tabpanel]"), part.id).toHaveLength(4);
+    }
+    for (const img of container.querySelectorAll("img[src*='docs']")) expect(img.getAttribute("alt")).not.toBe("");
+    // 11 of the 12 features are recordings; captions stays a still screen
+    const clips = parts.flatMap((p) => Array.from(p.querySelectorAll("video")));
+    expect(clips).toHaveLength(11);
+    for (const v of clips) {
+      expect(v.getAttribute("aria-label"), v.getAttribute("src")!).toBeTruthy();
+      expect(v.muted && v.hasAttribute("playsinline")).toBe(true);
+      expect(v.getAttribute("poster")).toMatch(/^\/media\/features\/.+\.jpg$/);
+      readFileSync(`public${v.getAttribute("src")}`);
     }
   });
 
-  it("/features lists Own on its own band and Also as open items, and names every chat app and storage logo", async () => {
+  it("every /features feature links to the guide for it", async () => {
+    const { default: Page } = await LOAD.features!();
+    const { container } = render(<Page />);
+    const links = Array.from(container.querySelectorAll<HTMLAnchorElement>("section[data-feature-tabs] [role=tabpanel] a"));
+    expect(links).toHaveLength(12);
+    for (const a of links) {
+      const href = a.getAttribute("href")!;
+      expect(href, a.textContent!).toMatch(/^\/docs\//);
+      readFileSync(`content/docs/(using)/${href.slice("/docs/".length)}.mdx`);
+    }
+  });
+
+  it("/features lists Own on its own band and Also as items, and names every chat app and storage logo", async () => {
     const { default: Page } = await LOAD.features!();
     render(<Page />);
     const own = screen.getByRole("heading", { name: "Yours to run and keep", level: 2 }).closest("section")!;
@@ -73,27 +100,20 @@ describe("the Product pages", () => {
     expect(own.querySelectorAll("[data-slot=item-icon] svg")).toHaveLength(6);
     expect(own.style.background).not.toBe("");
     for (const store of ["Mac", "Windows", "Hostinger", "Hetzner", "Cloudflare R2", "AWS S3", "DigitalOcean Spaces", "Backblaze B2", "MinIO", "GitHub", "Anthropic", "ChatGPT", "Google", "OpenRouter"]) expect(within(own).getByRole("img", { name: store })).toBeInTheDocument();
-    expect(within(own).queryByText("Client review")).toBeNull();
-    expect(within(own).queryByText("Started from anywhere")).toBeNull();
     expect(within(own).getByText(/OpenRouter/)).toBeInTheDocument();
     expect(within(own).getByText(/ChatGPT plan/)).toBeInTheDocument();
-    expect(within(own).queryByText(/runs on your Anthropic key/)).toBeNull();
     for (const chip of ["Approve", "Send Back", "Time Limit"]) expect(within(own).getByText(chip)).toBeInTheDocument();
+    // Chowderr 2026-12-09: team members and teams show people, not one person icon
+    const team = within(own).getByRole("heading", { name: "Team members and teams" }).closest("li")!;
+    expect(within(team).getByText("Video team")).toBeInTheDocument();
+    expect(within(team).getByText("Social team")).toBeInTheDocument();
+    expect(within(team).getAllByText(/^[A-Z]{2}$/).length).toBeGreaterThanOrEqual(5);
     const also = screen.getByRole("heading", { name: "Also in takewon", level: 2 }).closest("section")!;
     expect(within(also).getAllByRole("heading", { level: 3 })).toHaveLength(4);
     for (const app of ["Slack", "Discord", "Microsoft Teams", "Telegram"]) expect(within(also).getByRole("img", { name: app })).toBeInTheDocument();
-  });
-
-  it("picking an item in a part shows its words and its recording", async () => {
-    const { default: Page } = await LOAD.features!();
-    const { container } = render(<Page />);
-    const build = container.querySelector("#build")!;
-    const item = within(build as HTMLElement).getByRole("button", { name: "Your brand, set once" });
-    expect(item).toHaveAttribute("aria-expanded", "false");
-    fireEvent.click(item);
-    expect(item).toHaveAttribute("aria-expanded", "true");
-    expect(build.querySelector(".fp-stage video")!.getAttribute("src")).toBe("/media/features/brand.mp4");
-    expect(within(build as HTMLElement).getByRole("button", { name: "Start from a ready-made automation" })).toHaveAttribute("aria-expanded", "false");
+    // Chowderr 2026-12-09: "it has no icons for files or version"
+    expect(within(also).getByText("Version 1")).toBeInTheDocument();
+    expect(within(also).getByText("Version 2")).toBeInTheDocument();
   });
 
   it("/how-it-works walks one recording through five steps, each with its recording, then the walkthrough", async () => {
