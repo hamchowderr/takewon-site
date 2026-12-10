@@ -43,7 +43,7 @@ export const FEATURE_ROWS: StoryRow[] = [
     body: "Add an approval step anywhere. The run pauses, the right people get an alert, and they watch the clip, leave a comment pinned to the exact moment and approve it or ask for changes.",
     points: ["Choose who can approve each step", "Comments pinned to a moment in the clip", "Decide what happens if nobody answers in time"],
     video: "review",
-    alt: "Screen recording: the Review list opens a review of three clips side by side, a captioned clip plays, a comment is pinned to the paused moment, and the clips are approved.",
+    alt: "Screen recording: the Review list opens a review of two clips an automation made, a captioned clip plays, a comment is pinned to the paused moment, and the clips are approved.",
   },
   {
     id: "editors",

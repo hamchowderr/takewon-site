@@ -154,7 +154,7 @@ export const SHOWCASE: { video: string; title: string; body: string; alt: string
     video: "review",
     title: "Approve before anything goes out",
     body: "Clips wait for a yes from the right person, with comments pinned to the exact moment.",
-    alt: "Screen recording: the Review list opens a review of three clips side by side, a captioned clip plays, a comment is pinned to the paused moment, and the clips are approved.",
+    alt: "Screen recording: the Review list opens a review of two clips an automation made, a captioned clip plays, a comment is pinned to the paused moment, and the clips are approved.",
   },
   {
     video: "editors",
