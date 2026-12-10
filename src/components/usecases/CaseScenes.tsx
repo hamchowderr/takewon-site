@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, FileVideo, Play } from "lucide-react";
+import { Check, FileVideo } from "lucide-react";
 import { useInView } from "motion/react";
 import { useRef, type ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
@@ -30,27 +30,37 @@ function Step({ on, i, gap = 260, children, className = "" }: { on: boolean; i: 
   );
 }
 
-/** The output's outline at its real shape: tall for a vertical clip, wide for YouTube, and so on. */
-const FRAME: Record<Shape, string> = {
-  tall: "h-[72px] w-[41px]",
-  wide: "h-[41px] w-[72px]",
-  square: "h-[58px] w-[58px]",
-  audio: "h-[52px] w-[52px]",
-  doc: "h-[52px] w-[52px]",
-  approve: "h-[52px] w-[52px]",
-  edit: "h-[52px] w-[52px]",
+/** The real clips takewon cut from one interview, by the shape each output comes in. */
+const CLIP: Partial<Record<Shape, { name: string; size: string }>> = {
+  tall: { name: "tiktok", size: "h-[120px] w-[68px] sm:h-[160px] sm:w-[90px]" },
+  square: { name: "instagram", size: "h-[120px] w-[96px] sm:h-[160px] sm:w-[128px]" },
+  wide: { name: "linkedin", size: "h-[68px] w-[120px] sm:h-[90px] sm:w-[160px]" },
 };
 
-function Thumb({ shape }: { shape: Shape }) {
-  const video = shape === "tall" || shape === "wide" || shape === "square";
+function Thumb({ shape, play }: { shape: Shape; play: boolean }) {
+  const clip = CLIP[shape];
+  if (clip)
+    return (
+      <video
+        src={`/media/split/${clip.name}.mp4`}
+        poster={`/media/split/${clip.name}.jpg`}
+        aria-hidden="true"
+        muted
+        loop
+        playsInline
+        autoPlay={play}
+        preload="metadata"
+        className={`${clip.size} rounded-[10px] bg-[var(--ink)] object-cover shadow-[0_0_0_1px_rgba(11,11,18,.08)]`}
+      />
+    );
   return (
     <span
       aria-hidden="true"
-      className={`flex items-center justify-center rounded-[10px] ${FRAME[shape]} ${
-        video ? "bg-[var(--ink)] text-white" : shape === "approve" ? "bg-[#e7f8ee] text-[#15803d]" : "bg-[var(--accent-soft)] text-[var(--accent)]"
+      className={`flex size-[52px] items-center justify-center rounded-[12px] ${
+        shape === "approve" ? "bg-[#e7f8ee] text-[#15803d]" : "bg-[var(--accent-soft)] text-[var(--accent)]"
       }`}
     >
-      {video ? <Play size={14} fill="currentColor" /> : <ShapeArt shape={shape} />}
+      <ShapeArt shape={shape} />
     </span>
   );
 }
@@ -58,6 +68,7 @@ function Thumb({ shape }: { shape: Shape }) {
 /** One recording goes in at the top; what it becomes comes out under it, one after another. */
 export function OneInManyOut({ input, outputs }: { input: string; outputs: Out[] }) {
   const [ref, on] = useShown<HTMLDivElement>();
+  const reduce = useReducedMotion();
   return (
     <div ref={ref} className={`mx-auto mt-10 max-w-[960px] px-5 py-8 sm:px-8 ${PANEL}`}>
       <p className="mx-auto flex w-fit items-center gap-2.5 rounded-full bg-[var(--ink)] py-2 pr-4 pl-2 text-[15px] font-semibold text-white">
@@ -72,8 +83,8 @@ export function OneInManyOut({ input, outputs }: { input: string; outputs: Out[]
       <ul aria-label="What comes out" className="grid grid-cols-2 gap-x-4 gap-y-7 border-t border-[var(--line)] pt-7 lg:grid-cols-4">
         {outputs.map((o, i) => (
           <Step key={o.label} on={on} i={i + 1} className="flex flex-col items-center gap-3 text-center">
-            <span className="flex h-[72px] items-end">
-              <Thumb shape={o.shape} />
+            <span className="flex h-[120px] items-end sm:h-[160px]">
+              <Thumb shape={o.shape} play={!reduce} />
             </span>
             <span className="max-w-[18ch] text-[15px] leading-snug font-semibold text-balance">{o.label}</span>
             {o.logos && (
