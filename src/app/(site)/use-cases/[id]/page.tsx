@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CASES, CASE_LINES } from "@/components/sections/use-case-data";
 import { UseCasePage, caseById } from "@/components/sections/UseCasePage";
+import { PodcastPage } from "@/components/usecases/podcast/PodcastPage";
+import { HERO as PODCAST_HERO } from "@/components/usecases/podcast/podcast-data";
 
 export const dynamicParams = false;
 
@@ -13,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const c = caseById(id);
   if (!c) return {};
-  const description = `${CASE_LINES[c.id]}. ${c.body}`;
+  const description = c.id === "podcasts" ? `${PODCAST_HERO.title} ${PODCAST_HERO.lede}` : `${CASE_LINES[c.id]}. ${c.body}`;
   const url = `/use-cases/${c.id}`;
   return {
     title: `takewon for ${c.tab}`,
@@ -27,5 +29,6 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!caseById(id)) notFound();
+  if (id === "podcasts") return <PodcastPage />;
   return <UseCasePage id={id} />;
 }
