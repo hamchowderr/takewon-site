@@ -1,27 +1,57 @@
 import Link from "next/link";
-import { FeatureVideo } from "@/components/FeatureVideo";
-import { Reveal } from "@/components/Reveal";
-import { Logo } from "@/components/brand/Logo";
+import { FeatureTabs, type FeatureTab } from "@/components/product/FeatureTabs";
 import { AROUND_TILES } from "@/components/sections/AroundTheClip";
 import { EarlyAccess } from "@/components/sections/EarlyAccess";
 import { FAQ, Faq } from "@/components/sections/Faq";
 import { FEATURE_ROWS } from "@/components/sections/Features";
-import { CASES, CASE_JOBS, CASE_LINES, ShapeArt } from "@/components/sections/use-case-data";
+import { CASES, CASE_CHORES, CASE_JOBS, CASE_LINES } from "@/components/sections/use-case-data";
+import { OneInManyOut, WeekWithout } from "@/components/usecases/CaseScenes";
 
 /** Every screen recording on the site, by id, with its own title, words and description. */
 const RECORDINGS = new Map([...FEATURE_ROWS, ...AROUND_TILES].map((r) => [r.video, { title: r.title, body: r.body, alt: r.alt }]));
 
+/** Each recording's short name for its pill, and the docs page that explains that part. */
+const JOB_TABS: Record<string, { name: string; href: string; cta: string }> = {
+  templates: { name: "Start from a ready-made", href: "/docs/automations", cta: "How automations work" },
+  moments: { name: "Best moments", href: "/docs/steps-and-jobs", cta: "See the steps" },
+  follow: { name: "Follow the speaker", href: "/docs/steps-and-jobs", cta: "See the steps" },
+  calendar: { name: "Plan on a calendar", href: "/docs/calendar", cta: "How the calendar works" },
+  brand: { name: "Your brand", href: "/docs/brand-kits", cta: "Set up a brand kit" },
+  review: { name: "Approval first", href: "/docs/review", cta: "How review works" },
+  editors: { name: "Open in your editor", href: "/docs/runs", cta: "See a finished run" },
+  files: { name: "Your own storage", href: "/docs/files", cta: "Where files go" },
+  library: { name: "Search what was said", href: "/docs/library", cta: "Search your library" },
+  runs: { name: "Runs by itself", href: "/docs/runs", cta: "Read a run" },
+  zoom: { name: "Meetings come in", href: "/docs/meeting-recordings", cta: "Connect meeting recordings" },
+  schedule: { name: "On a schedule", href: "/docs/triggers", cta: "Set when it runs" },
+  steps: { name: "Your own steps", href: "/docs/agent", cta: "What the agent can do" },
+  mcp: { name: "From your AI apps", href: "/docs/ai-apps", cta: "Use it from AI apps" },
+};
+
+/** The recording the hub shows for each group: the first thing that group would see takewon do. */
+const HUB_JOB: Record<string, string> = {
+  creators: "templates",
+  agencies: "brand",
+  podcasts: "library",
+  music: "editors",
+  coaches: "zoom",
+  webinars: "follow",
+  "local-ai": "steps",
+};
+
 /** The questions every group's page answers. */
 const QUESTIONS = ["Where does takewon run?", "Is it out yet?", "Can I read and change the code?"];
-
-const TONES = ["#efecff", "#fdeee6", "#e5f5ee", "#e6f0fc"];
 
 export function caseById(id: string) {
   return CASES.find((c) => c.id === id);
 }
 
 export function caseJobs(id: string) {
-  return (CASE_JOBS[id] ?? []).map((v) => ({ video: v, ...RECORDINGS.get(v)! }));
+  return (CASE_JOBS[id] ?? []).map((v) => ({ video: v, ...RECORDINGS.get(v)!, ...JOB_TABS[v]! }));
+}
+
+function jobTabs(id: string): FeatureTab[] {
+  return caseJobs(id).map((j) => ({ name: j.name, description: j.body, href: j.href, cta: j.cta, media: { video: j.video, label: j.alt } }));
 }
 
 /**
@@ -30,20 +60,16 @@ export function caseJobs(id: string) {
  */
 export function UseCasePage({ id }: { id: string }) {
   const c = caseById(id)!;
-  const Icon = c.icon;
   const others = CASES.filter((x) => x.id !== id);
   return (
     <>
       <section data-clip="Intro" className="uc-hero" aria-labelledby="uc-title">
         <div className="wrap">
-          <p className="uc-eyebrow">
-            <span className="uc-eyebrow-icon" aria-hidden="true" inert>
-              <Icon size={18} />
-            </span>
+          <nav aria-label="Breadcrumb" className="uc-crumbs">
             <Link href="/use-cases">Use Cases</Link>
             <span aria-hidden="true">/</span>
-            {c.tab}
-          </p>
+            <span aria-current="page">{c.tab}</span>
+          </nav>
           <h1 id="uc-title">{c.title}</h1>
           <p className="uc-lede">{c.body}</p>
           <div className="uc-ctas">
@@ -59,61 +85,29 @@ export function UseCasePage({ id }: { id: string }) {
 
       <section data-clip="Output" className="uc-out" aria-labelledby="uc-out-title">
         <div className="wrap">
-          <Reveal className="sec-head">
-            <h2 id="uc-out-title">What comes out of one recording</h2>
-          </Reveal>
-          <div className="uc-flow">
-            <p className="case-in">
-              <span className="case-in-label">In</span>
-              {c.input}
-            </p>
-            <ul className="uc-outs" aria-label="What comes out">
-              {c.outputs.map((o) => (
-                <li key={o.label}>
-                  <span className={`case-shape shape-${o.shape}`} aria-hidden="true">
-                    <ShapeArt shape={o.shape} />
-                  </span>
-                  <span className="uc-out-label">{o.label}</span>
-                  {o.logos && (
-                    <span className="case-logos">
-                      {o.logos.map((l) => (
-                        <Logo key={l} name={l} />
-                      ))}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <h2 id="uc-out-title" className="uc-h2">
+            What comes out of one recording
+          </h2>
+          <OneInManyOut input={c.input} outputs={c.outputs} />
         </div>
       </section>
 
-      <section data-clip="How" className="uc-jobs" aria-labelledby="uc-jobs-title">
-        <div className="wrap">
-          <Reveal className="sec-head">
-            <h2 id="uc-jobs-title">How takewon does it</h2>
-            <p className="sec-lead">Screen recordings of the app, doing each step.</p>
-          </Reveal>
-          <ol className="uc-job-list">
-            {caseJobs(id).map((j, i) => (
-              <li key={j.video} className="uc-job" style={{ "--tone": TONES[i % TONES.length] } as React.CSSProperties}>
-                <div className="uc-job-stage">
-                  <FeatureVideo name={j.video} label={j.alt} />
-                </div>
-                <div className="uc-job-text">
-                  <h3>{j.title}</h3>
-                  <p>{j.body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <FeatureTabs
+        id="how"
+        clip="How"
+        title="How takewon does it"
+        lede="Recorded in the app as it runs, one step after another."
+        items={jobTabs(id)}
+        numbered
+      />
 
       <section data-clip="Without" className="uc-without" aria-labelledby="uc-without-title">
         <div className="wrap">
-          <h2 id="uc-without-title">The week without takewon</h2>
-          <p>{c.without}</p>
+          <h2 id="uc-without-title" className="uc-h2">
+            The week without takewon
+          </h2>
+          <p className="uc-sub">{c.without}</p>
+          <WeekWithout chores={CASE_CHORES[id] ?? []} />
         </div>
       </section>
 
@@ -121,18 +115,19 @@ export function UseCasePage({ id }: { id: string }) {
 
       <section data-clip="More" className="uc-more" aria-labelledby="uc-more-title">
         <div className="wrap">
-          <h2 id="uc-more-title">Other use cases</h2>
-          <ul className="mm-grid uc-more-grid">
+          <h2 id="uc-more-title" className="uc-h2">
+            Other use cases
+          </h2>
+          <ul className="uc-more-pills" aria-label="Other use cases">
             {others.map((o) => {
               const OIcon = o.icon;
               return (
                 <li key={o.id}>
-                  <Link className="mm-card" href={`/use-cases/${o.id}`}>
-                    <span className="mm-icon" aria-hidden="true" inert>
-                      <OIcon size={20} />
+                  <Link href={`/use-cases/${o.id}`} title={CASE_LINES[o.id]}>
+                    <span inert aria-hidden="true" className="flex">
+                      <OIcon size={16} />
                     </span>
-                    <span className="mm-name">{o.tab}</span>
-                    <span className="mm-line">{CASE_LINES[o.id]}</span>
+                    {o.tab}
                   </Link>
                 </li>
               );
@@ -146,32 +141,26 @@ export function UseCasePage({ id }: { id: string }) {
   );
 }
 
-/** The hub: every group as a card. */
+/** The hub: every group as a pill, with the recording of what takewon does first for them. */
 export function UseCaseHub() {
+  const items: FeatureTab[] = CASES.map((c) => {
+    const Icon = c.icon;
+    const r = RECORDINGS.get(HUB_JOB[c.id]!)!;
+    return { name: c.tab, icon: (
+        <span inert className="flex">
+          <Icon size={16} />
+        </span>
+      ), description: c.body, href: `/use-cases/${c.id}`, cta: `More for ${c.tab}`, media: { video: HUB_JOB[c.id]!, label: r.alt } };
+  });
   return (
     <>
-      <section data-clip="Intro" className="uc-hero" aria-labelledby="uc-title">
+      <section data-clip="Intro" className="uc-hero uc-hero-hub" aria-labelledby="uc-title">
         <div className="wrap">
           <h1 id="uc-title">Built for the people who were in the room</h1>
           <p className="uc-lede">Pick your team to see what takewon makes from one recording, and how.</p>
-          <ul className="mm-grid uc-hub-grid">
-            {CASES.map((o) => {
-              const OIcon = o.icon;
-              return (
-                <li key={o.id}>
-                  <Link className="mm-card" href={`/use-cases/${o.id}`}>
-                    <span className="mm-icon" aria-hidden="true" inert>
-                      <OIcon size={20} />
-                    </span>
-                    <span className="mm-name">{o.tab}</span>
-                    <span className="mm-line">{CASE_LINES[o.id]}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
         </div>
       </section>
+      <FeatureTabs id="teams" clip="Teams" title="Who it’s for" lede="Each team gets the same app, set up for the work it does every week." items={items} />
       <EarlyAccess />
     </>
   );
