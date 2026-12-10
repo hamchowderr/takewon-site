@@ -6169,39 +6169,6 @@ body:has(.tl) {
 .pp-asks-row li {
   font-size: 15px;
 }
-.pp-connect {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: clamp(24px, 4vw, 56px);
-  align-items: start;
-}
-.pp-connect h2 {
-  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
-  letter-spacing: -0.03em;
-}
-.pp-connect p {
-  margin-top: 12px;
-}
-.ct {
-  padding: 20px;
-  border-radius: 24px;
-  background: var(--panel);
-}
-.ct-panel ol {
-  margin: 12px 0 0;
-  padding-left: 20px;
-}
-.ct-panel li + li {
-  margin-top: 8px;
-}
-.ct-panel code {
-  overflow-wrap: anywhere;
-}
-.ct-url {
-  margin: 0;
-  font-size: 15px;
-  color: var(--soft);
-}
 .pp-flow {
   list-style: none;
   counter-reset: flow;
@@ -6230,7 +6197,6 @@ body:has(.tl) {
   font-size: 14px;
 }
 @media (max-width: 860px) {
-  .pp-connect,
   .pp-flow,
   .pp-where {
     grid-template-columns: minmax(0, 1fr);

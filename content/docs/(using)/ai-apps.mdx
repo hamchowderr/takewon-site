@@ -2,7 +2,7 @@
 title: Use takewon from AI apps
 description: takewon has a connector for AI chat apps. Connect it once and you can run your team's automations, follow their runs and approve work by asking in Claude, ChatGPT, Cursor or any app that connects to remote MCP servers.
 metaDescription: Connect Claude, ChatGPT, Cursor or any app that speaks MCP to takewon, then run automations, check runs and approve work from the chat.
-updated: "2026-11-23"
+updated: "2026-12-10"
 ---
 
 ## Before you start
@@ -31,18 +31,39 @@ The dashboard shows it too, with steps for each app, under [Settings, Integratio
 2. Choose Create, name it takewon, paste the address and pick OAuth.
 3. Sign in to takewon, pick the team and choose Allow. Turn it on in a chat.
 
-### Cursor, VS Code, Claude Code and Others
+### Claude Code
 
-1. Add a remote MCP server with the address above.
-2. The app opens takewon to sign in.
+1. In a terminal, run `claude mcp add --transport http takewon https://mcp.takewon.com/mcp`.
+2. In Claude Code, run `/mcp`, pick takewon and choose Authenticate.
+3. takewon opens to sign in; pick the team and choose Allow.
 
-For Claude Code, run `claude mcp add --transport http takewon https://mcp.takewon.com/mcp`.
+### Cursor
+
+1. Open your mcp.json: in Cursor's settings, under MCP, choose New MCP Server.
+2. Add takewon with the address as its url, and save:
+
+```json title="mcp.json"
+{ "mcpServers": { "takewon": { "url": "https://mcp.takewon.com/mcp" } } }
+```
+
+3. takewon shows as needing a sign-in. Choose it, sign in to takewon, pick the team and choose Allow.
+
+### VS Code
+
+1. Open the Command Palette and run MCP: Add Server.
+2. Choose HTTP, paste the address and name it takewon.
+3. takewon opens to sign in; pick the team and choose Allow.
 
 ### n8n
 
 1. In an AI Agent node, add the MCP Client Tool. Set Endpoint to the address above and Server Transport to HTTP Streamable.
 2. Set Authentication to MCP OAuth2 and make a new MCP OAuth2 API credential. Leave Register Client Automatically on and paste the address above into Server URL.
 3. Choose Connect my account, sign in to takewon, pick the team and choose Allow.
+
+### Other apps
+
+1. Add a remote MCP server (HTTP, also called Streamable HTTP) with the address above.
+2. The app opens takewon to sign in; pick the team and choose Allow.
 
 Every app signs in this way. There are no API keys to make or look after.
 
