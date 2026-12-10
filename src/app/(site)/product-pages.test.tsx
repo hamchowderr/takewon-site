@@ -50,7 +50,8 @@ describe("the Product pages", () => {
     const { default: Page } = await LOAD[dir]!();
     const { container } = render(await Page());
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(h1);
-    expect(container.querySelector(".uc-eyebrow")).toHaveTextContent(`Product/${label}`);
+    expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toHaveTextContent(`Product/${label}`);
+    expect(container.querySelector(".uc-eyebrow, .pp-more-grid")).toBeNull();
     expect(container.querySelector("#early")).not.toBeNull();
   });
 

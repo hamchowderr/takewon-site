@@ -5713,29 +5713,6 @@ body:has(.tl) {
 .uc-crumbs a {
   color: var(--soft);
 }
-/* still used by ProductPage and the How It Works page on main */
-.uc-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 20px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--soft);
-}
-.uc-eyebrow a {
-  color: var(--soft);
-}
-.uc-eyebrow-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: var(--accent-soft);
-  color: var(--accent);
-}
 .uc-hero h1 {
   font-size: clamp(2.3rem, 5.4vw, 4.2rem);
   letter-spacing: -0.035em;
@@ -5757,7 +5734,6 @@ body:has(.tl) {
   margin-top: 28px;
 }
 .uc-out,
-.uc-jobs,
 .uc-without,
 .uc-more {
   padding: clamp(48px, 7vw, 96px) 0;
@@ -5779,43 +5755,6 @@ body:has(.tl) {
   line-height: 1.6;
   color: var(--soft);
   text-wrap: pretty;
-}
-.uc-job-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: clamp(28px, 5vw, 64px);
-}
-.uc-job {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: clamp(20px, 4vw, 56px);
-  align-items: center;
-}
-.uc-job:nth-child(even) .uc-job-stage {
-  order: 2;
-}
-.uc-job-stage {
-  padding: clamp(14px, 2.2vw, 28px);
-  border-radius: 28px;
-  background: var(--tone, var(--accent-soft));
-}
-.uc-job-text h3 {
-  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
-  letter-spacing: -0.02em;
-}
-.uc-job-text p {
-  margin-top: 12px;
-  color: var(--soft);
-}
-@media (max-width: 860px) {
-  .uc-job {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .uc-job:nth-child(even) .uc-job-stage {
-    order: 0;
-  }
 }
 .uc-more-pills {
   list-style: none;
@@ -5934,14 +5873,6 @@ body:has(.tl) {
 @media (max-width: 560px) {
   .fp-cards,
   .fp-cards-3 {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.pp-more-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-@media (max-width: 860px) {
-  .pp-more-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }

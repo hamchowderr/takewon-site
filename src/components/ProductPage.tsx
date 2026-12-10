@@ -28,14 +28,11 @@ export function ProductHero({
   return (
     <section data-clip="Intro" className="uc-hero" aria-labelledby="pp-title">
       <div className="wrap">
-        <p className="uc-eyebrow">
-          <span className="uc-eyebrow-icon" aria-hidden="true" inert>
-            {it.icon}
-          </span>
-          Product
+        <nav aria-label="Breadcrumb" className="uc-crumbs">
+          <span>Product</span>
           <span aria-hidden="true">/</span>
-          {it.label}
-        </p>
+          <span aria-current="page">{it.label}</span>
+        </nav>
         <h1 id="pp-title">{title}</h1>
         <p className="uc-lede">{lede}</p>
         <div className="uc-ctas">
@@ -55,29 +52,6 @@ export function ProductHero({
   );
 }
 
-/** Cards for the other product pages, at the foot of each one. */
-export function ProductMore({ href }: { href: string }) {
-  return (
-    <section data-clip="More" className="uc-more" aria-labelledby="pp-more-title">
-      <div className="wrap">
-        <h2 id="pp-more-title">More about takewon</h2>
-        <ul className="mm-grid pp-more-grid">
-          {PRODUCT_ITEMS.filter((i) => i.href !== href).map((o) => (
-            <li key={o.href}>
-              <Link className="mm-card" href={o.href}>
-                <span className="mm-icon" aria-hidden="true" inert>
-                  {o.icon}
-                </span>
-                <span className="mm-name">{o.label}</span>
-                <span className="mm-line">{o.line}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
 
 /** Metadata for a product page. */
 export function productMetadata(title: string, description: string, path: string) {
