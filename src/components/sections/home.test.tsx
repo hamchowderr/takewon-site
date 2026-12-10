@@ -45,7 +45,7 @@ describe("Hero", () => {
 describe("HeroStage", () => {
   it("opens on an automation running by itself, with building your own last", () => {
     render(<HeroStage />);
-    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["It Runs by Itself", "Review", "Outputs", "Or Build Your Own"]);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["It Runs by Itself", "Review", "Recently Made", "Or Build Your Own"]);
     expect(screen.getByRole("tab", { name: "It Runs by Itself" })).toHaveAttribute("aria-selected", "true");
   });
 
@@ -58,8 +58,8 @@ describe("HeroStage", () => {
     expect(screen.getByRole("tab", { name: "Review" })).toHaveAttribute("aria-selected", "true");
     expect(video()).toHaveAttribute("src", "/media/review.mp4");
     fireEvent.keyDown(screen.getByRole("tab", { name: "Review" }), { key: "ArrowRight" });
-    await waitFor(() => expect(screen.getByRole("tab", { name: "Outputs" })).toHaveFocus());
-    expect(video()).toHaveAttribute("src", "/media/outputs.mp4");
+    await waitFor(() => expect(screen.getByRole("tab", { name: "Recently Made" })).toHaveFocus());
+    expect(video()).toHaveAttribute("src", "/media/recently-made.mp4");
   });
 
   it("moves to the next recording when one ends", () => {

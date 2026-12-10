@@ -10,7 +10,20 @@ function item(href: string) {
 }
 
 /** The top of a product page: where it sits in the menu, its headline, one line, and the two next steps. */
-export function ProductHero({ href, title, lede, second = { label: "See Pricing", href: "/pricing" } }: { href: string; title: ReactNode; lede: ReactNode; second?: { label: string; href: string } }) {
+export function ProductHero({
+  href,
+  title,
+  lede,
+  second = { label: "See Pricing", href: "/pricing" },
+  ctas,
+}: {
+  href: string;
+  title: ReactNode;
+  lede: ReactNode;
+  second?: { label: string; href: string };
+  /** Replaces the two default buttons, for a page whose first step is something else. */
+  ctas?: ReactNode;
+}) {
   const it = item(href);
   return (
     <section data-clip="Intro" className="uc-hero" aria-labelledby="pp-title">
@@ -26,12 +39,16 @@ export function ProductHero({ href, title, lede, second = { label: "See Pricing"
         <h1 id="pp-title">{title}</h1>
         <p className="uc-lede">{lede}</p>
         <div className="uc-ctas">
-          <Link className="btn dark" href="#early">
-            Join the Beta
-          </Link>
-          <Link className="btn" href={second.href}>
-            {second.label}
-          </Link>
+          {ctas ?? (
+            <>
+              <Link className="btn dark" href="#early">
+                Join the Beta
+              </Link>
+              <Link className="btn" href={second.href}>
+                {second.label}
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </section>
