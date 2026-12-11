@@ -54,7 +54,7 @@ const MINI: Record<string, string> = {
   teasers: "teaser-15.jpg",
   youtube: "youtube-episode.jpg",
   carousel: "carousel-1.jpg",
-  thumbnails: "thumbnail-1.jpg",
+  thumbnails: "clear-thumbnail-1.jpg",
   transcript: "episode-clip.jpg",
 };
 

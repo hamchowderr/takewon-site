@@ -14,7 +14,7 @@ export const READY_ART: Record<string, ReadyMadeArt> = {
   "Episode To Audio And Transcript": { video: "transcript-clip", poster: "transcript-clip", alt: "The host and guest talking, the part the transcript lines come from" },
   "Episode Video For YouTube": { video: "youtube-episode", poster: "youtube-episode", alt: "Cover art with a moving sound wave" },
   "Carousel From A Video": { video: "carousel-slides", poster: "carousel-1", alt: "The episode's carousel, all 8 slides in turn", aspect: "4 / 5" },
-  "Branded Thumbnails For Finished Videos": { video: "thumbnails", poster: "thumbnail-1", alt: "The episode's three thumbnails in turn" },
+  "Branded Thumbnails For Finished Videos": { video: "clear-thumbnails", poster: "clear-thumbnail-1", alt: "The episode's three thumbnails in turn" },
 };
 
 /** A ready-made's output: a muted loop that plays only while its row is pointed at. */

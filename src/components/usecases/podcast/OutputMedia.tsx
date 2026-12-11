@@ -81,7 +81,7 @@ export function OutputMedia({ id }: { id: string }) {
             {[1, 2, 3].map((n) => (
               <Image
                 key={n}
-                src={`${MEDIA}/thumbnail-${n}.jpg`}
+                src={`${MEDIA}/clear-thumbnail-${n}.jpg`}
                 alt={`Thumbnail ${n} of 3: ${n === 2 ? "the host" : "the guest"} cut out beside the episode's name`}
                 width={1280}
                 height={720}
