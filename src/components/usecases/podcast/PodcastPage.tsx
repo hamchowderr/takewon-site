@@ -16,7 +16,7 @@ import { OutputMedia } from "./OutputMedia";
 import { HowItRuns } from "./HowItRuns";
 import { Loop } from "./Recording";
 import { SoundDialog } from "./SoundDialog";
-import { HERO, MEASURES, MEDIA, OUTPUTS, POINTS, QUESTIONS, READY_MADES } from "./podcast-data";
+import { HERO, MEASURES, MEDIA, OUTPUTS, QUESTIONS, READY_MADES } from "./podcast-data";
 
 const H2 = "font-display text-[clamp(2rem,4vw,3.25rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance";
 const LEDE = "mt-4 max-w-[56ch] text-[clamp(16px,1.4vw,18px)] leading-relaxed text-pretty text-[var(--soft)]";
@@ -111,7 +111,6 @@ export function PodcastPage() {
             inputs={COMES_IN}
             outputs={MADE_FOR.map((m) => ({ name: m.name, text: m.text, mark: <BrandIcon icon={m.icon} /> }))}
             hub={<BrandMark size={44} />}
-            features={POINTS}
           />
         </div>
       </section>
