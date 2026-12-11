@@ -1,3 +1,4 @@
+import { AudioWaveform, CalendarCheck2, History, type LucideIcon, Timer } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
@@ -37,6 +38,14 @@ const MADE_FOR = [
   { name: "TikTok", icon: siTiktok, text: "Vertical clips that follow the speaker" },
   { name: "Instagram", icon: siInstagram, text: "Clips, teasers and the carousel" },
 ];
+
+/** One icon per measure, in the accent, above its words. */
+const MEASURE_ICONS: Record<string, LucideIcon> = {
+  "Time from recording to release": Timer,
+  "Clips every week": CalendarCheck2,
+  "The same sound every episode": AudioWaveform,
+  "Old episodes put to work": History,
+};
 
 /** The still on each output's tab, from the same run. */
 const MINI: Record<string, string> = {
@@ -137,11 +146,15 @@ export function PodcastPage() {
             What your show is measured on
           </h2>
           <ul className="mt-12 grid gap-x-16 gap-y-12 md:grid-cols-2">
-            {MEASURES.map((m) => (
-              <li key={m.title} className="max-w-[34ch] text-[clamp(1.2rem,1.9vw,1.55rem)] leading-[1.3] tracking-[-0.02em] text-pretty">
-                <h3 className="inline font-semibold text-[var(--ink)]">{m.title}.</h3> <span className="text-[var(--mute)]">{m.body}</span>
-              </li>
-            ))}
+            {MEASURES.map((m) => {
+              const Icon = MEASURE_ICONS[m.title] ?? Timer;
+              return (
+                <li key={m.title} className="max-w-[34ch] text-[clamp(1.2rem,1.9vw,1.55rem)] leading-[1.3] tracking-[-0.02em] text-pretty">
+                  <Icon aria-hidden="true" strokeWidth={1.6} className="mb-4 block size-8 text-[var(--accent)]" />
+                  <h3 className="inline font-semibold text-[var(--ink)]">{m.title}.</h3> <span className="text-[var(--mute)]">{m.body}</span>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </section>

@@ -26,6 +26,8 @@ export interface HeroScrollExpandProps extends Omit<React.HTMLAttributes<HTMLEle
   caption?: React.ReactNode;
   /** The button beside the caption once the media is open. */
   action?: React.ReactNode;
+  /** The footage's width over its height, so the open frame shows all of it. */
+  aspect?: number;
   /** How many screens of scrolling the opening takes. */
   length?: number;
   height?: string;
@@ -75,6 +77,10 @@ const css = `
 .hb-va1-media {
   position: absolute;
   inset: 0;
+  /* The open frame keeps the footage's own shape, so the whole picture shows, corner logos too */
+  width: min(100cqw, 100cqh * var(--hb-va1-ar));
+  height: min(100cqh, 100cqw / var(--hb-va1-ar));
+  margin: auto;
   z-index: 1;
   background: #000;
   --hb-va1-s: calc(0.36 + var(--hb-va1-e) * 0.64);
@@ -86,14 +92,12 @@ const css = `
 .hb-va1-scene {
   position: absolute;
   inset: 0;
-  transform: scale(calc(1.06 - var(--hb-va1-e) * 0.06));
-  transform-origin: 50% 50%;
 }
 .hb-va1-scene > * { width: 100%; height: 100%; object-fit: cover; display: block; }
 .hb-va1-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgb(0 0 0 / 0.35), transparent 22%, transparent 55%, rgb(0 0 0 / calc(0.25 + var(--hb-va1-o) * 0.45)));
+  background: linear-gradient(180deg, transparent 55%, rgb(0 0 0 / calc(0.25 + var(--hb-va1-o) * 0.45)));
 }
 .hb-va1-head {
   position: absolute;
@@ -204,8 +208,7 @@ const css = `
   .hb-va1-w:last-child { margin-top: 33cqh; }
   .hb-va1-w:first-child { transform: translateY(calc(var(--hb-va1-e) * -30cqh)); }
   .hb-va1-w:last-child { transform: translateY(calc(var(--hb-va1-e) * 30cqh)); }
-  .hb-va1-media { transform: none; box-shadow: none; clip-path: inset(calc((1 - var(--hb-va1-e)) * 22cqh) calc((1 - var(--hb-va1-e)) * 6%) calc((1 - var(--hb-va1-e)) * 50cqh) round calc((1 - var(--hb-va1-e)) * 16px)); }
-  .hb-va1-scene { transform: translateY(calc((1 - var(--hb-va1-e)) * -20cqh)); }
+  .hb-va1-media { --hb-va1-s: calc(0.86 + var(--hb-va1-e) * 0.14); transform: translateY(calc((1 - var(--hb-va1-e)) * -14cqh)) scale(var(--hb-va1-s)); box-shadow: none; }
   .hb-va1-sub { top: 66cqh; bottom: auto; }
   .hb-va1-actions { margin-top: 16px; }
   .hb-va1-lede { font-size: 15px; }
@@ -274,6 +277,7 @@ export function HeroScrollExpand({
   stamp,
   caption,
   action,
+  aspect = 16 / 9,
   length = 2.2,
   height = "100svh",
   progress,
@@ -307,7 +311,7 @@ export function HeroScrollExpand({
       ref={ref}
       className={["hb-va1", className].filter(Boolean).join(" ")}
       data-pinned={pinned ? "true" : "false"}
-      style={{ "--hb-va1-h": height, "--hb-va1-len": length, ...style } as React.CSSProperties}
+      style={{ "--hb-va1-h": height, "--hb-va1-len": length, "--hb-va1-ar": aspect, ...style } as React.CSSProperties}
       {...rest}
     >
       <style href="hb-hero-scroll-expand" precedence="default">

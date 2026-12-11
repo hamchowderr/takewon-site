@@ -44,7 +44,10 @@ test("the hero links to the outputs, and a ready-made opens its automation on th
   await expect(rows.first()).toContainText("4 steps");
   await rows.first().click();
   const dialog = page.getByRole("dialog", { name: "Podcast Package" });
-  await expect(dialog.getByRole("list", { name: "How it runs" }).getByRole("listitem")).toHaveCount(5);
+  const flow = dialog.getByRole("list", { name: "How it runs" }).getByRole("listitem");
+  await expect(flow).toHaveCount(6);
+  // the run moves down the steps by itself
+  await expect(flow.nth(3)).toHaveAttribute("data-state", "running", { timeout: 6000 });
   await expect.poll(() => dialog.locator("video").evaluate((v: HTMLVideoElement) => v.currentTime > 0), { timeout: 8000 }).toBe(true);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
@@ -84,5 +87,36 @@ test("pointing at a ready-made plays what it makes in a card that follows the mo
     expect(c.right).toBeLessThanOrEqual(list.right + 1);
     expect(c.top).toBeGreaterThanOrEqual(list.top - 1);
     expect(c.bottom).toBeLessThanOrEqual(list.bottom + 1);
+  }
+});
+
+// Chowderr 2026-12-10 10:04 PM: the show's corner logo was cut off; the open hero shows the whole frame
+test("the open hero shows the episode's whole frame, whatever the window's shape", async ({ page }) => {
+  for (const size of [{ width: 1600, height: 760 }, { width: 1280, height: 1000 }]) {
+    await page.setViewportSize(size);
+    await page.goto("/use-cases/podcasts");
+    const hero = page.locator(".hb-va1");
+    await page.evaluate(() => window.scrollTo(0, document.querySelector<HTMLElement>(".hb-va1")!.offsetHeight));
+    await expect.poll(() => hero.evaluate((el) => Number(getComputedStyle(el).getPropertyValue("--hb-va1-e")))).toBeGreaterThan(0.99);
+    const box = (await page.locator(".hb-va1-media").boundingBox())!;
+    expect(Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.02);
+  }
+});
+
+// Chowderr 2026-12-10 10:04 PM: no panel with empty space at the bottom
+test("each output's media fills its panel beside the card", async ({ page, isMobile }) => {
+  test.skip(isMobile, "on a phone the card sits under the media");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/use-cases/podcasts");
+  const tabs = page.locator(".hb-wa2-tab");
+  for (let i = 0; i < (await tabs.count()); i++) {
+    await tabs.nth(i).click();
+    await page.waitForTimeout(800);
+    const gap = await page.evaluate(() => {
+      const v = document.querySelector(".hb-wa2-view")!.getBoundingClientRect();
+      const z = document.querySelector(".hb-wa2-view .hb-wa2-zoom")!.getBoundingClientRect();
+      return Math.max(z.top - v.top, v.bottom - z.bottom);
+    });
+    expect(gap, `tab ${i}`).toBeLessThan(60);
   }
 });

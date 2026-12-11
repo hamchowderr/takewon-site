@@ -61,7 +61,8 @@ const css = `
 .hb-wa2[data-auto="true"] .hb-wa2-prog i { animation: hb-wa2-fill var(--hb-wa2-t) linear both; }
 .hb-wa2[data-paused="true"] .hb-wa2-prog i { animation-play-state: paused; }
 .hb-wa2-stage { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 12px; }
-.hb-wa2-view { position: relative; overflow: hidden; padding: clamp(12px, 2cqi, 22px); border: 1px solid var(--line); border-radius: 22px; background: var(--panel); }
+.hb-wa2-view { position: relative; display: flex; flex-direction: column; justify-content: center; overflow: hidden; padding: clamp(12px, 2cqi, 22px); border: 1px solid var(--line); border-radius: 22px; background: var(--panel); }
+.hb-wa2-view figure { margin: 0; }
 .hb-wa2-zoom { transform-origin: var(--hb-wa2-x) 0; animation: hb-wa2-zoom .6s cubic-bezier(.22, 1, .36, 1) both; }
 .hb-wa2-copy { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; padding: clamp(22px, 3cqi, 34px); border-radius: 22px; background: var(--ink); color: #f3f3f6; }
 .hb-wa2-copy > div { animation: hb-wa2-fade .5s cubic-bezier(.22, 1, .36, 1) both; }
@@ -69,8 +70,12 @@ const css = `
 .hb-wa2-copy p { margin: 14px 0 0; color: rgb(243 243 246 / .68); font-size: 16px; line-height: 1.65; text-wrap: pretty; }
 .hb-wa2-foot { padding-top: 18px; border-top: 1px solid rgb(255 255 255 / .12); color: rgb(243 243 246 / .62); font-size: 14px; line-height: 1.5; }
 .hb-wa2-foot b { color: #fff; font-weight: 600; }
-@container (max-width: 900px) {
+/* Side by side only where the media and the card come out the same height; narrower, one under the other */
+@container (max-width: 1150px) {
   .hb-wa2-stage { grid-template-columns: minmax(0, 1fr); }
+  .hb-wa2-zoom { width: 100%; max-width: 700px; margin-inline: auto; }
+}
+@container (max-width: 900px) {
   .hb-wa2-tabs { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 2px 2px 6px; margin: 0 -2px 10px; }
   .hb-wa2-tabs::-webkit-scrollbar { display: none; }
   .hb-wa2-tab { flex: 0 0 152px; scroll-snap-align: start; }

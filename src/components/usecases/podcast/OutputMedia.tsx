@@ -31,40 +31,67 @@ export function OutputMedia({ id }: { id: string }) {
     case "clips":
       return (
         <div className="grid grid-cols-2 gap-4 sm:gap-6">
-          <figure>
-            <Image src={`${MEDIA}/speaker-clip.jpg`} alt="A vertical clip where the frame holds on the person talking, captioned" width={720} height={1280} className="aspect-[9/16] h-auto w-full rounded-xl object-cover" />
-            <Caption>Follows the speaker</Caption>
-          </figure>
-          <figure>
-            <Image src={`${MEDIA}/fitted-clip.jpg`} alt="The same moment fitted into a vertical frame without following: small, with a blurred fill above and below" width={720} height={1280} className="aspect-[9/16] h-auto w-full rounded-xl object-cover" />
-            <Caption>The same moment, fitted without following</Caption>
-          </figure>
+          {[1, 2].map((n) => (
+            <figure key={n}>
+              <Video
+                tall
+                src={`${MEDIA}/speaker-clip${n === 1 ? "" : "-2"}.mp4`}
+                poster={`${MEDIA}/speaker-clip${n === 1 ? "" : "-2"}.jpg`}
+                label={`Clip ${n}: a vertical clip where the frame holds on whoever is talking, captioned`}
+              />
+              <Caption>Clip {n}</Caption>
+            </figure>
+          ))}
         </div>
       );
     case "teasers":
       return (
-        <figure>
-          <Video src={`${MEDIA}/teaser-15.mp4`} poster={`${MEDIA}/teaser-15.jpg`} label="The 15 second captioned teaser" />
-          <Caption>The 15 second teaser. The 30 and 60 second ones start at the same moment and run on to a later pause.</Caption>
-        </figure>
+        <div className="flex flex-col gap-4">
+          <figure>
+            <Video src={`${MEDIA}/teaser-15.mp4`} poster={`${MEDIA}/teaser-15.jpg`} label="The 15 second captioned teaser" />
+            <Caption>15 seconds</Caption>
+          </figure>
+          <div className="grid grid-cols-2 gap-4">
+            {[30, 60].map((n) => (
+              <figure key={n}>
+                <Video src={`${MEDIA}/teaser-${n}.mp4`} poster={`${MEDIA}/teaser-${n}.jpg`} label={`The ${n} second captioned teaser`} />
+                <Caption>{n} seconds</Caption>
+              </figure>
+            ))}
+          </div>
+        </div>
       );
     case "youtube":
       return (
-        <figure>
-          <Video src={`${MEDIA}/youtube-episode.mp4`} poster={`${MEDIA}/youtube-episode.jpg`} label="The episode as a YouTube video: the team's logo as cover art and a moving sound wave" />
-          <Caption>20 seconds of the YouTube video, made from the MP3</Caption>
-        </figure>
+        <div className="flex flex-col gap-5">
+          <figure>
+            <Video src={`${MEDIA}/youtube-episode.mp4`} poster={`${MEDIA}/youtube-episode.jpg`} label="The episode as a YouTube video: the team's logo as cover art and a moving sound wave" />
+            <Caption>20 seconds of the YouTube video</Caption>
+          </figure>
+          <figure>
+            <Audio src={`${MEDIA}/youtube-source.mp3`} label="The episode's MP3 the YouTube video was made from, same 20 seconds" />
+            <Caption>The MP3 it was made from, for shows recorded as audio only</Caption>
+          </figure>
+        </div>
       );
     case "carousel":
       return <CarouselViewer />;
     case "thumbnails":
       return (
         <figure>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Image src={`${MEDIA}/thumbnail-1.jpg`} alt="A thumbnail with the host cut out beside the episode's name" width={1280} height={720} className="h-auto w-full rounded-lg" />
-            <Image src={`${MEDIA}/thumbnail-3.jpg`} alt="A thumbnail with the guest cut out beside the episode's name" width={1280} height={720} className="h-auto w-full rounded-lg" />
+          <div className="grid grid-cols-2 gap-3">
+            {[1, 2, 3].map((n) => (
+              <Image
+                key={n}
+                src={`${MEDIA}/thumbnail-${n}.jpg`}
+                alt={`Thumbnail ${n} of 3: ${n === 1 ? "the host" : "the guest"} cut out beside the episode's name`}
+                width={1280}
+                height={720}
+                className={cn("h-auto w-full rounded-lg", n === 1 && "col-span-2")}
+              />
+            ))}
           </div>
-          <Caption>Two of the three it made</Caption>
+          <Caption>All three it made, to pick from</Caption>
         </figure>
       );
     default:

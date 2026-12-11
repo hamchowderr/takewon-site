@@ -66,10 +66,24 @@ describe("Podcast use case page", () => {
       const dialog = screen.getByRole("dialog", { name: r.name });
       expect(dialog).toHaveTextContent(r.when);
       const steps = within(within(dialog).getByRole("list", { name: "How it runs" })).getAllByRole("listitem");
-      expect(steps.map((s) => s.textContent)).toEqual([expect.stringContaining(r.when), ...r.steps.map((t, n) => `${n + 1}${t}`)]);
+      expect(steps.map((s) => s.textContent)).toEqual([`Starts when${r.when}`, ...r.steps, "ThenFiles land in your Library"]);
       expect(dialog.querySelector("video")?.getAttribute("src")).toMatch(/^\/media\/podcasts\/.+\.mp4$/);
       fireEvent.keyDown(dialog, { key: "Escape" });
     });
+  });
+
+  // Chowderr 2026-12-10 10:04 PM: show everything each output made, not a sample
+  it("shows every clip, teaser and thumbnail it made", () => {
+    render(<PodcastPage />);
+    const tabs = within(screen.getByRole("tablist", { name: "One episode, everything that comes out" })).getAllByRole("tab");
+    const panel = () => screen.getByRole("tabpanel");
+    const pick = (label: string) => fireEvent.click(tabs.find((t) => t.textContent?.includes(label))!);
+    pick("Speaker Clips");
+    expect([...panel().querySelectorAll("video")].map((v) => v.getAttribute("src"))).toEqual(["/media/podcasts/speaker-clip.mp4", "/media/podcasts/speaker-clip-2.mp4"]);
+    pick("Teasers");
+    expect([...panel().querySelectorAll("video")].map((v) => v.getAttribute("src"))).toEqual([15, 30, 60].map((n) => `/media/podcasts/teaser-${n}.mp4`));
+    pick("Thumbnails");
+    expect(within(panel()).getAllByRole("img", { name: /^Thumbnail \d of 3/ })).toHaveLength(3);
   });
 
   it("shows where episodes come in and what they are made for, each app named and explained", () => {
