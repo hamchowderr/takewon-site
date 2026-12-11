@@ -86,6 +86,17 @@ describe("Podcast use case page", () => {
     expect(within(panel()).getAllByRole("img", { name: /^Thumbnail \d of 3/ })).toHaveLength(3);
   });
 
+  it("shows the YouTube video the way it sits on YouTube, with no made-up counts", () => {
+    render(<PodcastPage />);
+    const tabs = within(screen.getByRole("tablist", { name: "One episode, everything that comes out" })).getAllByRole("tab");
+    fireEvent.click(tabs.find((t) => t.textContent?.includes("YouTube"))!);
+    const watch = within(screen.getByRole("tabpanel")).getByRole("figure", { name: "How the video looks on YouTube" });
+    expect(watch.querySelector("video")?.getAttribute("src")).toBe("/media/podcasts/youtube-episode.mp4");
+    expect(watch).toHaveTextContent("Whats Appening Ep 8");
+    expect(watch).toHaveTextContent("Northlight Media");
+    expect(watch.textContent).not.toMatch(/views|subscribers|likes|\d+K/i);
+  });
+
   it("shows where episodes come in and what they are made for, each app named and explained", () => {
     const { container } = render(<PodcastPage />);
     const where = container.querySelector<HTMLElement>("[data-clip='Where']")!;

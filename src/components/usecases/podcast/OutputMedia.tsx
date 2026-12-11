@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { EPISODE_LIBRARY, MEDIA } from "./podcast-data";
 import { Audio, Video } from "./Player";
 import { TranscriptPlayer } from "./TranscriptPlayer";
+import { YouTubeWatch } from "./YouTubeWatch";
 
 /** A small caption under a file: what it is, in the same words the app's Library uses. */
 function Caption({ children }: { children: ReactNode }) {
@@ -64,10 +65,7 @@ export function OutputMedia({ id }: { id: string }) {
     case "youtube":
       return (
         <div className="flex flex-col gap-5">
-          <figure>
-            <Video src={`${MEDIA}/youtube-episode.mp4`} poster={`${MEDIA}/youtube-episode.jpg`} label="The episode as a YouTube video: the team's logo as cover art and a moving sound wave" />
-            <Caption>20 seconds of the YouTube video</Caption>
-          </figure>
+          <YouTubeWatch />
           <figure>
             <Audio src={`${MEDIA}/youtube-source.mp3`} label="The episode's MP3 the YouTube video was made from, same 20 seconds" />
             <Caption>The MP3 it was made from, for shows recorded as audio only</Caption>
@@ -84,7 +82,7 @@ export function OutputMedia({ id }: { id: string }) {
               <Image
                 key={n}
                 src={`${MEDIA}/thumbnail-${n}.jpg`}
-                alt={`Thumbnail ${n} of 3: ${n === 1 ? "the host" : "the guest"} cut out beside the episode's name`}
+                alt={`Thumbnail ${n} of 3: ${n === 2 ? "the host" : "the guest"} cut out beside the episode's name`}
                 width={1280}
                 height={720}
                 className={cn("h-auto w-full rounded-lg", n === 1 && "col-span-2")}
