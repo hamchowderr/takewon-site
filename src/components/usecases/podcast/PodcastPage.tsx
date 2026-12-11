@@ -99,7 +99,7 @@ export function PodcastPage() {
         action={<SoundDialog />}
       />
 
-      <section data-clip="Where" aria-labelledby="where-title" className="bg-[var(--panel)] py-[clamp(56px,8vw,112px)]">
+      <section data-clip="Where" aria-labelledby="where-title" className="where-field py-[clamp(56px,8vw,112px)]">
         <div className="wrap">
           <IntegrationHub
             headingId="where-title"

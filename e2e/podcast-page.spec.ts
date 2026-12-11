@@ -120,3 +120,17 @@ test("each output's media fills its panel beside the card", async ({ page, isMob
     expect(gap, `tab ${i}`).toBeLessThan(60);
   }
 });
+
+test("the Where section sits on open colour, not a white box, with glass app tiles", async ({ page }) => {
+  await page.goto("/use-cases/podcasts");
+  const where = page.locator("[data-clip='Where']");
+  await where.scrollIntoViewIfNeeded();
+  const look = await where.evaluate((s) => ({
+    box: getComputedStyle(s.querySelector("article")!).backgroundColor,
+    field: getComputedStyle(s).backgroundImage,
+    tile: getComputedStyle(s.querySelector("button")!).backdropFilter,
+  }));
+  expect(look.box).toBe("rgba(0, 0, 0, 0)");
+  expect(look.field).toContain("radial-gradient");
+  expect(look.tile).toContain("blur");
+});

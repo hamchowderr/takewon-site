@@ -28,6 +28,7 @@ const STYLE = `
   .uh-app { transition: scale 260ms cubic-bezier(.34,1.56,.64,1), box-shadow 200ms ease-out; }
 }
 @keyframes uh-flow { to { stroke-dashoffset: -30px; } }
+.uh-glass { background: linear-gradient(160deg, rgb(255 255 255 / .82), rgb(255 255 255 / .5)); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
 `;
 
 function inPath(y: number) {
@@ -118,7 +119,7 @@ export function IntegrationHub({
       <style href="uiloft-integration-hub" precedence="default">
         {STYLE}
       </style>
-      <article className="flex flex-col gap-6 rounded-[22px] bg-white p-6 shadow-[inset_0_0_0_1px_var(--line)] sm:p-8 @3xl:p-10">
+      <article className="flex flex-col gap-6">
         <div>
           <h2
             id={headingId}
@@ -167,7 +168,7 @@ export function IntegrationHub({
               </g>
             ))}
           </svg>
-          <div className="absolute top-1/2 left-1/2 grid size-16 -translate-1/2 place-items-center rounded-[20px] bg-white shadow-[inset_0_0_0_2px_var(--accent)] @md:size-20 [&_svg]:size-9 @md:[&_svg]:size-11">
+          <div className="uh-glass absolute top-1/2 left-1/2 grid size-16 -translate-1/2 place-items-center rounded-[20px] shadow-[inset_0_0_0_2px_var(--accent),0_12px_32px_-14px_rgb(91_61_245/.45)] @md:size-20 [&_svg]:size-9 @md:[&_svg]:size-11">
             {hub}
           </div>
           {apps.map((a, n) => (
@@ -178,7 +179,7 @@ export function IntegrationHub({
               onPointerEnter={() => pick(n)}
               onFocus={() => pick(n)}
               onClick={() => pick(n)}
-              className="uh-app absolute grid size-10 -translate-1/2 cursor-pointer place-items-center rounded-xl bg-white shadow-[inset_0_0_0_1px_var(--line),0_2px_6px_rgb(11_11_18/.06)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:outline-hidden aria-pressed:scale-110 aria-pressed:shadow-[inset_0_0_0_1.5px_var(--accent)] @md:size-12 [&_svg]:size-5 @md:[&_svg]:size-6"
+              className="uh-app uh-glass absolute grid size-10 -translate-1/2 cursor-pointer place-items-center rounded-xl shadow-[inset_0_0_0_1px_rgb(255_255_255/.85),0_8px_22px_-12px_rgb(11_11_18/.3)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:outline-hidden aria-pressed:scale-110 aria-pressed:shadow-[inset_0_0_0_1.5px_var(--accent)] @md:size-12 [&_svg]:size-5 @md:[&_svg]:size-6"
               style={{ left: `${a.x}%`, top: `${(a.y / H) * 100}%` }}
             >
               <span aria-hidden="true" className="grid place-items-center">
