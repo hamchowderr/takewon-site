@@ -26,6 +26,7 @@
     "fumadocs-ui": "16.19.9",
     "gsap": "3.13.0",
     "lucide-react": "^1.75.0",
+    "media-chrome": "^4.19.5",
     "motion": "12.23.12",
     "next": "16.4.6",
     "radix-ui": "^1.8.1",

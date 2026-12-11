@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 import { CASES } from "../src/components/sections/use-case-data";
 
 // Chowderr 2026-12-02: every group has its own page, reached from the menu and the homepage
-for (const c of CASES) {
+// podcasts has its own page (podcast-page.spec.ts)
+for (const c of CASES.filter((x) => x.id !== "podcasts")) {
   test(`/use-cases/${c.id} shows its recordings and never scrolls sideways`, async ({ page }) => {
     await page.goto(`/use-cases/${c.id}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(c.title);
@@ -22,7 +23,7 @@ test("the homepage use case links to its page", async ({ page, isMobile }) => {
 
 // Chowderr 2026-12-10: the use case pages the AI Apps way: pills on top, one panel that ends where its words end
 test("on a use case page, picking a step shows its recording and its words, with no space left under them", async ({ page }) => {
-  await page.goto("/use-cases/podcasts");
+  await page.goto("/use-cases/coaches");
   await page.getByRole("tablist", { name: "How takewon does it" }).getByRole("tab", { name: /Search what was said/ }).click();
   const panel = page.locator("section#how").getByRole("tabpanel");
   await expect(panel.locator("video")).toHaveAttribute("src", "/media/features/library.mp4");

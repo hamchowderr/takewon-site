@@ -142,8 +142,11 @@ test("the lab page switches each section between its variants and keeps the choi
   await page.goto("/pricing/lab");
   await expect(page.locator("meta[name=robots]")).toHaveAttribute("content", /noindex/);
   const bar = page.getByRole("group", { name: "Plans and free options variants" });
-  await bar.getByRole("button", { name: /^3/ }).click();
-  await expect(bar.getByRole("button", { name: /^3/ })).toHaveAttribute("aria-pressed", "true");
+  // On a slow runner the first click can land before the page is interactive, so click again until it takes
+  await expect(async () => {
+    await bar.getByRole("button", { name: /^3/ }).click();
+    await expect(bar.getByRole("button", { name: /^3/ })).toHaveAttribute("aria-pressed", "true", { timeout: 1000 });
+  }).toPass({ timeout: 15000 });
   await expect(page.locator('[data-part="plans"] .pr-ladder')).toBeVisible();
   await expect(page).toHaveURL(/plans=3/);
   await page.goto("/pricing/lab?compare=2");
