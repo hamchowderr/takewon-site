@@ -51,3 +51,27 @@ test("a podcast question opens to its answer", async ({ page }) => {
   await q.click();
   await expect(q).toHaveAttribute("aria-expanded", "true");
 });
+
+// Chowderr 2026-12-10 8:08 PM: everything in the ready-mades fully visible, and playing like a video
+test("pointing at a ready-made plays what it makes beside the row, covering none of the words", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones show a still in each row instead");
+  await page.goto("/use-cases/podcasts");
+  const rows = page.locator("#ready-mades a[href^='/docs/']");
+  const box = (l: import("@playwright/test").Locator) => l.evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+  for (const i of [0, 2, 7]) {
+    const row = rows.nth(i);
+    await row.scrollIntoViewIfNeeded();
+    await row.hover();
+    const video = page.locator("#ready-mades .hb-we1-float .hb-we1-art[data-on='true'] video");
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0), { timeout: 8000 }).toBe(true);
+    await page.waitForTimeout(700);
+    const card = await box(page.locator("#ready-mades .hb-we1-float"));
+    for (let j = 0; j < 8; j++) {
+      for (const part of [".hb-we1-name", ".hb-we1-tag", ".hb-we1-meta"]) {
+        const t = await box(rows.nth(j).locator(part));
+        const overlaps = t.right > card.left && t.left < card.right && t.bottom > card.top && t.top < card.bottom;
+        expect(overlaps, `row ${j + 1} ${part} under the card for row ${i + 1}`).toBe(false);
+      }
+    }
+  }
+});

@@ -1,9 +1,10 @@
 "use client";
 
 // Hyperblur: Showcase Cursor Preview (MIT), https://hyperblur.dev/effects/showcase-cursor-preview
-// Changed for takewon.com: the drawn art is a slot for a real picture of what each item makes,
-// the list is light on the site tokens, long names wrap instead of being cut off, and the
-// header is the page's own.
+// Changed for takewon.com: the drawn art is a slot for a real video or picture of what each item
+// makes, and a video plays only while its row is pointed at. The card rides beside the row in the
+// open space between the words and the step count, so it never covers any text, and shows the
+// whole frame. The list is light on the site tokens and long names wrap instead of being cut off.
 
 import * as React from "react";
 
@@ -14,14 +15,13 @@ export interface CursorPreviewItem {
   /** Small text at the end of the row. */
   meta?: string;
   href: string;
-  /** The picture in the card that follows the pointer, and in the row on a phone. */
+  /** What it makes, in the card beside the row and in the row on a phone. A muted video plays
+   * only while its row is active. */
   art: React.ReactNode;
 }
 
 export interface ShowcaseCursorPreviewProps extends React.HTMLAttributes<HTMLDivElement> {
   items: CursorPreviewItem[];
-  /** The words on the card that follows the pointer. */
-  cardLabel?: string;
 }
 
 const css = `
@@ -38,24 +38,23 @@ const css = `
 .hb-we1-row:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); border-radius: 6px; }
 .hb-we1-idx { color: var(--mute); font-family: var(--mono); font-size: 12px; letter-spacing: .04em; }
 .hb-we1-thumb { display: none; position: relative; width: 56px; height: 56px; overflow: hidden; border-radius: 12px; background: var(--panel); }
-.hb-we1-name { display: block; max-width: 30ch; font-family: var(--display); font-size: clamp(21px, 2.5cqi, 30px); font-weight: 600; line-height: 1.08; letter-spacing: -.03em; text-wrap: balance; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.hb-we1-text { display: block; max-width: min(100%, 25em); }
+.hb-we1-name { display: block; font-family: var(--display); font-size: clamp(21px, 2.5cqi, 30px); font-weight: 600; line-height: 1.08; letter-spacing: -.03em; text-wrap: balance; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
 .hb-we1-row[data-on="true"] .hb-we1-name { transform: translateX(12px); }
-.hb-we1-tag { display: block; margin-top: 8px; color: var(--soft); font-size: 15px; line-height: 1.5; }
+.hb-we1-tag { display: block; margin-top: 8px; color: var(--soft); font-size: 15px; line-height: 1.5; text-wrap: pretty; }
 .hb-we1-meta { display: flex; align-items: center; gap: clamp(14px, 3cqi, 32px); color: var(--mute); font-size: 14px; }
 .hb-we1-meta span { white-space: nowrap; }
 .hb-we1-arrow { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line); transition: background .3s ease, color .3s ease, transform .45s cubic-bezier(.2,.8,.2,1); }
 .hb-we1-arrow svg { width: 14px; height: 14px; }
 .hb-we1-row[data-on="true"] .hb-we1-arrow { background: var(--ink); color: #fff; transform: rotate(-45deg); box-shadow: none; }
-.hb-we1-float { position: absolute; z-index: 3; width: clamp(240px, 30cqi, 360px); aspect-ratio: 4 / 3; pointer-events: none; left: var(--hb-we1-x, 70%); top: var(--hb-we1-y, 50%); transform: translate(-50%, -50%); will-change: left, top; }
-.hb-we1-card { position: absolute; inset: 0; overflow: hidden; border-radius: 16px; background: var(--ink); box-shadow: 0 30px 60px -24px rgb(11 11 18 / .55), 0 0 0 1px rgb(11 11 18 / .08); transform: scale(.4) rotate(var(--hb-we1-tilt, 0deg)); opacity: 0; transition: transform .5s cubic-bezier(.2,.9,.25,1.15), opacity .3s ease; }
-.hb-we1-wrap[data-active="true"] .hb-we1-card { transform: scale(1) rotate(var(--hb-we1-tilt, 0deg)); opacity: 1; }
+.hb-we1-float { position: absolute; z-index: 3; width: var(--hb-we1-w, clamp(220px, 30cqi, 340px)); aspect-ratio: 16 / 9; pointer-events: none; left: var(--hb-we1-x, 62%); top: var(--hb-we1-y, 50%); transform: translate(-50%, -50%); will-change: top; }
+.hb-we1-card { position: absolute; inset: 0; overflow: hidden; border-radius: 16px; background: var(--ink); box-shadow: 0 24px 48px -24px rgb(11 11 18 / .5); transform: scale(.6); opacity: 0; transition: transform .5s cubic-bezier(.2,.9,.25,1.15), opacity .3s ease; }
+.hb-we1-wrap[data-active="true"] .hb-we1-card { transform: scale(1); opacity: 1; }
 .hb-we1-art { position: absolute; inset: 0; clip-path: inset(100% 0 0 0); transition: clip-path .6s cubic-bezier(.7,0,.2,1); }
 .hb-we1-art[data-on="true"] { clip-path: inset(0 0 0 0); z-index: 1; }
-.hb-we1-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hb-we1-art[data-on="true"] img { animation: hb-we1-push 1.2s cubic-bezier(.2,.8,.2,1) both; }
-.hb-we1-label { position: absolute; left: 12px; bottom: 12px; z-index: 2; display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; background: rgb(11 11 18 / .72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; font-size: 12.5px; font-weight: 500; }
-@keyframes hb-we1-push { from { transform: scale(1.14); } to { transform: scale(1); } }
-@container (max-width: 720px) { .hb-we1-metatext { display: none; } }
+.hb-we1-art img, .hb-we1-art video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.hb-we1-thumb .hb-we1-art img, .hb-we1-thumb .hb-we1-art video { object-fit: cover; }
+@container (max-width: 860px) { .hb-we1-metatext { display: none; } }
 @container (max-width: 560px) {
   .hb-we1-float, .hb-we1-idx { display: none; }
   .hb-we1-thumb { display: block; }
@@ -70,22 +69,12 @@ const css = `
 }
 `;
 
-type Point = { x: number; y: number };
-
-function followStep(f: HTMLDivElement | null, p: Point & { vx: number }, t: Point) {
+/** Eases the card's height on the page toward the active row. */
+function followStep(f: HTMLDivElement | null, p: { y: number }, t: number) {
   if (!f) return false;
-  const nx = p.x + (t.x - p.x) * 0.14;
-  const ny = p.y + (t.y - p.y) * 0.14;
-  p.vx = nx - p.x;
-  p.x = nx;
-  p.y = ny;
-  const tilt = Math.max(-8, Math.min(8, p.vx * 0.6));
-  f.style.setProperty("--hb-we1-x", `${p.x.toFixed(1)}px`);
+  p.y += (t - p.y) * 0.18;
   f.style.setProperty("--hb-we1-y", `${p.y.toFixed(1)}px`);
-  f.style.setProperty("--hb-we1-tilt", `${tilt.toFixed(2)}deg`);
-  if (Math.abs(t.x - p.x) > 0.3 || Math.abs(t.y - p.y) > 0.3) return true;
-  f.style.setProperty("--hb-we1-tilt", "0deg");
-  return false;
+  return Math.abs(t - p.y) > 0.3;
 }
 
 function Arrow() {
@@ -96,26 +85,47 @@ function Arrow() {
   );
 }
 
-export function ShowcaseCursorPreview({ items, cardLabel = "Open its page", className, ...rest }: ShowcaseCursorPreviewProps) {
+export function ShowcaseCursorPreview({ items, className, ...rest }: ShowcaseCursorPreviewProps) {
   const [active, setActive] = React.useState<number | null>(null);
   const listRef = React.useRef<HTMLDivElement | null>(null);
   const floatRef = React.useRef<HTMLDivElement | null>(null);
-  const target = React.useRef({ x: 0, y: 0, set: false });
-  const pos = React.useRef({ x: 0, y: 0, vx: 0 });
+  const target = React.useRef<number | null>(null);
+  const pos = React.useRef({ y: 0 });
   const raf = React.useRef(0);
 
-  const moveTo = React.useCallback((x: number, y: number, instant: boolean) => {
-    target.current = { x, y, set: true };
+  /** Puts the card in the open space between the longest words and the step counts, beside the row. */
+  const place = React.useCallback((row: HTMLElement) => {
+    const list = listRef.current;
+    const f = floatRef.current;
+    if (!list || !f) return;
+    const lr = list.getBoundingClientRect();
+    let textRight = 0;
+    let metaLeft = lr.width;
+    list.querySelectorAll<HTMLElement>(".hb-we1-text").forEach((el) => {
+      textRight = Math.max(textRight, el.getBoundingClientRect().right - lr.left + 12);
+    });
+    list.querySelectorAll<HTMLElement>(".hb-we1-meta").forEach((el) => {
+      metaLeft = Math.min(metaLeft, el.getBoundingClientRect().left - lr.left);
+    });
+    const gap = 24;
+    const room = metaLeft - textRight - gap * 2;
+    const w = Math.max(200, Math.min(340, room));
+    f.style.setProperty("--hb-we1-w", `${w.toFixed(0)}px`);
+    f.style.setProperty("--hb-we1-x", `${(textRight + gap + Math.max(w, room) / 2).toFixed(1)}px`);
+    const h = (w * 9) / 16;
+    const rr = row.getBoundingClientRect();
+    const y = Math.max(h / 2, Math.min(lr.height - h / 2, rr.top - lr.top + rr.height / 2));
+    const first = target.current === null;
+    target.current = y;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (instant || reduce) {
-      pos.current = { x, y, vx: 0 };
-      floatRef.current?.style.setProperty("--hb-we1-x", `${x.toFixed(1)}px`);
-      floatRef.current?.style.setProperty("--hb-we1-y", `${y.toFixed(1)}px`);
+    if (first || reduce) {
+      pos.current.y = y;
+      f.style.setProperty("--hb-we1-y", `${y.toFixed(1)}px`);
       return;
     }
     if (!raf.current) {
       const loop = () => {
-        raf.current = followStep(floatRef.current, pos.current, target.current) ? requestAnimationFrame(loop) : 0;
+        raf.current = followStep(floatRef.current, pos.current, target.current ?? 0) ? requestAnimationFrame(loop) : 0;
       };
       raf.current = requestAnimationFrame(loop);
     }
@@ -123,19 +133,26 @@ export function ShowcaseCursorPreview({ items, cardLabel = "Open its page", clas
 
   React.useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
-  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === "touch") return;
-    const r = e.currentTarget.getBoundingClientRect();
-    moveTo(e.clientX - r.left, e.clientY - r.top, !target.current.set);
-  };
+  // Only the active row's video plays, from the start; the rest wait on their first frame.
+  React.useEffect(() => {
+    const f = floatRef.current;
+    if (!f) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    f.querySelectorAll<HTMLElement>(".hb-we1-art").forEach((art, i) => {
+      const v = art.querySelector("video");
+      if (!v) return;
+      if (i === active && !reduce) {
+        v.currentTime = 0;
+        v.play()?.catch(() => {});
+      } else if (!v.paused) {
+        v.pause();
+      }
+    });
+  }, [active]);
 
-  const onFocusRow = (i: number, el: HTMLElement) => {
+  const pick = (i: number, row: HTMLElement) => {
     setActive(i);
-    const list = listRef.current;
-    if (!list) return;
-    const lr = list.getBoundingClientRect();
-    const rr = el.getBoundingClientRect();
-    moveTo(lr.width * 0.7, rr.top - lr.top + rr.height / 2, !target.current.set);
+    place(row);
   };
 
   return (
@@ -147,7 +164,6 @@ export function ShowcaseCursorPreview({ items, cardLabel = "Open its page", clas
         ref={listRef}
         className="hb-we1-wrap"
         data-active={active !== null ? "true" : "false"}
-        onPointerMove={onMove}
         onPointerLeave={(e) => {
           if (e.pointerType !== "touch") setActive(null);
         }}
@@ -159,7 +175,6 @@ export function ShowcaseCursorPreview({ items, cardLabel = "Open its page", clas
                 {p.art}
               </div>
             ))}
-            <span className="hb-we1-label">{cardLabel}</span>
           </div>
         </div>
         <ul className="hb-we1-list">
@@ -170,9 +185,9 @@ export function ShowcaseCursorPreview({ items, cardLabel = "Open its page", clas
                 href={p.href}
                 data-on={active === i ? "true" : "false"}
                 onPointerEnter={(e) => {
-                  if (e.pointerType !== "touch") setActive(i);
+                  if (e.pointerType !== "touch") pick(i, e.currentTarget);
                 }}
-                onFocus={(e) => onFocusRow(i, e.currentTarget)}
+                onFocus={(e) => pick(i, e.currentTarget)}
                 onBlur={() => setActive(null)}
               >
                 <span className="hb-we1-idx">{String(i + 1).padStart(2, "0")}</span>
@@ -181,7 +196,7 @@ export function ShowcaseCursorPreview({ items, cardLabel = "Open its page", clas
                     {p.art}
                   </span>
                 </span>
-                <span style={{ minWidth: 0 }}>
+                <span className="hb-we1-text" style={{ minWidth: 0 }}>
                   <span className="hb-we1-name">{p.name}</span>
                   <span className="hb-we1-tag">{p.line}</span>
                 </span>

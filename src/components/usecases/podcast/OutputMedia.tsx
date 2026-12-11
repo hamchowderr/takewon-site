@@ -1,7 +1,10 @@
+import { FileIcon, FolderIcon } from "lucide-react";
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { MEDIA, TRANSCRIPT } from "./podcast-data";
+import { CarouselViewer } from "./CarouselViewer";
+import { MEDIA } from "./podcast-data";
 import { Audio, Video } from "./Player";
+import { TranscriptPlayer } from "./TranscriptPlayer";
 
 /** A small caption under a file: what it is, in the same words the app's Library uses. */
 function Caption({ children }: { children: ReactNode }) {
@@ -52,16 +55,7 @@ export function OutputMedia({ id }: { id: string }) {
         </figure>
       );
     case "carousel":
-      return (
-        <figure>
-          <div className="grid grid-cols-3 gap-3">
-            {[1, 2, 3].map((n) => (
-              <Image key={n} src={`${MEDIA}/carousel-${n}.jpg`} alt={`Carousel slide ${n} of 7`} width={720} height={900} className="h-auto w-full rounded-lg" />
-            ))}
-          </div>
-          <Caption>The first 3 of its 7 slides</Caption>
-        </figure>
-      );
+      return <CarouselViewer />;
     case "thumbnails":
       return (
         <figure>
@@ -73,19 +67,30 @@ export function OutputMedia({ id }: { id: string }) {
         </figure>
       );
     default:
-      return (
-        <figure className="rounded-xl bg-white p-5 shadow-[0_0_0_1px_var(--line)] sm:p-6">
-          <ol className="flex flex-col gap-3" aria-label="Four lines of the episode's transcript">
-            {TRANSCRIPT.map((l) => (
-              <li key={l.at} className="grid grid-cols-[3rem_1fr] gap-3 text-[15px] leading-relaxed">
-                <span className="font-mono text-[13px] tabular-nums text-[var(--mute)]">{l.at}</span>
-                <span className="text-[var(--ink)]">{l.text}</span>
-              </li>
-            ))}
-          </ol>
-          <Caption>Four of its lines, as takewon wrote them. Download it as text, SRT or VTT.</Caption>
-        </figure>
-      );
+      return <TranscriptPlayer />;
   }
 }
 
+
+/** Where an output's files land in the Library, under the text in the dark card. */
+export function LibraryFiles({ folder, files }: { folder: string; files: string[] }) {
+  return (
+    <div className="mt-7">
+      <div className="flex items-center gap-2 font-mono text-[12px] leading-snug text-[rgb(243_243_246/.6)]">
+        <FolderIcon aria-hidden="true" className="size-3.5 shrink-0" />
+        <span className="sr-only">In your Library, in </span>
+        {folder}
+      </div>
+      <ul className="mt-3 flex flex-col gap-2 border-l border-white/12 pl-3.5">
+        {files.map((f) => (
+          <li key={f} className="flex min-w-0 items-center gap-2 text-[14px] text-[#f3f3f6]">
+            <FileIcon aria-hidden="true" className="size-3.5 shrink-0 text-[#b9adff]" />
+            <span className="truncate" title={f}>
+              {f}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

@@ -4,7 +4,7 @@
 // Changed for takewon.com: each tab's drawn scene is a slot for a real file (its still on the tab,
 // the file itself in the big panel), the stat line is a "made by" line, colours come from the
 // site tokens, the tour only runs while the section is on screen and stops once someone picks a
-// tab, and on a phone the tabs scroll in their own row.
+// tab, on a phone the tabs scroll in their own row, and the dark card can hold more under its text.
 
 import * as React from "react";
 import { useReducedMotion } from "@/lib/useReducedMotion";
@@ -18,6 +18,8 @@ export interface FeaturesLiveTabsItem {
   mini: React.ReactNode;
   /** What the big panel shows for this tab. */
   view: React.ReactNode;
+  /** More under the text in the dark card, such as the files it makes. */
+  detail?: React.ReactNode;
   /** The line at the foot of the dark card, such as what made it. */
   foot?: React.ReactNode;
 }
@@ -190,6 +192,7 @@ export function FeaturesLiveTabs({
             <div key={active}>
               <h3>{item.title}</h3>
               <p>{item.body}</p>
+              {item.detail}
             </div>
             {item.foot ? <div className="hb-wa2-foot">{item.foot}</div> : null}
           </div>

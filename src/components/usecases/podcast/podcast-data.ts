@@ -19,6 +19,9 @@ export type Output = {
   tab: string;
   made: string;
   body: string;
+  /** Where its files land in the Library, and what they are, as the episode 8 run named them. */
+  folder: string;
+  files: string[];
 };
 
 export const OUTPUTS: Output[] = [
@@ -28,6 +31,8 @@ export const OUTPUTS: Output[] = [
     tab: "Finished Episode",
     made: "Podcast Package",
     body: "Your intro and outro on each end, your music quietly underneath, and the sound brought to -14 LUFS. You get the video and an MP3 for the feed.",
+    folder: "Finished/Podcast Package",
+    files: ["The finished video, MP4", "Whats Appening Ep 8 MP3.mp3"],
   },
   {
     id: "clips",
@@ -35,6 +40,8 @@ export const OUTPUTS: Output[] = [
     tab: "Speaker Clips",
     made: "Clips That Follow The Speaker",
     body: "Cut at pauses into vertical clips. The frame holds on whoever is talking and cuts across when the other person speaks, then captions go on.",
+    folder: "Instagram/Reels",
+    files: ["Whats Appening Ep 8 Instagram Reels clip 1.mp4", "Whats Appening Ep 8 Instagram Reels clip 2.mp4"],
   },
   {
     id: "teasers",
@@ -42,6 +49,8 @@ export const OUTPUTS: Output[] = [
     tab: "Teasers",
     made: "Teasers In Three Lengths",
     body: "A 15, 30 and 60 second teaser from the start of the episode, each ending on a pause, each captioned. Post the length each platform likes.",
+    folder: "Finished/Teasers In Three Lengths",
+    files: ["Whats Appening Ep 8 15s_captioned.mp4", "Whats Appening Ep 8 30s_captioned.mp4", "Whats Appening Ep 8 60s_captioned.mp4"],
   },
   {
     id: "youtube",
@@ -49,6 +58,8 @@ export const OUTPUTS: Output[] = [
     tab: "YouTube Video",
     made: "Episode Video For YouTube",
     body: "Starts by itself once the MP3 is made: your cover art with a sound wave moving in your brand colour, for shows recorded as audio only.",
+    folder: "Finished/Episode Video For YouTube",
+    files: ["Whats Appening Ep 8 MP3 with cover art.mp4"],
   },
   {
     id: "carousel",
@@ -56,6 +67,8 @@ export const OUTPUTS: Output[] = [
     tab: "Carousel",
     made: "Carousel From A Video",
     body: "The episode's main points as an Instagram or LinkedIn carousel, in your brand colour and font, with your logo.",
+    folder: "Finished/Carousel From A Video",
+    files: ["Whats Appening Ep 8 carousel slide 1 to 7.png", "Whats Appening Ep 8 carousel.pdf", "Whats Appening Ep 8 carousel slides.zip"],
   },
   {
     id: "thumbnails",
@@ -63,6 +76,8 @@ export const OUTPUTS: Output[] = [
     tab: "Thumbnails",
     made: "Branded Thumbnails For Finished Videos",
     body: "Three YouTube thumbnails from the episode's best frames, with the person cut out and the episode's name in your font. Pick one.",
+    folder: "Finished/Branded Thumbnails For Finished Videos",
+    files: ["Whats Appening Ep 8 yt_v1.jpg", "Whats Appening Ep 8 yt_v2.jpg", "Whats Appening Ep 8 yt_v3.jpg"],
   },
   {
     id: "transcript",
@@ -70,14 +85,28 @@ export const OUTPUTS: Output[] = [
     tab: "Transcript",
     made: "Episode To Audio And Transcript",
     body: "The whole episode, timed line by line, to read, search or download as text, SRT or VTT, ready for show notes.",
+    folder: "Finished/Episode To Audio And Transcript",
+    files: ["Whats Appening Ep 8 MP3.mp3", "The transcript, as text, SRT or VTT"],
   },
 ];
 
 /** Lines from the transcript takewon made of the episode, as it made them. */
 export const TRANSCRIPT = [
-  { at: "1:13", text: "so it's about data structures and about how the internet works, rather than the ability to write" },
-  { at: "1:18", text: "lines of code because you have those other things are they're going to it's going to overlap." },
-  { at: "1:23", text: "Like that. And that's why I say that it's going to overlap whether it's you being curious," },
+  { at: "1:13", t: 0, text: "so it's about data structures and about how the internet works, rather than the ability to write" },
+  { at: "1:18", t: 5, text: "lines of code because you have those other things are they're going to it's going to overlap." },
+  { at: "1:23", t: 10, text: "Like that. And that's why I say that it's going to overlap whether it's you being curious," },
+  { at: "1:28", t: 15, text: "like for instance, get like GitHub is a good example for me. I've been a GitHub for years," },
+];
+
+/** The carousel's slides, in order, as the episode 8 run drew them. */
+export const CAROUSEL_SLIDES = [
+  "You don't need to be techie to build with AI",
+  "Everyone is a developer now",
+  "A good course or community gets you there",
+  "Start with how the internet works",
+  "Go read the OpenAI forum",
+  "GPTs can talk to each other",
+  "Follow for more",
 ];
 
 /** Podcast Package, step by step, as the run page shows it. */

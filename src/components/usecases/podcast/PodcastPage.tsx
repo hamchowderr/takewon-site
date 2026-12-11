@@ -12,7 +12,7 @@ import { HeroScrollExpand } from "@/components/hyperblur/hero-scroll-expand";
 import { ShowcaseCursorPreview } from "@/components/hyperblur/showcase-cursor-preview";
 import { EarlyAccess } from "@/components/sections/EarlyAccess";
 import { type HubApp, IntegrationHub } from "@/components/uiloft/integration-hub";
-import { OutputMedia } from "./OutputMedia";
+import { LibraryFiles, OutputMedia } from "./OutputMedia";
 import { HowItRuns } from "./HowItRuns";
 import { Loop } from "./Recording";
 import { SoundDialog } from "./SoundDialog";
@@ -49,17 +49,33 @@ const MINI: Record<string, string> = {
   transcript: "episode-clip.jpg",
 };
 
-/** Each ready-made's docs page and the real output it makes, shown as you point at it. */
-const READY: Record<string, { href: string; art: string; alt: string }> = {
-  "Podcast Package": { href: "/docs/brand-kits", art: "finished-episode.jpg", alt: "The finished episode opening on the show's intro" },
-  "Podcast Master And Transcript": { href: "/docs/automations", art: "episode-clip.jpg", alt: "The host and guest on the episode's call" },
-  "Clips That Follow The Speaker": { href: "/docs/steps-and-jobs", art: "speaker-clip.jpg", alt: "A vertical clip holding on the person talking" },
-  "Teasers In Three Lengths": { href: "/docs/captions", art: "teaser-15.jpg", alt: "The 15 second captioned teaser" },
-  "Episode To Audio And Transcript": { href: "/docs/library", art: "host.jpg", alt: "The host of the show on the call" },
-  "Episode Video For YouTube": { href: "/docs/triggers", art: "youtube-episode.jpg", alt: "Cover art with a moving sound wave" },
-  "Carousel From A Video": { href: "/docs/brand-kits", art: "carousel-1.jpg", alt: "The first slide of the episode's carousel" },
-  "Branded Thumbnails For Finished Videos": { href: "/docs/brand-kits", art: "thumbnail-1.jpg", alt: "A thumbnail with the host beside the episode's name" },
+/** Each ready-made's docs page and the real output it makes, playing as you point at it. */
+const READY: Record<string, { href: string; video: string; poster: string; alt: string }> = {
+  "Podcast Package": { href: "/docs/brand-kits", video: "finished-episode", poster: "finished-episode", alt: "The finished episode opening on the show's intro" },
+  "Podcast Master And Transcript": { href: "/docs/automations", video: "episode-clip", poster: "episode-clip", alt: "The host and guest on the episode's call" },
+  "Clips That Follow The Speaker": { href: "/docs/steps-and-jobs", video: "speaker-clip", poster: "speaker-clip", alt: "A vertical clip holding on the person talking" },
+  "Teasers In Three Lengths": { href: "/docs/captions", video: "teaser-15", poster: "teaser-15", alt: "The 15 second captioned teaser" },
+  "Episode To Audio And Transcript": { href: "/docs/library", video: "transcript-clip", poster: "transcript-clip", alt: "The host and guest talking, the part the transcript lines come from" },
+  "Episode Video For YouTube": { href: "/docs/triggers", video: "youtube-episode", poster: "youtube-episode", alt: "Cover art with a moving sound wave" },
+  "Carousel From A Video": { href: "/docs/brand-kits", video: "carousel-slides", poster: "carousel-1", alt: "The episode's carousel, all 7 slides in turn" },
+  "Branded Thumbnails For Finished Videos": { href: "/docs/brand-kits", video: "thumbnails", poster: "thumbnail-1", alt: "The episode's three thumbnails in turn" },
 };
+
+/** A ready-made's output: a muted loop that plays only while its row is pointed at. */
+function ReadyArt({ name }: { name: string }) {
+  const r = READY[name]!;
+  return (
+    <video
+      src={`${MEDIA}/${r.video}.mp4`}
+      poster={`${MEDIA}/${r.poster}.jpg`}
+      aria-label={r.alt}
+      muted
+      loop
+      playsInline
+      preload="none"
+    />
+  );
+}
 
 /**
  * takewon for podcast teams: one real episode opening up to fill the screen, everything it
@@ -127,6 +143,7 @@ export function PodcastPage() {
             body: o.body,
             mini: <Image src={`${MEDIA}/${MINI[o.id]}`} alt="" width={320} height={200} sizes="160px" />,
             view: <OutputMedia id={o.id} />,
+            detail: <LibraryFiles folder={o.folder} files={o.files} />,
             foot: (
               <>
                 Made by <b>{o.made}</b>
@@ -165,13 +182,12 @@ export function PodcastPage() {
           <p className={LEDE}>Add one and it runs on every new episode. Each is plain steps you can open and change.</p>
           <ShowcaseCursorPreview
             className="mt-12"
-            cardLabel="Read how it works"
             items={READY_MADES.map((r) => ({
               name: r.name,
               line: r.steps.join(" · "),
               meta: `${r.steps.length} ${r.steps.length === 1 ? "step" : "steps"}`,
               href: READY[r.name]!.href,
-              art: <Image src={`${MEDIA}/${READY[r.name]!.art}`} alt={READY[r.name]!.alt} width={640} height={400} sizes="320px" />,
+              art: <ReadyArt name={r.name} />,
             }))}
           />
         </div>

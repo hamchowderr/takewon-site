@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { PodcastPage } from "./PodcastPage";
-import { OUTPUTS, QUESTIONS, READY_MADES } from "./podcast-data";
+import { CAROUSEL_SLIDES, OUTPUTS, QUESTIONS, READY_MADES, TRANSCRIPT } from "./podcast-data";
 
 // media-chrome's custom elements need a real browser; jsdom gets plain elements (the browser test plays them)
 vi.mock("@/components/kibo-ui/video-player", () => {
@@ -73,6 +73,58 @@ describe("Podcast use case page", () => {
     const spotify = within(where).getByRole("button", { name: /Made for Spotify: The MP3, brought to -14 LUFS/ });
     fireEvent.click(spotify);
     expect(spotify).toHaveAttribute("aria-pressed", "true");
+  });
+
+  // Chowderr 2026-12-10 8:06 PM: show all 7 slides, nothing blank beside a tab, a better transcript
+  it("lists the files each output leaves in the Library, on its own tab", () => {
+    render(<PodcastPage />);
+    const tablist = screen.getByRole("tablist", { name: "One episode, everything that comes out" });
+    for (const o of OUTPUTS) {
+      fireEvent.click(within(tablist).getByRole("tab", { name: new RegExp(o.tab) }));
+      const panel = screen.getByRole("tabpanel");
+      expect(panel, o.id).toHaveTextContent(o.folder);
+      for (const f of o.files) expect(within(panel).getByText(f), f).toBeInTheDocument();
+    }
+  });
+
+  it("shows all 7 carousel slides, each one picked by its own button", () => {
+    render(<PodcastPage />);
+    const tablist = screen.getByRole("tablist", { name: "One episode, everything that comes out" });
+    fireEvent.click(within(tablist).getByRole("tab", { name: /Carousel/ }));
+    const slides = within(screen.getByRole("group", { name: "Pick a slide" })).getAllByRole("button");
+    expect(slides).toHaveLength(7);
+    CAROUSEL_SLIDES.forEach((t, i) => expect(slides[i]).toHaveAccessibleName(`Slide ${i + 1}: ${t}`));
+    fireEvent.click(slides[4]!);
+    expect(slides[4]).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText(/5 of 7/)).toBeInTheDocument();
+  });
+
+  it("times each transcript line to the episode, and a line jumps the video there", () => {
+    render(<PodcastPage />);
+    const tablist = screen.getByRole("tablist", { name: "One episode, everything that comes out" });
+    fireEvent.click(within(tablist).getByRole("tab", { name: /Transcript/ }));
+    const lines = within(screen.getByRole("list", { name: /transcript/ })).getAllByRole("button");
+    expect(lines).toHaveLength(TRANSCRIPT.length);
+    const video = screen.getByRole("tabpanel").querySelector("video")!;
+    expect(video.getAttribute("src")).toBe("/media/podcasts/transcript-clip.mp4");
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    fireEvent.click(lines[2]!);
+    expect(video.currentTime).toBe(TRANSCRIPT[2]!.t);
+    expect(play).toHaveBeenCalled();
+    play.mockRestore();
+  });
+
+  // Chowderr 2026-12-10 8:08 PM: everything in the ready-mades fully visible, and playing like a video
+  it("gives every ready-made a muted video of what it makes, loaded only when needed", () => {
+    const { container } = render(<PodcastPage />);
+    const card = container.querySelector("#ready-mades .hb-we1-float")!;
+    const videos = [...card.querySelectorAll("video")];
+    expect(videos).toHaveLength(READY_MADES.length);
+    for (const v of videos) {
+      expect(v.muted, v.src).toBe(true);
+      expect(v).toHaveAttribute("preload", "none");
+      expect(v.getAttribute("poster")).toMatch(/^\/media\/podcasts\/.+\.jpg$/);
+    }
   });
 
   it("answers the podcast team's questions, with no made-up numbers", () => {
