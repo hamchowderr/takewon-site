@@ -8,7 +8,7 @@ import { CAROUSEL_SLIDES, MEDIA } from "./podcast-data";
 
 const STEP_MS = 2600;
 
-/** All seven slides of the episode's carousel: one large, the rest in a row to pick from. Steps on by itself until someone picks one. */
+/** Every slide of the episode's carousel: one large, the rest in a row to pick from. Steps on by itself until someone picks one. */
 export function CarouselViewer() {
   const [at, setAt] = React.useState(0);
   const [picked, setPicked] = React.useState(false);
@@ -45,7 +45,7 @@ export function CarouselViewer() {
           />
         ))}
       </div>
-      <div className="grid w-full grid-cols-7 gap-1.5 sm:gap-2" role="group" aria-label="Pick a slide">
+      <div className="grid w-full grid-cols-8 gap-1.5 sm:gap-2" role="group" aria-label="Pick a slide">
         {CAROUSEL_SLIDES.map((title, i) => (
           <button
             key={title}

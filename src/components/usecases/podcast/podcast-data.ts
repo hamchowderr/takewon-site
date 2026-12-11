@@ -19,9 +19,8 @@ export type Output = {
   tab: string;
   made: string;
   body: string;
-  /** Where its files land in the Library, and what they are, as the episode 8 run named them. */
+  /** Its folder in the episode's Library (see EPISODE_LIBRARY). */
   folder: string;
-  files: string[];
 };
 
 export const OUTPUTS: Output[] = [
@@ -32,7 +31,6 @@ export const OUTPUTS: Output[] = [
     made: "Podcast Package",
     body: "Your intro and outro on each end, your music quietly underneath, and the sound brought to -14 LUFS. You get the video and an MP3 for the feed.",
     folder: "Finished/Podcast Package",
-    files: ["The finished video, MP4", "Whats Appening Ep 8 MP3.mp3"],
   },
   {
     id: "clips",
@@ -41,7 +39,6 @@ export const OUTPUTS: Output[] = [
     made: "Clips That Follow The Speaker",
     body: "Cut at pauses into vertical clips. The frame holds on whoever is talking and cuts across when the other person speaks, then captions go on.",
     folder: "Instagram/Reels",
-    files: ["Whats Appening Ep 8 Instagram Reels clip 1.mp4", "Whats Appening Ep 8 Instagram Reels clip 2.mp4"],
   },
   {
     id: "teasers",
@@ -50,7 +47,6 @@ export const OUTPUTS: Output[] = [
     made: "Teasers In Three Lengths",
     body: "A 15, 30 and 60 second teaser from the start of the episode, each ending on a pause, each captioned. Post the length each platform likes.",
     folder: "Finished/Teasers In Three Lengths",
-    files: ["Whats Appening Ep 8 15s_captioned.mp4", "Whats Appening Ep 8 30s_captioned.mp4", "Whats Appening Ep 8 60s_captioned.mp4"],
   },
   {
     id: "youtube",
@@ -59,7 +55,6 @@ export const OUTPUTS: Output[] = [
     made: "Episode Video For YouTube",
     body: "Starts by itself once the MP3 is made: your cover art with a sound wave moving in your brand colour, for shows recorded as audio only.",
     folder: "Finished/Episode Video For YouTube",
-    files: ["Whats Appening Ep 8 MP3 with cover art.mp4"],
   },
   {
     id: "carousel",
@@ -68,7 +63,6 @@ export const OUTPUTS: Output[] = [
     made: "Carousel From A Video",
     body: "The episode's main points as an Instagram or LinkedIn carousel, in your brand colour and font, with your logo.",
     folder: "Finished/Carousel From A Video",
-    files: ["Whats Appening Ep 8 carousel slide 1 to 7.png", "Whats Appening Ep 8 carousel.pdf", "Whats Appening Ep 8 carousel slides.zip"],
   },
   {
     id: "thumbnails",
@@ -77,7 +71,6 @@ export const OUTPUTS: Output[] = [
     made: "Branded Thumbnails For Finished Videos",
     body: "Three YouTube thumbnails from the episode's best frames, with the person cut out and the episode's name in your font. Pick one.",
     folder: "Finished/Branded Thumbnails For Finished Videos",
-    files: ["Whats Appening Ep 8 yt_v1.jpg", "Whats Appening Ep 8 yt_v2.jpg", "Whats Appening Ep 8 yt_v3.jpg"],
   },
   {
     id: "transcript",
@@ -86,7 +79,6 @@ export const OUTPUTS: Output[] = [
     made: "Episode To Audio And Transcript",
     body: "The whole episode, timed line by line, to read, search or download as text, SRT or VTT, ready for show notes.",
     folder: "Finished/Episode To Audio And Transcript",
-    files: ["Whats Appening Ep 8 MP3.mp3", "The transcript, as text, SRT or VTT"],
   },
 ];
 
@@ -99,14 +91,40 @@ export const TRANSCRIPT = [
 ];
 
 /** The carousel's slides, in order, as the episode 8 run drew them. */
+/**
+ * Everything episode 8 left in the demo team's Library, by folder, as preview's Library lists it
+ * (repeat runs left out). Podcast Package keeps only the MP3 there.
+ */
+export const EPISODE_LIBRARY: { folder: string; files: string[]; count?: number }[] = [
+  { folder: "Uploads", files: ["Whats Appening Ep 8.mp4"] },
+  { folder: "Finished/Podcast Package", files: ["Whats Appening Ep 8 MP3.mp3"] },
+  { folder: "Finished/Episode To Audio And Transcript", files: ["Whats Appening Ep 8 MP3.mp3", "Its transcript, as text, SRT or VTT"] },
+  { folder: "Finished/Episode Video For YouTube", files: ["Whats Appening Ep 8 MP3 with cover art.mp4"] },
+  { folder: "Finished/Teasers In Three Lengths", files: ["Whats Appening Ep 8 15s_captioned.mp4", "Whats Appening Ep 8 30s_captioned.mp4", "Whats Appening Ep 8 60s_captioned.mp4"] },
+  { folder: "Finished/Carousel From A Video", files: ["Whats Appening Ep 8 carousel slide 1 to 8.png", "Whats Appening Ep 8 carousel.pdf", "Whats Appening Ep 8 carousel slides.zip"], count: 10 },
+  { folder: "Finished/Branded Thumbnails For Finished Videos", files: ["Whats Appening Ep 8 yt_v1.jpg", "Whats Appening Ep 8 yt_v2.jpg", "Whats Appening Ep 8 yt_v3.jpg"] },
+  { folder: "Finished/Brand Every Clip", files: ["Whats Appening Ep 8 with logo 1.mp4", "Whats Appening Ep 8 with logo 2.mp4"] },
+  {
+    folder: "Instagram/Reels",
+    files: [
+      "Whats Appening Ep 8 Instagram Reels clip 1.mp4",
+      "Whats Appening Ep 8 Instagram Reels clip 2.mp4",
+      "Whats Appening Ep 8 Instagram Reels clip 1 captioned.mp4",
+      "Whats Appening Ep 8 Instagram Reels clip 2 captioned.mp4",
+    ],
+  },
+  { folder: "TikTok", files: ["Whats Appening Ep 8 TikTok clip 1.mp4", "Whats Appening Ep 8 TikTok clip 2.mp4"] },
+];
+
 export const CAROUSEL_SLIDES = [
-  "You don't need to be techie to build with AI",
-  "Everyone is a developer now",
-  "A good course or community gets you there",
-  "Start with how the internet works",
-  "Go read the OpenAI forum",
-  "GPTs can talk to each other",
-  "Follow for more",
+  "You don't need to code to build with AI",
+  "You're talking in a natural language",
+  "Learn these first",
+  "Read the OpenAI forum",
+  "Learn with good people",
+  "3 personas inside one GPT",
+  "Build it once by hand",
+  "Hear the whole conversation",
 ];
 
 /** Podcast Package, step by step, as the run page shows it. */
@@ -128,14 +146,14 @@ export const MEASURES = [
 
 /** The podcast ready-mades and the steps inside each, by their names in the app. */
 export const READY_MADES = [
-  { name: "Podcast Package", steps: ["Add your intro and outro", "Add background music", "Even out loudness for platforms", "Convert to MP3"], body: "The finished episode, as a video and an MP3." },
-  { name: "Podcast Master And Transcript", steps: ["Clean up a voice recording", "Transcribe"], body: "Audio or video in. A cleaned-up voice at -16 LUFS as an MP3, and its transcript." },
-  { name: "Clips That Follow The Speaker", steps: ["Clips for a platform", "Follow the speaker", "Caption video"], body: "Vertical clips that follow whoever is talking." },
-  { name: "Teasers In Three Lengths", steps: ["Length Cuts", "Caption video"], body: "15, 30 and 60 seconds, captioned." },
-  { name: "Episode To Audio And Transcript", steps: ["Convert to MP3", "Transcribe"], body: "An MP3 and a transcript side by side." },
-  { name: "Episode Video For YouTube", steps: ["Audio with cover art"], body: "Follows the MP3: cover art and a moving sound wave." },
-  { name: "Carousel From A Video", steps: ["Make A Carousel"], body: "The main points as slides." },
-  { name: "Branded Thumbnails For Finished Videos", steps: ["Make Thumbnails"], body: "Three thumbnails to pick from." },
+  { name: "Podcast Package", when: "A new episode video comes in", steps: ["Add your intro and outro", "Add background music", "Even out loudness for platforms", "Convert to MP3"], body: "The finished episode, as a video and an MP3." },
+  { name: "Podcast Master And Transcript", when: "A new recording comes in, audio or video", steps: ["Clean up a voice recording", "Transcribe"], body: "Audio or video in. A cleaned-up voice at -16 LUFS as an MP3, and its transcript." },
+  { name: "Clips That Follow The Speaker", when: "A new episode video comes in", steps: ["Clips for a platform", "Follow the speaker", "Caption video"], body: "Vertical clips that follow whoever is talking." },
+  { name: "Teasers In Three Lengths", when: "A new episode video comes in", steps: ["Length Cuts", "Caption video"], body: "15, 30 and 60 seconds, captioned." },
+  { name: "Episode To Audio And Transcript", when: "A new recording comes in, audio or video", steps: ["Convert to MP3", "Transcribe"], body: "An MP3 and a transcript side by side." },
+  { name: "Episode Video For YouTube", when: "Episode To Audio And Transcript makes the MP3", steps: ["Audio with cover art"], body: "Follows the MP3: cover art and a moving sound wave." },
+  { name: "Carousel From A Video", when: "A new recording comes in, audio or video", steps: ["Make A Carousel"], body: "The main points as slides." },
+  { name: "Branded Thumbnails For Finished Videos", when: "Another automation finishes a video", steps: ["Make Thumbnails"], body: "Three thumbnails to pick from." },
 ];
 
 export const QUESTIONS = [

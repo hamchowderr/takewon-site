@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { PodcastPage } from "./PodcastPage";
-import { CAROUSEL_SLIDES, OUTPUTS, QUESTIONS, READY_MADES, TRANSCRIPT } from "./podcast-data";
+import { CAROUSEL_SLIDES, EPISODE_LIBRARY, OUTPUTS, QUESTIONS, READY_MADES, TRANSCRIPT } from "./podcast-data";
 
 // media-chrome's custom elements need a real browser; jsdom gets plain elements (the browser test plays them)
 vi.mock("@/components/kibo-ui/video-player", () => {
@@ -54,12 +54,22 @@ describe("Podcast use case page", () => {
     for (const o of OUTPUTS) expect(names.has(o.made), o.made).toBe(true);
   });
 
-  it("links every ready-made to a docs page that exists", () => {
+  // Chowderr 2026-12-10 8:55 PM: a ready-made opens its automation on the page, not the docs
+  it("opens each ready-made as its automation: what starts it, its steps and what it made", () => {
     const { container } = render(<PodcastPage />);
-    const rows = [...container.querySelectorAll<HTMLAnchorElement>("#ready-mades a[href^='/docs/']")];
+    const rows = [...container.querySelectorAll<HTMLButtonElement>("#ready-mades button[aria-haspopup='dialog']")];
     expect(rows).toHaveLength(READY_MADES.length);
-    READY_MADES.forEach((r, i) => expect(rows[i]).toHaveTextContent(r.name));
-    for (const a of rows) expect(existsSync(`content/docs/(using)/${a.getAttribute("href")!.slice(6)}.mdx`), a.href).toBe(true);
+    expect(container.querySelectorAll("#ready-mades a[href^='/docs/']")).toHaveLength(0);
+    READY_MADES.forEach((r, i) => {
+      expect(rows[i]).toHaveTextContent(r.name);
+      fireEvent.click(rows[i]!);
+      const dialog = screen.getByRole("dialog", { name: r.name });
+      expect(dialog).toHaveTextContent(r.when);
+      const steps = within(within(dialog).getByRole("list", { name: "How it runs" })).getAllByRole("listitem");
+      expect(steps.map((s) => s.textContent)).toEqual([expect.stringContaining(r.when), ...r.steps.map((t, n) => `${n + 1}${t}`)]);
+      expect(dialog.querySelector("video")?.getAttribute("src")).toMatch(/^\/media\/podcasts\/.+\.mp4$/);
+      fireEvent.keyDown(dialog, { key: "Escape" });
+    });
   });
 
   it("shows where episodes come in and what they are made for, each app named and explained", () => {
@@ -76,27 +86,31 @@ describe("Podcast use case page", () => {
   });
 
   // Chowderr 2026-12-10 8:06 PM: show all 7 slides, nothing blank beside a tab, a better transcript
-  it("lists the files each output leaves in the Library, on its own tab", () => {
+  // Chowderr 2026-12-10 8:55 PM: show every folder the episode filled, not only the finished output
+  it("shows every folder the episode filled in the Library, with the tab's own folder open", () => {
     render(<PodcastPage />);
     const tablist = screen.getByRole("tablist", { name: "One episode, everything that comes out" });
     for (const o of OUTPUTS) {
       fireEvent.click(within(tablist).getByRole("tab", { name: new RegExp(o.tab) }));
-      const panel = screen.getByRole("tabpanel");
-      expect(panel, o.id).toHaveTextContent(o.folder);
-      for (const f of o.files) expect(within(panel).getByText(f), f).toBeInTheDocument();
+      const tree = within(screen.getByRole("tabpanel")).getByRole("list", { name: "The episode's folders in the Library" });
+      expect(tree, o.id).toHaveTextContent("Uploads");
+      for (const d of EPISODE_LIBRARY) expect(tree).toHaveTextContent(d.folder.replace(/^Finished\//, ""));
+      const open = EPISODE_LIBRARY.find((d) => d.folder === o.folder)!;
+      expect(open, o.folder).toBeDefined();
+      for (const f of open.files) expect(within(tree).getByText(f), f).toBeInTheDocument();
     }
   });
 
-  it("shows all 7 carousel slides, each one picked by its own button", () => {
+  it("shows every carousel slide, each one picked by its own button", () => {
     render(<PodcastPage />);
     const tablist = screen.getByRole("tablist", { name: "One episode, everything that comes out" });
     fireEvent.click(within(tablist).getByRole("tab", { name: /Carousel/ }));
     const slides = within(screen.getByRole("group", { name: "Pick a slide" })).getAllByRole("button");
-    expect(slides).toHaveLength(7);
+    expect(slides).toHaveLength(CAROUSEL_SLIDES.length);
     CAROUSEL_SLIDES.forEach((t, i) => expect(slides[i]).toHaveAccessibleName(`Slide ${i + 1}: ${t}`));
     fireEvent.click(slides[4]!);
     expect(slides[4]).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByText(/5 of 7/)).toBeInTheDocument();
+    expect(screen.getByText(/5 of 8/)).toBeInTheDocument();
   });
 
   it("times each transcript line to the episode, and a line jumps the video there", () => {

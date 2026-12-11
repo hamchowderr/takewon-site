@@ -9,14 +9,14 @@ import { BrandMark } from "@/components/brand/BrandMark";
 import { FaqSection } from "@/components/hyperblur/faq-section";
 import { FeaturesLiveTabs } from "@/components/hyperblur/features-live-tabs";
 import { HeroScrollExpand } from "@/components/hyperblur/hero-scroll-expand";
-import { ShowcaseCursorPreview } from "@/components/hyperblur/showcase-cursor-preview";
 import { EarlyAccess } from "@/components/sections/EarlyAccess";
 import { type HubApp, IntegrationHub } from "@/components/uiloft/integration-hub";
-import { LibraryFiles, OutputMedia } from "./OutputMedia";
+import { LibraryTree, OutputMedia } from "./OutputMedia";
 import { HowItRuns } from "./HowItRuns";
+import { ReadyMades } from "./ReadyMades";
 import { Loop } from "./Recording";
 import { SoundDialog } from "./SoundDialog";
-import { HERO, MEASURES, MEDIA, OUTPUTS, QUESTIONS, READY_MADES } from "./podcast-data";
+import { HERO, MEASURES, MEDIA, OUTPUTS, QUESTIONS } from "./podcast-data";
 
 const H2 = "font-display text-[clamp(2rem,4vw,3.25rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance";
 const LEDE = "mt-4 max-w-[56ch] text-[clamp(16px,1.4vw,18px)] leading-relaxed text-pretty text-[var(--soft)]";
@@ -48,34 +48,6 @@ const MINI: Record<string, string> = {
   thumbnails: "thumbnail-1.jpg",
   transcript: "episode-clip.jpg",
 };
-
-/** Each ready-made's docs page and the real output it makes, playing as you point at it. */
-const READY: Record<string, { href: string; video: string; poster: string; alt: string }> = {
-  "Podcast Package": { href: "/docs/brand-kits", video: "finished-episode", poster: "finished-episode", alt: "The finished episode opening on the show's intro" },
-  "Podcast Master And Transcript": { href: "/docs/automations", video: "episode-clip", poster: "episode-clip", alt: "The host and guest on the episode's call" },
-  "Clips That Follow The Speaker": { href: "/docs/steps-and-jobs", video: "speaker-clip", poster: "speaker-clip", alt: "A vertical clip holding on the person talking" },
-  "Teasers In Three Lengths": { href: "/docs/captions", video: "teaser-15", poster: "teaser-15", alt: "The 15 second captioned teaser" },
-  "Episode To Audio And Transcript": { href: "/docs/library", video: "transcript-clip", poster: "transcript-clip", alt: "The host and guest talking, the part the transcript lines come from" },
-  "Episode Video For YouTube": { href: "/docs/triggers", video: "youtube-episode", poster: "youtube-episode", alt: "Cover art with a moving sound wave" },
-  "Carousel From A Video": { href: "/docs/brand-kits", video: "carousel-slides", poster: "carousel-1", alt: "The episode's carousel, all 7 slides in turn" },
-  "Branded Thumbnails For Finished Videos": { href: "/docs/brand-kits", video: "thumbnails", poster: "thumbnail-1", alt: "The episode's three thumbnails in turn" },
-};
-
-/** A ready-made's output: a muted loop that plays only while its row is pointed at. */
-function ReadyArt({ name }: { name: string }) {
-  const r = READY[name]!;
-  return (
-    <video
-      src={`${MEDIA}/${r.video}.mp4`}
-      poster={`${MEDIA}/${r.poster}.jpg`}
-      aria-label={r.alt}
-      muted
-      loop
-      playsInline
-      preload="none"
-    />
-  );
-}
 
 /**
  * takewon for podcast teams: one real episode opening up to fill the screen, everything it
@@ -143,7 +115,7 @@ export function PodcastPage() {
             body: o.body,
             mini: <Image src={`${MEDIA}/${MINI[o.id]}`} alt="" width={320} height={200} sizes="160px" />,
             view: <OutputMedia id={o.id} />,
-            detail: <LibraryFiles folder={o.folder} files={o.files} />,
+            detail: <LibraryTree open={o.folder} />,
             foot: (
               <>
                 Made by <b>{o.made}</b>
@@ -180,16 +152,7 @@ export function PodcastPage() {
             Ready-mades for podcast teams
           </h2>
           <p className={LEDE}>Add one and it runs on every new episode. Each is plain steps you can open and change.</p>
-          <ShowcaseCursorPreview
-            className="mt-12"
-            items={READY_MADES.map((r) => ({
-              name: r.name,
-              line: r.steps.join(" · "),
-              meta: `${r.steps.length} ${r.steps.length === 1 ? "step" : "steps"}`,
-              href: READY[r.name]!.href,
-              art: <ReadyArt name={r.name} />,
-            }))}
-          />
+          <ReadyMades />
         </div>
       </section>
 

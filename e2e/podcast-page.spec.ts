@@ -35,13 +35,20 @@ test("each output of the episode is on its own tab", async ({ page }) => {
   await expect(outputs.getByRole("tabpanel").getByText("1:13")).toBeVisible();
 });
 
-test("the hero links to the outputs, and each ready-made to its docs page", async ({ page }) => {
+test("the hero links to the outputs, and a ready-made opens its automation on the page", async ({ page }) => {
   await page.goto("/use-cases/podcasts");
   await page.getByRole("link", { name: "See What It Made" }).click();
   await expect(page).toHaveURL(/#outputs$/);
-  const rows = page.locator("#ready-mades a[href^='/docs/']");
+  const rows = page.locator("#ready-mades button[aria-haspopup='dialog']");
   await expect(rows).toHaveCount(8);
   await expect(rows.first()).toContainText("4 steps");
+  await rows.first().click();
+  const dialog = page.getByRole("dialog", { name: "Podcast Package" });
+  await expect(dialog.getByRole("list", { name: "How it runs" }).getByRole("listitem")).toHaveCount(5);
+  await expect.poll(() => dialog.locator("video").evaluate((v: HTMLVideoElement) => v.currentTime > 0), { timeout: 8000 }).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/\/use-cases\/podcasts/);
 });
 
 test("a podcast question opens to its answer", async ({ page }) => {
@@ -52,26 +59,30 @@ test("a podcast question opens to its answer", async ({ page }) => {
   await expect(q).toHaveAttribute("aria-expanded", "true");
 });
 
-// Chowderr 2026-12-10 8:08 PM: everything in the ready-mades fully visible, and playing like a video
-test("pointing at a ready-made plays what it makes beside the row, covering none of the words", async ({ page, isMobile }) => {
+// Chowderr 2026-12-10 8:08 PM and 8:55 PM: the preview plays like a video, follows the mouse, and
+// shows the whole frame without hiding what the pointer is on
+test("pointing at a ready-made plays what it makes in a card that follows the mouse", async ({ page, isMobile }) => {
   test.skip(isMobile, "phones show a still in each row instead");
   await page.goto("/use-cases/podcasts");
-  const rows = page.locator("#ready-mades a[href^='/docs/']");
+  const rows = page.locator("#ready-mades button[aria-haspopup='dialog']");
+  const card = page.locator("#ready-mades .hb-we1-float");
   const box = (l: import("@playwright/test").Locator) => l.evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
-  for (const i of [0, 2, 7]) {
+  for (const [i, fx] of [[0, 0.2], [2, 0.5], [7, 0.3]] as const) {
     const row = rows.nth(i);
     await row.scrollIntoViewIfNeeded();
-    await row.hover();
+    const rb = await box(row);
+    const px = rb.left + rb.width * fx;
+    const py = rb.top + rb.height / 2;
+    await page.mouse.move(px, py, { steps: 6 });
     const video = page.locator("#ready-mades .hb-we1-float .hb-we1-art[data-on='true'] video");
     await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0), { timeout: 8000 }).toBe(true);
-    await page.waitForTimeout(700);
-    const card = await box(page.locator("#ready-mades .hb-we1-float"));
-    for (let j = 0; j < 8; j++) {
-      for (const part of [".hb-we1-name", ".hb-we1-tag", ".hb-we1-meta"]) {
-        const t = await box(rows.nth(j).locator(part));
-        const overlaps = t.right > card.left && t.left < card.right && t.bottom > card.top && t.top < card.bottom;
-        expect(overlaps, `row ${j + 1} ${part} under the card for row ${i + 1}`).toBe(false);
-      }
-    }
+    await page.waitForTimeout(900);
+    const c = await box(card);
+    const list = await box(page.locator("#ready-mades .hb-we1-list"));
+    expect(c.left, "card starts beside the pointer").toBeGreaterThan(px);
+    expect(c.left - px, "and close to it").toBeLessThan(60);
+    expect(c.right).toBeLessThanOrEqual(list.right + 1);
+    expect(c.top).toBeGreaterThanOrEqual(list.top - 1);
+    expect(c.bottom).toBeLessThanOrEqual(list.bottom + 1);
   }
 });
