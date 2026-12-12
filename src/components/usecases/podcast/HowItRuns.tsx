@@ -1,7 +1,7 @@
 "use client";
 
 import { HowStickyScroll } from "@/components/hyperblur/how-sticky-scroll";
-import { Recording } from "./Recording";
+import { Recording } from "../template/Recording";
 import { RUN_STEPS } from "./podcast-data";
 
 /** The app at work on the episode: the run, the back catalogue, then review, each a real recording. */

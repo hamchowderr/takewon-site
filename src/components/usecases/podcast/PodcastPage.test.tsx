@@ -117,7 +117,7 @@ describe("Podcast use case page", () => {
     const tablist = screen.getByRole("tablist", { name: "One episode, everything that comes out" });
     for (const o of OUTPUTS) {
       fireEvent.click(within(tablist).getByRole("tab", { name: new RegExp(o.tab) }));
-      const tree = within(screen.getByRole("tabpanel")).getByRole("list", { name: "The episode's folders in the Library" });
+      const tree = within(screen.getByRole("tabpanel")).getByRole("list", { name: "The recording's folders in the Library" });
       expect(tree, o.id).toHaveTextContent("Uploads");
       for (const d of EPISODE_LIBRARY) expect(tree).toHaveTextContent(d.folder.replace(/^Finished\//, ""));
       const open = EPISODE_LIBRARY.find((d) => d.folder === o.folder)!;

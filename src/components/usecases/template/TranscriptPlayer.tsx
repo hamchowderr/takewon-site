@@ -3,13 +3,13 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Video } from "./Player";
-import { MEDIA, TRANSCRIPT } from "./podcast-data";
+import type { TranscriptLine } from "./types";
 
-/** Twenty seconds of the episode with the transcript takewon wrote for it: the line being said lights up, and any line jumps the video there. */
-export function TranscriptPlayer() {
+/** A short part of the recording with the transcript takewon wrote for it: the line being said lights up, and any line jumps the video there. */
+export function TranscriptPlayer({ lines, src, poster, label, listLabel, caption }: { lines: TranscriptLine[]; src: string; poster: string; label: string; listLabel: string; caption: string }) {
   const box = React.useRef<HTMLDivElement>(null);
   const [now, setNow] = React.useState(0);
-  const line = TRANSCRIPT.findLastIndex((l) => l.t <= now);
+  const line = lines.findLastIndex((l) => l.t <= now);
 
   const seek = (t: number) => {
     const video = box.current?.querySelector("video");
@@ -23,10 +23,10 @@ export function TranscriptPlayer() {
     <figure className="flex flex-col gap-4">
       {/* Media events don't bubble, but they do pass through the capture phase. */}
       <div ref={box} onTimeUpdateCapture={(e) => setNow((e.target as HTMLVideoElement).currentTime)} onSeekedCapture={(e) => setNow((e.target as HTMLVideoElement).currentTime)}>
-        <Video src={`${MEDIA}/transcript-clip.mp4`} poster={`${MEDIA}/transcript-clip.jpg`} label="Twenty seconds of the episode, the host then the guest talking" />
+        <Video src={src} poster={poster} label={label} />
       </div>
-      <ol className="flex flex-col gap-1 rounded-xl bg-white p-2 shadow-[0_0_0_1px_var(--line)]" aria-label="The transcript of those twenty seconds">
-        {TRANSCRIPT.map((l, i) => (
+      <ol className="flex flex-col gap-1 rounded-xl bg-white p-2 shadow-[0_0_0_1px_var(--line)]" aria-label={listLabel}>
+        {lines.map((l, i) => (
           <li key={l.at}>
             <button
               type="button"
@@ -44,7 +44,7 @@ export function TranscriptPlayer() {
           </li>
         ))}
       </ol>
-      <figcaption className="text-[13px] text-[var(--mute)]">The lines as takewon wrote them, timed to the episode. Play it, or pick a line to jump there.</figcaption>
+      <figcaption className="text-[13px] text-[var(--mute)]">{caption}</figcaption>
     </figure>
   );
 }
