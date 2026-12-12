@@ -1,11 +1,10 @@
-import { FileIcon, FolderIcon, FolderOpenIcon } from "lucide-react";
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { CarouselViewer } from "./CarouselViewer";
+import { CarouselViewer } from "../template/CarouselViewer";
 import { cn } from "@/lib/utils";
-import { EPISODE_LIBRARY, MEDIA } from "./podcast-data";
-import { Audio, Video } from "./Player";
-import { TranscriptPlayer } from "./TranscriptPlayer";
+import { CAROUSEL_SLIDES, MEDIA, TRANSCRIPT } from "./podcast-data";
+import { Audio, Video } from "../template/Player";
+import { TranscriptPlayer } from "../template/TranscriptPlayer";
 import { YouTubeWatch } from "./YouTubeWatch";
 
 /** A small caption under a file: what it is, in the same words the app's Library uses. */
@@ -73,7 +72,7 @@ export function OutputMedia({ id }: { id: string }) {
         </div>
       );
     case "carousel":
-      return <CarouselViewer />;
+      return <CarouselViewer media={MEDIA} slides={CAROUSEL_SLIDES} />;
     case "thumbnails":
       return (
         <figure>
@@ -93,67 +92,17 @@ export function OutputMedia({ id }: { id: string }) {
         </figure>
       );
     default:
-      return <TranscriptPlayer />;
+      return (
+        <TranscriptPlayer
+          lines={TRANSCRIPT}
+          src={`${MEDIA}/transcript-clip.mp4`}
+          poster={`${MEDIA}/transcript-clip.jpg`}
+          label="Twenty seconds of the episode, the host then the guest talking"
+          listLabel="The transcript of those twenty seconds"
+          caption="The lines as takewon wrote them, timed to the episode. Play it, or pick a line to jump there."
+        />
+      );
   }
 }
 
 
-/** Where an output's files land in the Library, under the text in the dark card. */
-/**
- * The episode's whole Library, every folder it filled, with this tab's folder open on its files
- * and the rest showing how many they hold.
- */
-export function LibraryTree({ open }: { open: string }) {
-  const top = (f: string) => (f.startsWith("Finished/") ? "Finished" : f);
-  const firstFinished = EPISODE_LIBRARY.findIndex((d) => top(d.folder) === "Finished");
-  return (
-    <div className="mt-7">
-      <div className="flex items-center gap-2 text-[12px] leading-snug text-[rgb(243_243_246/.6)]">
-        <span className="font-mono">Library</span>
-        <span aria-hidden="true">·</span>
-        <span>Everything from Whats Appening Ep 8</span>
-      </div>
-      <ul className="mt-3 flex flex-col gap-1 font-mono text-[12.5px] leading-snug" aria-label="The episode's folders in the Library">
-        {EPISODE_LIBRARY.map((d, i) => {
-          const isOpen = d.folder === open;
-          const group = top(d.folder);
-          const showGroup = i === firstFinished;
-          const name = group === "Finished" ? d.folder.slice(9) : d.folder;
-          return (
-            <li key={d.folder} className={group === "Finished" ? "pl-0" : undefined} aria-current={isOpen ? "true" : undefined}>
-              {showGroup ? (
-                <div className="flex items-center gap-2 py-0.5 text-[rgb(243_243_246/.6)]">
-                  <FolderOpenIcon aria-hidden="true" className="size-3.5 shrink-0" />
-                  Finished
-                </div>
-              ) : null}
-              <div
-                className={cn(
-                  "flex min-w-0 items-center gap-2 py-0.5",
-                  group === "Finished" && "pl-5",
-                  isOpen ? "text-[#b9adff]" : "text-[rgb(243_243_246/.6)]",
-                )}
-              >
-                {isOpen ? <FolderOpenIcon aria-hidden="true" className="size-3.5 shrink-0" /> : <FolderIcon aria-hidden="true" className="size-3.5 shrink-0" />}
-                <span className="truncate">{name}</span>
-                {isOpen ? null : <span className="ml-auto shrink-0 tabular-nums">{d.count ?? d.files.length}</span>}
-              </div>
-              {isOpen ? (
-                <ul className={cn("mt-1 mb-1.5 flex flex-col gap-1.5 border-l border-white/12 pl-3.5 font-sans text-[14px]", group === "Finished" ? "ml-[27px]" : "ml-[7px]")}>
-                  {d.files.map((f) => (
-                    <li key={f} className="flex min-w-0 items-center gap-2 text-[#f3f3f6]">
-                      <FileIcon aria-hidden="true" className="size-3.5 shrink-0 text-[#b9adff]" />
-                      <span className="truncate" title={f}>
-                        {f}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}

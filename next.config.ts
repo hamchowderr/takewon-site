@@ -10,10 +10,12 @@ const nextConfig: NextConfig = {
   // The docs for AI apps and agents (src/lib/llms.ts): each page as Markdown, and the llms.txt files
   // The self-hosting guides moved under /docs/self-hosting when the docs split into two sections.
   async redirects() {
-    return ["requirements", "install", "install-server", "install-with-ai", "updating", "uninstall", "help"].flatMap((page) => [
+    // Coaches and Webinars became one page, Recorded Sessions.
+    const merged = ["coaches", "webinars"].map((id) => ({ source: `/use-cases/${id}`, destination: "/use-cases/recorded-sessions", permanent: true }));
+    return [...merged, ...["requirements", "install", "install-server", "install-with-ai", "updating", "uninstall", "help"].flatMap((page) => [
       { source: `/docs/${page}`, destination: `/docs/self-hosting/${page}`, permanent: true },
       { source: `/docs/${page}.md`, destination: `/docs/self-hosting/${page}.md`, permanent: true },
-    ]);
+    ])];
   },
   async rewrites() {
     return [

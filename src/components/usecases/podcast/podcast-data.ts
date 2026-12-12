@@ -4,6 +4,9 @@
  * the "What's Appening" podcast (episode 8) in the demo team. Nothing here is a number we made up.
  */
 
+import type { ReadyMadeArt } from "../template/ReadyMadeDialog";
+import type { LibraryFolder, ReadyMade, TranscriptLine } from "../template/types";
+
 export const MEDIA = "/media/podcasts";
 
 export const HERO = {
@@ -83,7 +86,7 @@ export const OUTPUTS: Output[] = [
 ];
 
 /** Lines from the transcript takewon made of the episode, as it made them. */
-export const TRANSCRIPT = [
+export const TRANSCRIPT: TranscriptLine[] = [
   { at: "1:13", t: 0, text: "so it's about data structures and about how the internet works, rather than the ability to write" },
   { at: "1:18", t: 5, text: "lines of code because you have those other things are they're going to it's going to overlap." },
   { at: "1:23", t: 10, text: "Like that. And that's why I say that it's going to overlap whether it's you being curious," },
@@ -95,7 +98,7 @@ export const TRANSCRIPT = [
  * Everything episode 8 left in the demo team's Library, by folder, as preview's Library lists it
  * (repeat runs left out). Podcast Package keeps only the MP3 there.
  */
-export const EPISODE_LIBRARY: { folder: string; files: string[]; count?: number }[] = [
+export const EPISODE_LIBRARY: LibraryFolder[] = [
   { folder: "Uploads", files: ["Whats Appening Ep 8.mp4"] },
   { folder: "Finished/Podcast Package", files: ["Whats Appening Ep 8 MP3.mp3"] },
   { folder: "Finished/Episode To Audio And Transcript", files: ["Whats Appening Ep 8 MP3.mp3", "Its transcript, as text, SRT or VTT"] },
@@ -145,7 +148,7 @@ export const MEASURES = [
 ];
 
 /** The podcast ready-mades and the steps inside each, by their names in the app. */
-export const READY_MADES = [
+export const READY_MADES: ReadyMade[] = [
   { name: "Podcast Package", when: "A new episode video comes in", steps: ["Add your intro and outro", "Add background music", "Even out loudness for platforms", "Convert to MP3"], body: "The finished episode, as a video and an MP3." },
   { name: "Podcast Master And Transcript", when: "A new recording comes in, audio or video", steps: ["Clean up a voice recording", "Transcribe"], body: "Audio or video in. A cleaned-up voice at -16 LUFS as an MP3, and its transcript." },
   { name: "Clips That Follow The Speaker", when: "A new episode video comes in", steps: ["Clips for a platform", "Follow the speaker", "Caption video"], body: "Vertical clips that follow whoever is talking." },
@@ -190,3 +193,15 @@ export const QUESTIONS = [
     a: "Add an approval step. The clips wait in Review, where your editor or client can leave a comment on the paused moment and approve or send them back.",
   },
 ];
+
+/** The real output each ready-made made from episode 8, playing as you point at it. */
+export const READY_ART: Record<string, ReadyMadeArt> = {
+  "Podcast Package": { video: "finished-episode", poster: "finished-episode", alt: "The finished episode opening on the show's intro" },
+  "Podcast Master And Transcript": { video: "episode-clip", poster: "episode-clip", alt: "The host and guest on the episode's call" },
+  "Clips That Follow The Speaker": { video: "speaker-clip", poster: "speaker-clip", alt: "A vertical clip holding on the person talking", aspect: "9 / 16" },
+  "Teasers In Three Lengths": { video: "teaser-15", poster: "teaser-15", alt: "The 15 second captioned teaser" },
+  "Episode To Audio And Transcript": { video: "transcript-clip", poster: "transcript-clip", alt: "The host and guest talking, the part the transcript lines come from" },
+  "Episode Video For YouTube": { video: "youtube-episode", poster: "youtube-episode", alt: "Cover art with a moving sound wave" },
+  "Carousel From A Video": { video: "carousel-slides", poster: "carousel-1", alt: "The episode's carousel, all 8 slides in turn", aspect: "4 / 5" },
+  "Branded Thumbnails For Finished Videos": { video: "clear-thumbnails", poster: "clear-thumbnail-1", alt: "The episode's three thumbnails in turn" },
+};

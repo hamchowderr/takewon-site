@@ -5,20 +5,24 @@ import {
   Captions,
   Check,
   CircleCheckBig,
+  Download,
   FileAudio,
   Film,
   FolderOpen,
   GalleryHorizontalEnd,
   GalleryThumbnails,
   ImagePlay,
+  ListOrdered,
   type LucideIcon,
   Mic,
   Music2,
   ScanFace,
   ScissorsLineDashed,
   SquareScissors,
+  Star,
   Upload,
   Volume2,
+  Webhook,
   Workflow,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -40,12 +44,18 @@ const STEP_LOOK: Record<string, { icon: LucideIcon; tint: string }> = {
   "Audio with cover art": { icon: ImagePlay, tint: "text-pink-600" },
   "Make A Carousel": { icon: GalleryHorizontalEnd, tint: "text-pink-600" },
   "Make Thumbnails": { icon: GalleryThumbnails, tint: "text-pink-600" },
+  "Chapters and show notes": { icon: ListOrdered, tint: "text-orange-600" },
+  "Best Moments": { icon: Star, tint: "text-orange-600" },
+  "Video thumbnail": { icon: GalleryThumbnails, tint: "text-violet-600" },
+  "Clean Up Pauses And Retakes": { icon: ScissorsLineDashed, tint: "text-violet-600" },
+  "Download media": { icon: Download, tint: "text-teal-600" },
 };
 
 /** What starts it, drawn the way the app draws that trigger. */
 function triggerIcon(when: string): LucideIcon {
   if (when.startsWith("Another automation finishes")) return CircleCheckBig;
   if (/ makes /.test(when)) return Workflow;
+  if (when.startsWith("Another tool sends")) return Webhook;
   return Upload;
 }
 

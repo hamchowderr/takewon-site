@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { siYoutube } from "simple-icons";
 import { MEDIA } from "./podcast-data";
-import { Video } from "./Player";
+import { Video } from "../template/Player";
 
 /**
  * The YouTube video the run made, shown the way it sits on a YouTube watch page: the player,

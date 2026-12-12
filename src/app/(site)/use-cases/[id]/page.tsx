@@ -4,6 +4,11 @@ import { CASES, CASE_LINES } from "@/components/sections/use-case-data";
 import { UseCasePage, caseById } from "@/components/sections/UseCasePage";
 import { PodcastPage } from "@/components/usecases/podcast/PodcastPage";
 import { HERO as PODCAST_HERO } from "@/components/usecases/podcast/podcast-data";
+import { RecordedSessionsPage } from "@/components/usecases/recorded-sessions/RecordedSessionsPage";
+import { HERO as SESSIONS_HERO } from "@/components/usecases/recorded-sessions/sessions-data";
+
+/** Pages built from the use case template: their own hero words stand as the description. */
+const OWN_HERO: Record<string, { title: string; lede: string }> = { podcasts: PODCAST_HERO, "recorded-sessions": SESSIONS_HERO };
 
 export const dynamicParams = false;
 
@@ -15,7 +20,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const c = caseById(id);
   if (!c) return {};
-  const description = c.id === "podcasts" ? `${PODCAST_HERO.title} ${PODCAST_HERO.lede}` : `${CASE_LINES[c.id]}. ${c.body}`;
+  const hero = OWN_HERO[c.id];
+  const description = hero ? `${hero.title} ${hero.lede}` : `${CASE_LINES[c.id]}. ${c.body}`;
   const url = `/use-cases/${c.id}`;
   return {
     title: `takewon for ${c.tab}`,
@@ -30,5 +36,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { id } = await params;
   if (!caseById(id)) notFound();
   if (id === "podcasts") return <PodcastPage />;
+  if (id === "recorded-sessions") return <RecordedSessionsPage />;
   return <UseCasePage id={id} />;
 }

@@ -12,12 +12,13 @@ import { FeaturesLiveTabs } from "@/components/hyperblur/features-live-tabs";
 import { HeroScrollExpand } from "@/components/hyperblur/hero-scroll-expand";
 import { EarlyAccess } from "@/components/sections/EarlyAccess";
 import { type HubApp, IntegrationHub } from "@/components/uiloft/integration-hub";
-import { LibraryTree, OutputMedia } from "./OutputMedia";
+import { LibraryTree } from "../template/LibraryTree";
+import { ReadyMades } from "../template/ReadyMades";
+import { Loop } from "../template/Recording";
+import { SoundDialog } from "../template/SoundDialog";
+import { OutputMedia } from "./OutputMedia";
 import { HowItRuns } from "./HowItRuns";
-import { ReadyMades } from "./ReadyMades";
-import { Loop } from "./Recording";
-import { SoundDialog } from "./SoundDialog";
-import { HERO, MEASURES, MEDIA, OUTPUTS, QUESTIONS } from "./podcast-data";
+import { EPISODE_LIBRARY, HERO, MEASURES, MEDIA, OUTPUTS, QUESTIONS, READY_ART, READY_MADES } from "./podcast-data";
 
 const H2 = "font-display text-[clamp(2rem,4vw,3.25rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance";
 const LEDE = "mt-4 max-w-[56ch] text-[clamp(16px,1.4vw,18px)] leading-relaxed text-pretty text-[var(--soft)]";
@@ -96,7 +97,15 @@ export function PodcastPage() {
         media={<Loop src={`${MEDIA}/episode-clip.mp4`} poster={`${MEDIA}/episode-clip.jpg`} label="What's Appening episode 8: the host and guest on a call" width={1280} height={720} />}
         stamp="EPISODE 8 · 21:47"
         caption={<>&ldquo;You&rsquo;re saying, don&rsquo;t start with coding, start with understanding APIs.&rdquo;</>}
-        action={<SoundDialog />}
+        action={
+          <SoundDialog
+            title={<>What&rsquo;s Appening, episode 8, from 21:47</>}
+            description="The 49 seconds of the episode the page opens on, with sound."
+            src={`${MEDIA}/episode-clip.mp4`}
+            poster={`${MEDIA}/episode-clip.jpg`}
+            label="What's Appening episode 8 from 21:47: the host and guest talk about starting with APIs"
+          />
+        }
       />
 
       <section data-clip="Where" aria-labelledby="where-title" className="where-field py-[clamp(56px,8vw,112px)]">
@@ -124,7 +133,7 @@ export function PodcastPage() {
             body: o.body,
             mini: <Image src={`${MEDIA}/${MINI[o.id]}`} alt="" width={320} height={200} sizes="160px" />,
             view: <OutputMedia id={o.id} />,
-            detail: <LibraryTree open={o.folder} />,
+            detail: <LibraryTree open={o.folder} library={EPISODE_LIBRARY} source="Whats Appening Ep 8" />,
             foot: (
               <>
                 Made by <b>{o.made}</b>
@@ -165,7 +174,7 @@ export function PodcastPage() {
             Ready-mades for podcast teams
           </h2>
           <p className={LEDE}>Add one and it runs on every new episode. Each is plain steps you can open and change.</p>
-          <ReadyMades />
+          <ReadyMades media={MEDIA} items={READY_MADES} art={READY_ART} madeFrom="episode 8" />
         </div>
       </section>
 

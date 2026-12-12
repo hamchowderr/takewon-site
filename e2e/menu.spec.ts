@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { CASES } from "../src/components/sections/use-case-data";
 
 // Chowderr 2026-12-02: the menu works like n8n's; Use cases is a group in the menu with pages under it
 test("the Use cases menu opens its cards and a card opens that group's page", async ({ page, isMobile }) => {
@@ -14,7 +15,7 @@ test("the Use cases menu opens its cards and a card opens that group's page", as
     await uses.hover();
     const cards = page.getByRole("list", { name: "Use Cases" });
     await expect(cards).toBeVisible();
-    await expect(cards.getByRole("link")).toHaveCount(7);
+    await expect(cards.getByRole("link")).toHaveCount(CASES.length);
     await cards.getByRole("link", { name: /Podcast Teams/ }).click();
   }
   await expect(page).toHaveURL(/\/use-cases\/podcasts$/);

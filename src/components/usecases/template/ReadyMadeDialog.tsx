@@ -4,25 +4,31 @@ import { PlayIcon } from "lucide-react";
 import Link from "next/link";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { AutomationFlow } from "./AutomationFlow";
-import { MEDIA, READY_MADES } from "./podcast-data";
+import type { ReadyMade } from "./types";
 
 /** `aspect` is the file's own shape, so a vertical clip or a 4:5 slide shows whole and fills its space. */
 export type ReadyMadeArt = { video: string; poster: string; alt: string; aspect?: string };
 
 /**
  * One ready-made opened up: what starts it, its steps in order as the automation runs them, and
- * what it made from episode 8, playing beside them.
+ * what it made from the page's recording, playing beside them.
  */
 export function ReadyMadeDialog({
   index,
+  items,
   art,
+  media,
+  madeFrom,
   onClose,
 }: {
   index: number | null;
+  items: ReadyMade[];
   art: Record<string, ReadyMadeArt>;
+  media: string;
+  madeFrom: string;
   onClose: () => void;
 }) {
-  const r = index === null ? null : READY_MADES[index];
+  const r = index === null ? null : items[index];
   const a = r ? art[r.name] : null;
   return (
     <Dialog open={r !== null} onOpenChange={(open) => {
@@ -43,8 +49,8 @@ export function ReadyMadeDialog({
                   key={a.video}
                   className="mx-auto max-h-[min(56svh,440px)] w-auto max-w-full rounded-xl bg-[var(--ink)] object-contain"
                   style={{ aspectRatio: a.aspect ?? "16 / 9" }}
-                  src={`${MEDIA}/${a.video}.mp4`}
-                  poster={`${MEDIA}/${a.poster}.jpg`}
+                  src={`${media}/${a.video}.mp4`}
+                  poster={`${media}/${a.poster}.jpg`}
                   aria-label={a.alt}
                   autoPlay
                   muted
@@ -53,7 +59,7 @@ export function ReadyMadeDialog({
                 />
                 <figcaption className="mt-3 flex items-center justify-center gap-2 text-[13px] text-[var(--mute)]">
                   <PlayIcon aria-hidden="true" className="size-3.5" />
-                  What it made from episode 8
+                  What it made from {madeFrom}
                 </figcaption>
               </figure>
             </div>

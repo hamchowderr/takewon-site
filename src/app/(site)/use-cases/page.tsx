@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { UseCaseHub } from "@/components/sections/UseCasePage";
 
-const description = "What takewon makes from one recording for creators, editing agencies, podcast teams, music video teams, coaches, webinars and people editing with AI.";
+const description = "What takewon makes from one recording for creators, editing agencies, podcast teams, music video teams, recorded sessions and people editing with AI.";
 
 export const metadata: Metadata = {
   title: "Use Cases",

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { CASES } from "../src/components/sections/use-case-data";
 
 /** The home page on a phone: its own layout, with nothing that scrolls sideways. */
 test.describe("home page on a phone", () => {
@@ -269,7 +270,7 @@ test.describe("home page on a phone", () => {
     await expect(page.locator("#use-cases .seg")).toBeHidden();
     await expect(page.locator("#case-panel")).toBeHidden();
     const cards = page.locator(".case-stack > .case-card");
-    await expect(cards).toHaveCount(7);
+    await expect(cards).toHaveCount(CASES.length);
     const vh = page.viewportSize()!.height;
     // every card fits on the screen under the bar, so none is covered before it has been read
     for (const c of await cards.all()) expect((await c.boundingBox())!.height).toBeLessThan(vh - 80 - 6 * 14);
