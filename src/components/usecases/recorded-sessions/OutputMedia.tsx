@@ -10,22 +10,22 @@ function Caption({ children }: { children: ReactNode }) {
   return <figcaption className="mt-2.5 text-[13px] text-[var(--mute)]">{children}</figcaption>;
 }
 
-/** The real file (or files) one output tab shows, from the day 8 runs. */
+/** The real file (or files) one output tab shows, from the talk's runs. */
 export function OutputMedia({ id }: { id: string }) {
   switch (id) {
     case "replay":
       return (
         <div className="flex flex-col gap-5">
           <figure>
-            <Video src={`${MEDIA}/session-clip.mp4`} poster={`${MEDIA}/session-clip.jpg`} label="The session from 18:18: the screen share of Remotion previewing an animation, with the teacher's camera in the corner" />
-            <Caption>The replay, from 18:18</Caption>
+            <Video src={`${MEDIA}/session-clip.mp4`} poster={`${MEDIA}/session-clip.jpg`} label="The talk from 8:42: someone in the room asks why it runs on a server, and the speaker answers on stage" />
+            <Caption>The replay, from 8:42</Caption>
           </figure>
           <figure>
-            <Audio src={`${MEDIA}/replay.mp3`} label="The session's MP3, its sound evened out, the same 46 seconds" />
-            <Caption>The MP3 for a podcast feed, the same 46 seconds</Caption>
+            <Audio src={`${MEDIA}/replay.mp3`} label="The session's MP3, its sound evened out, the same 43 seconds" />
+            <Caption>The MP3 for a podcast feed, the same 43 seconds</Caption>
           </figure>
           <figure>
-            <Image src={`${MEDIA}/replay-thumbnail.jpg`} alt="The thumbnail it picked for the replay" width={1152} height={720} className="h-auto w-full rounded-lg" />
+            <Image src={`${MEDIA}/replay-thumbnail.jpg`} alt="The thumbnail it picked for the replay" width={1280} height={720} className="h-auto w-full rounded-lg" />
             <Caption>The thumbnail</Caption>
           </figure>
         </div>
@@ -36,17 +36,17 @@ export function OutputMedia({ id }: { id: string }) {
           lines={CHAPTERS.map((c) => ({ at: c.at, t: c.t, text: c.title }))}
           src={`${MEDIA}/chapters.mp4`}
           poster={`${MEDIA}/chapters.jpg`}
-          label="The first eight seconds of each of the session's eleven chapters, in turn"
-          listLabel="The session's chapters"
-          caption="All eleven chapters it wrote, with where each starts. Pick one to see the session there."
+          label="The first eight seconds of each of the talk's twelve chapters, in turn"
+          listLabel="The talk's chapters"
+          caption="All twelve chapters it wrote, with where each starts. Pick one to see the talk there."
         />
       );
     case "clips":
       return (
         <div className="grid grid-cols-2 gap-4">
           {CLIPS.map((n) => (
-            <figure key={n} className={n === 1 ? "col-span-2" : undefined}>
-              <Video src={`${MEDIA}/clip-${n}.mp4`} poster={`${MEDIA}/clip-${n}.jpg`} label={`Highlight clip ${n} of ${CLIPS.length}: a moment from the session's screen share, captioned`} />
+            <figure key={n}>
+              <Video src={`${MEDIA}/clip-${n}.mp4`} poster={`${MEDIA}/clip-${n}.jpg`} label={`Highlight clip ${n} of ${CLIPS.length}: a moment from the talk on stage, captioned`} />
               <Caption>
                 Clip {n} of {CLIPS.length}
               </Caption>
@@ -62,9 +62,9 @@ export function OutputMedia({ id }: { id: string }) {
           lines={TRANSCRIPT}
           src={`${MEDIA}/session-clip.mp4`}
           poster={`${MEDIA}/session-clip.jpg`}
-          label="The session from 18:18, the teacher talking over the screen share"
+          label="The talk from 8:42, a question from the room and the answer"
           listLabel="The transcript of those seconds"
-          caption="The lines as takewon wrote them, timed to the session. Play it, or pick a line to jump there."
+          caption="The lines as takewon wrote them, timed to the talk. Play it, or pick a line to jump there."
         />
       );
   }

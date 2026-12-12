@@ -21,7 +21,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/use-cases/recorded-sess
 const TABS = "What one session became";
 
 // Chowderr 2026-12-11 10:13 PM approved the outline: one Recorded Sessions page (coaches and webinars together),
-// built on the podcast page's template from one real teaching call (day 8, Remotion)
+// built on the podcast page's template from one real talk (AI Cafe, to a live room)
 describe("Recorded Sessions use case page", () => {
   it("has the template's sections in order, with no measured section", () => {
     const { container } = render(<RecordedSessionsPage />);
@@ -74,7 +74,7 @@ describe("Recorded Sessions use case page", () => {
   it("lists every chapter, and a chapter jumps the video there", () => {
     render(<RecordedSessionsPage />);
     fireEvent.click(within(screen.getByRole("tablist", { name: TABS })).getByRole("tab", { name: /Chapters/ }));
-    const items = within(screen.getByRole("list", { name: "The session's chapters" })).getAllByRole("button");
+    const items = within(screen.getByRole("list", { name: "The talk's chapters" })).getAllByRole("button");
     expect(items).toHaveLength(CHAPTERS.length);
     CHAPTERS.forEach((c, i) => expect(items[i]).toHaveTextContent(`${c.at}${c.title}`));
     const video = screen.getByRole("tabpanel").querySelector("video")!;
@@ -102,7 +102,7 @@ describe("Recorded Sessions use case page", () => {
     fireEvent.click(within(screen.getByRole("tablist", { name: TABS })).getByRole("tab", { name: /Carousel/ }));
     const slides = within(screen.getByRole("group", { name: "Pick a slide" })).getAllByRole("button");
     expect(slides).toHaveLength(CAROUSEL_SLIDES.length);
-    expect(slides.at(-1)).toHaveAccessibleName(`Slide ${CAROUSEL_SLIDES.length}: Watch the whole session`);
+    expect(slides.at(-1)).toHaveAccessibleName(`Slide ${CAROUSEL_SLIDES.length}: Watch the whole talk`);
   });
 
   it("times each transcript line to the session", () => {

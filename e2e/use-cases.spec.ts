@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { CASES } from "../src/components/sections/use-case-data";
 
 // Chowderr 2026-12-02: every group has its own page, reached from the menu and the homepage
-// podcasts has its own page (podcast-page.spec.ts)
-for (const c of CASES.filter((x) => x.id !== "podcasts")) {
+// podcasts and recorded-sessions use the podcast page layout, checked by the hero-fit test below
+for (const c of CASES.filter((x) => x.id !== "podcasts" && x.id !== "recorded-sessions")) {
   test(`/use-cases/${c.id} shows its recordings and never scrolls sideways`, async ({ page }) => {
     await page.goto(`/use-cases/${c.id}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(c.title);

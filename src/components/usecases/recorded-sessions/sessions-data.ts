@@ -1,7 +1,7 @@
 /**
  * The words on takewon.com/use-cases/recorded-sessions. Every output, step name and setting
- * here comes from the app: the ready-mades in its automation catalogue, run on a real teaching
- * call (day 8 of "30 days building with Claude Code", a 66 minute cut) in the demo team.
+ * here comes from the app: the ready-mades in its automation catalogue, run on a real talk
+ * (a 51 minute AI Cafe session given to a live room, questions included) in the demo team.
  * Nothing here is a number we made up.
  */
 
@@ -11,17 +11,17 @@ import type { LibraryFolder, ReadyMade, TranscriptLine } from "../template/types
 export const MEDIA = "/media/recorded-sessions";
 
 /** The recording, as it is named in the demo team's Library. */
-export const SOURCE = "Day 8 Remotion Session";
+export const SOURCE = "AI Cafe Live Talk";
 
 /** How It Runs shows app recordings of the session's runs; it stays off the page until they are recorded. */
 export const HOW_SCENES_READY = false;
 
 export const HERO = {
   title: "Every session you teach, cut into chapters and clips.",
-  lede: "Upload the call. You get the replay with even sound, chapters with show notes, captioned highlight clips, a transcript and a carousel, without opening an editor.",
+  lede: "Upload the recording. You get the replay with even sound, chapters with show notes, captioned highlight clips, a transcript and a carousel, without opening an editor.",
 };
 
-/** The outputs of one session, each a real file from the day 8 runs. */
+/** The outputs of one session, each a real file from the talk's runs. */
 export type Output = {
   id: string;
   name: string;
@@ -55,7 +55,7 @@ export const OUTPUTS: Output[] = [
     name: "Highlight Clips",
     tab: "Highlight Clips",
     made: "Coaching Session Pack",
-    body: "The best moments, picked from what was said, cut and captioned. These are for LinkedIn, so the screen keeps its shape and the code stays readable.",
+    body: "The best moments, picked from what was said, cut and captioned. These are for LinkedIn, so the whole stage stays in frame.",
     folder: "LinkedIn",
   },
   {
@@ -80,47 +80,50 @@ export const OUTPUTS: Output[] = [
 export type Chapter = { at: string; title: string; /** seconds into chapters.mp4, eight a chapter */ t: number };
 
 export const CHAPTERS: Chapter[] = [
-  { at: "0:00", title: "Greetings and catching up" },
-  { at: "2:07", title: "Workshop premise and Remotion intro" },
-  { at: "4:44", title: "Remotion licensing, API and editor starter" },
-  { at: "8:48", title: "Setting up project and Remotion skill" },
-  { at: "17:50", title: "Planning fixes for educational videos" },
-  { at: "25:17", title: "Discovering Remotion AI SDK integration" },
-  { at: "33:35", title: "Branching and reviewing the agent plan" },
-  { at: "39:10", title: "Testing results and avatar video" },
-  { at: "46:56", title: "SVG registries and narration generation" },
-  { at: "58:55", title: "Cloning prompt-to-video starter" },
-  { at: "1:01:16", title: "Wrap-up and HeyGen plans" },
+  { at: "0:00", title: "Introduction and Speaker Background" },
+  { at: "1:29", title: "Origin of the NCA Toolkit" },
+  { at: "3:45", title: "What FFMPEG Is and How It Works" },
+  { at: "6:40", title: "Templates and Setup" },
+  { at: "8:41", title: "Q&A: Servers, Hard Drives, S3" },
+  { at: "12:18", title: "Q&A: Premiere, n8n and AI's Role" },
+  { at: "16:57", title: "Live Demo: Clip Generation Form" },
+  { at: "24:37", title: "Why Use It and How AI Helps" },
+  { at: "29:17", title: "Demo Results and Building Automations" },
+  { at: "36:19", title: "Stephen's Community and Open Source Choices" },
+  { at: "40:32", title: "Hard Drive Workflows and New Automation" },
+  { at: "47:33", title: "Processing Time and Server Performance" },
 ].map((c, i) => ({ ...c, t: i * 8 }));
 
-/** The five highlight clips, in the order the run made them. */
-export const CLIPS = [1, 2, 3, 4, 5];
+/** The highlight clips, in the order the run made them. The run made five; the one about other automation platforms is left off this page. */
+export const CLIPS = [1, 2, 3, 4];
 
 /** Lines from the transcript takewon made of the session, as it made them. */
 export const TRANSCRIPT: TranscriptLine[] = [
-  { at: "18:18", t: 0, text: "I'm just going to do something. I'm thinking real quick of what I want to change and how I want" },
-  { at: "18:24", t: 6.5, text: "it to, because I think what's interesting is like with these, you have to be," },
-  { at: "18:33", t: 14.9, text: "Claude, that's actually really good with that stuff in the background. Claude Code," },
-  { at: "18:39", t: 20.9, text: "Claude Code in Chrome, which is like a Chrome MCP that clicks into that stuff." },
+  { at: "8:42", t: 0.4, text: "You mentioned that you're using a private server." },
+  { at: "8:47", t: 5.8, text: "Is it just because the storage reasons or is it for security or?" },
+  { at: "8:51", t: 9.5, text: "No. We put it on a server because I don't run it on my computer." },
+  { at: "9:08", t: 26.7, text: "Most people are doing this in some automated way so simple example." },
+  { at: "9:13", t: 31.6, text: "You have Zoom meetings that you want to turn into content." },
+  { at: "9:16", t: 34.1, text: "When that Zoom meeting is done, it gets uploaded into the toolkit" },
+  { at: "9:21", t: 39.1, text: "and then that automation happens. You get sent a link back and that's it." },
 ];
 
 export const CAROUSEL_SLIDES = [
-  "Make motion graphics with Claude Code and Remotion",
-  "Give Claude the Remotion page as a skill",
-  "Be specific, or it won't fix it",
-  "Build it on a separate branch",
-  "Plan first, then let agents work in parallel",
-  "Where this goes next: product demos",
-  "Watch the whole session",
+  "One free tool replaces your pile of media subscriptions",
+  "FFMPEG, turned into an API",
+  "What FFMPEG can already do",
+  "Why it runs on a server",
+  "The AI builds the automation, not the video",
+  "Watch the whole talk",
 ];
 
-/** Everything the ready-mades on this page left in the demo team's Library for day 8, by folder. */
+/** Everything the ready-mades on this page left in the demo team's Library for the talk, by folder. */
 export const SESSION_LIBRARY: LibraryFolder[] = [
   { folder: "Uploads", files: [`${SOURCE}.mp4`] },
   { folder: "Finished/Sermon, Webinar Or Lecture Pack", files: [`${SOURCE} MP3.mp3`, `${SOURCE} thumbnail.jpg`, "Its transcript, as text, SRT or VTT"] },
   { folder: "Finished/Coaching Session Pack", files: ["Its chapters and show notes", "Its transcript, as text, SRT or VTT"] },
   { folder: "LinkedIn", files: CLIPS.map((n) => `${SOURCE} LinkedIn clip ${n} captioned.mp4`) },
-  { folder: "Finished/Carousel From A Video", files: [`${SOURCE} carousel slide 1 to 7.png`, `${SOURCE} carousel.pdf`, `${SOURCE} carousel slides.zip`], count: 9 },
+  { folder: "Finished/Carousel From A Video", files: [`${SOURCE} carousel slide 1 to 6.png`, `${SOURCE} carousel.pdf`, `${SOURCE} carousel slides.zip`], count: 8 },
 ];
 
 /** Coaching Session Pack, step by step, as the run page shows it. */
@@ -139,7 +142,7 @@ export const READY_MADES: ReadyMade[] = [
 export const QUESTIONS = [
   {
     q: "Can it handle long sessions?",
-    a: "Yes. The session on this page is over an hour. Chapters, clips and the transcript are made from the whole recording.",
+    a: "Yes. The talk on this page is 51 minutes. Chapters, clips and the transcript are made from the whole recording.",
   },
   {
     q: "Can I leave parts out, like a private screen?",
@@ -163,12 +166,12 @@ export const QUESTIONS = [
   },
 ];
 
-/** The real output each ready-made made from day 8, playing as you point at it. */
+/** The real output each ready-made made from the talk, playing as you point at it. */
 export const READY_ART: Record<string, ReadyMadeArt> = {
-  "Coaching Session Pack": { video: "clip-2", poster: "clip-2", alt: "A captioned highlight clip from the session" },
-  "Sermon, Webinar Or Lecture Pack": { video: "session-clip", poster: "session-clip", alt: "The session, its sound evened out" },
-  "Carousel From A Video": { video: "carousel-slides", poster: "carousel-1", alt: "The session's carousel, all 7 slides in turn", aspect: "4 / 5" },
-  "Clean Up Pauses And Retakes": { video: "session-clip", poster: "session-clip", alt: "The session the ready-mades ran on" },
-  "Caption Every New Upload": { video: "clip-1", poster: "clip-1", alt: "A captioned clip from the session" },
-  "Transcribe A Link": { video: "session-clip", poster: "session-clip", alt: "The session the transcript was made from" },
+  "Coaching Session Pack": { video: "clip-2", poster: "clip-2", alt: "A captioned highlight clip from the talk" },
+  "Sermon, Webinar Or Lecture Pack": { video: "session-clip", poster: "session-clip", alt: "The talk, its sound evened out" },
+  "Carousel From A Video": { video: "carousel-slides", poster: "carousel-1", alt: "The talk's carousel, all 6 slides in turn", aspect: "4 / 5" },
+  "Clean Up Pauses And Retakes": { video: "session-clip", poster: "session-clip", alt: "The talk the ready-mades ran on" },
+  "Caption Every New Upload": { video: "clip-1", poster: "clip-1", alt: "A captioned clip from the talk" },
+  "Transcribe A Link": { video: "session-clip", poster: "session-clip", alt: "The talk the transcript was made from" },
 };

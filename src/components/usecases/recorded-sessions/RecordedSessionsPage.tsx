@@ -61,7 +61,7 @@ export function RecordedSessionsPage() {
         headingId="uc-title"
         height="calc(100svh - 68px - var(--tl-h, 0px))"
         style={{ "--hb-va1-top": "68px" } as CSSProperties}
-        aspect={1152 / 720}
+        aspect={16 / 9}
         title={HERO.title}
         titleStart="Every session."
         titleEnd="Every clip."
@@ -83,17 +83,17 @@ export function RecordedSessionsPage() {
             <span aria-current="page">Recorded Sessions</span>
           </nav>
         }
-        topEnd={<span className="max-sm:hidden">Day 8 of 30, a live Claude Code session</span>}
-        media={<Loop src={`${MEDIA}/session-clip.mp4`} poster={`${MEDIA}/session-clip.jpg`} label="The session's screen share: Remotion previewing an animation, the teacher's camera in the corner" width={1152} height={720} />}
-        stamp="DAY 8 · 18:18"
-        caption={<>&ldquo;You definitely have to be super specific in what&rsquo;s not happening.&rdquo;</>}
+        topEnd={<span className="max-sm:hidden">AI Cafe, a talk to a live room</span>}
+        media={<Loop src={`${MEDIA}/session-clip.mp4`} poster={`${MEDIA}/session-clip.jpg`} label="On stage at AI Cafe: the speaker answers a question from the room, slides on the screen behind" width={1280} height={720} />}
+        stamp="AI CAFE · 8:42"
+        caption={<>&ldquo;You have Zoom meetings that you want to turn into content.&rdquo;</>}
         action={
           <SoundDialog
-            title={<>Day 8, from 18:18</>}
+            title={<>AI Cafe, from 8:42</>}
             description="The 46 seconds of the session the page opens on, with sound."
             src={`${MEDIA}/session-clip.mp4`}
             poster={`${MEDIA}/session-clip.jpg`}
-            label="Day 8 from 18:18: the teacher explains being specific with Claude Code over a Remotion preview"
+            label="AI Cafe from 8:42: a question from the room about servers, and the answer"
           />
         }
       />
@@ -116,7 +116,7 @@ export function RecordedSessionsPage() {
           aria-labelledby="outputs-title"
           headingId="outputs-title"
           title="What one session became"
-          subtitle="All of it made from one real 66 minute teaching call, by the ready-mades below, with nobody editing."
+          subtitle="All of it made from one real 51 minute talk, by the ready-mades below, with nobody editing."
           items={OUTPUTS.map((o) => ({
             label: o.tab,
             title: o.name,
@@ -145,7 +145,7 @@ export function RecordedSessionsPage() {
             Ready-mades for recorded sessions
           </h2>
           <p className={LEDE}>Add one and it runs on every new session. Each is plain steps you can open and change.</p>
-          <ReadyMades media={MEDIA} items={READY_MADES} art={READY_ART} madeFrom="day 8" />
+          <ReadyMades media={MEDIA} items={READY_MADES} art={READY_ART} madeFrom="the talk" />
         </div>
       </section>
 
