@@ -18,7 +18,7 @@ import { Loop } from "../template/Recording";
 import { SoundDialog } from "../template/SoundDialog";
 import { HowItRuns } from "./HowItRuns";
 import { OutputMedia } from "./OutputMedia";
-import { HERO, MEDIA, OUTPUTS, QUESTIONS, READY_ART, READY_MADES, SESSION_LIBRARY, SOURCE } from "./sessions-data";
+import { HERO, HOW_SCENES_READY, MEDIA, OUTPUTS, QUESTIONS, READY_ART, READY_MADES, SESSION_LIBRARY, SOURCE } from "./sessions-data";
 
 const H2 = "font-display text-[clamp(2rem,4vw,3.25rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance";
 const LEDE = "mt-4 max-w-[56ch] text-[clamp(16px,1.4vw,18px)] leading-relaxed text-pretty text-[var(--soft)]";
@@ -64,7 +64,7 @@ export function RecordedSessionsPage() {
         aspect={1152 / 720}
         title={HERO.title}
         titleStart="Every session."
-        titleEnd="Chapters and clips."
+        titleEnd="Every clip."
         subtitle={HERO.lede}
         actions={
           <>
@@ -133,11 +133,11 @@ export function RecordedSessionsPage() {
         />
       </div>
 
-      <section data-clip="How" id="how" aria-labelledby="how-title" className="bg-[var(--ink)] py-[clamp(64px,9vw,128px)]">
+      {HOW_SCENES_READY && <section data-clip="How" id="how" aria-labelledby="how-title" className="bg-[var(--ink)] py-[clamp(64px,9vw,128px)]">
         <div className="wrap">
           <HowItRuns />
         </div>
-      </section>
+      </section>}
 
       <section data-clip="Ready-mades" id="ready-mades" aria-labelledby="ready-mades-title" className="bg-[var(--panel)] py-[clamp(64px,9vw,128px)]">
         <div className="wrap">

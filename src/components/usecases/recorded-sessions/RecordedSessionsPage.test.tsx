@@ -27,7 +27,7 @@ describe("Recorded Sessions use case page", () => {
     const { container } = render(<RecordedSessionsPage />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Every session you teach, cut into chapters and clips.");
     const clips = [...container.querySelectorAll("[data-clip]")].map((s) => s.getAttribute("data-clip"));
-    expect(clips).toEqual(["Intro", "Where", "Outputs", "How", "Ready-mades", "FAQ", "Close", "Beta"]);
+    expect(clips).toEqual(["Intro", "Where", "Outputs", "Ready-mades", "FAQ", "Close", "Beta"]);
   });
 
   it("only uses files that are on the site", () => {

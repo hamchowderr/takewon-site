@@ -46,3 +46,20 @@ test("the use cases hub shows each team as a pill with its recording, and links 
   await expect(page).toHaveURL(/\/use-cases\/recorded-sessions$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+for (const path of ["/use-cases/podcasts", "/use-cases/recorded-sessions"]) {
+  test(`every hero word on ${path} fits on screen`, async ({ page }) => {
+    if (!page.viewportSize() || page.viewportSize()!.width >= 1024) await page.setViewportSize({ width: 1920, height: 1000 });
+    await page.goto(path);
+    const words = page.locator(".hb-va1-w");
+    await expect(words).toHaveCount(2);
+    for (const word of await words.all()) {
+      const box = await word.boundingBox();
+      const width = page.viewportSize()!.width;
+      expect(box).not.toBeNull();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+      expect(await word.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    }
+  });
+}

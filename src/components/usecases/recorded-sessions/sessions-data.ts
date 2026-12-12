@@ -13,6 +13,9 @@ export const MEDIA = "/media/recorded-sessions";
 /** The recording, as it is named in the demo team's Library. */
 export const SOURCE = "Day 8 Remotion Session";
 
+/** How It Runs shows app recordings of the session's runs; it stays off the page until they are recorded. */
+export const HOW_SCENES_READY = false;
+
 export const HERO = {
   title: "Every session you teach, cut into chapters and clips.",
   lede: "Upload the call. You get the replay with even sound, chapters with show notes, captioned highlight clips, a transcript and a carousel, without opening an editor.",
