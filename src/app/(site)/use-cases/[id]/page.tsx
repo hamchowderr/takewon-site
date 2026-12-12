@@ -4,11 +4,13 @@ import { CASES, CASE_LINES } from "@/components/sections/use-case-data";
 import { UseCasePage, caseById } from "@/components/sections/UseCasePage";
 import { PodcastPage } from "@/components/usecases/podcast/PodcastPage";
 import { HERO as PODCAST_HERO } from "@/components/usecases/podcast/podcast-data";
+import { AgenciesPage } from "@/components/usecases/agencies/AgenciesPage";
+import { HERO as AGENCIES_HERO } from "@/components/usecases/agencies/agencies-data";
 import { RecordedSessionsPage } from "@/components/usecases/recorded-sessions/RecordedSessionsPage";
 import { HERO as SESSIONS_HERO } from "@/components/usecases/recorded-sessions/sessions-data";
 
 /** Pages built from the use case template: their own hero words stand as the description. */
-const OWN_HERO: Record<string, { title: string; lede: string }> = { podcasts: PODCAST_HERO, "recorded-sessions": SESSIONS_HERO };
+const OWN_HERO: Record<string, { title: string; lede: string }> = { podcasts: PODCAST_HERO, "recorded-sessions": SESSIONS_HERO, agencies: AGENCIES_HERO };
 
 export const dynamicParams = false;
 
@@ -37,5 +39,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!caseById(id)) notFound();
   if (id === "podcasts") return <PodcastPage />;
   if (id === "recorded-sessions") return <RecordedSessionsPage />;
+  if (id === "agencies") return <AgenciesPage />;
   return <UseCasePage id={id} />;
 }
