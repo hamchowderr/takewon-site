@@ -51,7 +51,7 @@ describe("Agencies use case page", () => {
   it("shows every branded clip of both clients", () => {
     render(<AgenciesPage />);
     tab(/Branded Clips/);
-    const srcs = [...screen.getByRole("tabpanel").querySelectorAll("video")].map((v) => v.getAttribute("src"));
+    const srcs = [...screen.getByRole("tabpanel").querySelectorAll("[data-clip-src]")].map((v) => v.getAttribute("data-clip-src"));
     expect(srcs).toEqual(CLIENTS.flatMap((c) => Array.from({ length: CLIP_COUNT }, (_, i) => `/media/agencies/${c.id}-clip-${i + 1}.mp4`)));
   });
 

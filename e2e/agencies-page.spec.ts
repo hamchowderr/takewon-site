@@ -19,12 +19,24 @@ test("each agency output fills its panel beside the card", async ({ page, isMobi
   }
 });
 
-test("every branded clip plays, for both clients", async ({ page }) => {
+test("every branded clip is a tile with no controls over its captions, and plays large with sound", async ({ page }) => {
   await page.goto("/use-cases/agencies");
-  const videos = page.locator("#outputs [role=tabpanel] video");
-  await expect(videos).toHaveCount(10);
-  const first = videos.first();
-  await first.scrollIntoViewIfNeeded();
-  await first.evaluate((v: HTMLVideoElement) => { v.muted = true; return v.play(); });
-  await expect.poll(() => first.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
+  const tiles = page.locator("#outputs [role=tabpanel] [data-clip-src]");
+  await expect(tiles).toHaveCount(10);
+  await expect(page.locator("#outputs [role=tabpanel] video")).toHaveCount(0);
+  await tiles.first().scrollIntoViewIfNeeded();
+  await tiles.first().click();
+  const dialog = page.getByRole("dialog", { name: /What's Appening Podcast, clip 1 of 5/ });
+  const video = dialog.locator("video");
+  await expect(video).toHaveAttribute("src", "/media/agencies/wa-clip-1.mp4");
+  await video.evaluate((v: HTMLVideoElement) => { v.muted = true; return v.play(); });
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
+  // the controls sit under the picture, not over it
+  const v = (await video.boundingBox())!;
+  const bar = (await dialog.locator("media-control-bar").boundingBox())!;
+  expect(bar.y).toBeGreaterThanOrEqual(v.y + v.height - 1);
+  // the time bar stretches across the strip
+  expect((await dialog.locator("media-time-range").boundingBox())!.width).toBeGreaterThan(v.width * 0.6);
+  // the whole clip fits on screen
+  expect(bar.y + bar.height).toBeLessThanOrEqual(page.viewportSize()!.height);
 });

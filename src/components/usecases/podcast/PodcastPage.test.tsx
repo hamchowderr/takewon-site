@@ -79,7 +79,7 @@ describe("Podcast use case page", () => {
     const panel = () => screen.getByRole("tabpanel");
     const pick = (label: string) => fireEvent.click(tabs.find((t) => t.textContent?.includes(label))!);
     pick("Speaker Clips");
-    expect([...panel().querySelectorAll("video")].map((v) => v.getAttribute("src"))).toEqual(["/media/podcasts/speaker-clip.mp4", "/media/podcasts/speaker-clip-2.mp4"]);
+    expect([...panel().querySelectorAll("[data-clip-src]")].map((v) => v.getAttribute("data-clip-src"))).toEqual(["/media/podcasts/speaker-clip.mp4", "/media/podcasts/speaker-clip-2.mp4"]);
     pick("Teasers");
     expect([...panel().querySelectorAll("video")].map((v) => v.getAttribute("src"))).toEqual([15, 30, 60].map((n) => `/media/podcasts/teaser-${n}.mp4`));
     pick("Thumbnails");

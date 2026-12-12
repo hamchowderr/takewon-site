@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { CarouselViewer } from "../template/CarouselViewer";
 import { cn } from "@/lib/utils";
 import { CAROUSEL_SLIDES, MEDIA, TRANSCRIPT } from "./podcast-data";
+import { ClipTile } from "../template/ClipTile";
 import { Audio, Video } from "../template/Player";
 import { TranscriptPlayer } from "../template/TranscriptPlayer";
 import { YouTubeWatch } from "./YouTubeWatch";
@@ -33,10 +34,10 @@ export function OutputMedia({ id }: { id: string }) {
         <div className="grid grid-cols-2 gap-4 sm:gap-6">
           {[1, 2].map((n) => (
             <figure key={n}>
-              <Video
-                tall
+              <ClipTile
                 src={`${MEDIA}/speaker-clip${n === 1 ? "" : "-2"}.mp4`}
                 poster={`${MEDIA}/speaker-clip${n === 1 ? "" : "-2"}.jpg`}
+                title={`Clip ${n}`}
                 label={`Clip ${n}: a vertical clip where the frame holds on whoever is talking, captioned`}
               />
               <Caption>Clip {n}</Caption>

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { Video } from "../template/Player";
+import { ClipTile } from "../template/ClipTile";
 import { CLIENTS, CLIP_COUNT, EDITOR_FILES, MEDIA } from "./agencies-data";
 
 function Caption({ children }: { children: ReactNode }) {
@@ -33,7 +33,12 @@ export function OutputMedia({ id }: { id: string }) {
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
                 {CLIP_NUMBERS.map((n) => (
                   <figure key={n}>
-                    <Video tall src={`${MEDIA}/${c.id}-clip-${n}.mp4`} poster={`${MEDIA}/${c.id}-clip-${n}.jpg`} label={`${c.name} clip ${n} of ${CLIP_COUNT}: captioned, with the ${c.name} logo, ending on the card “${c.card}”`} />
+                    <ClipTile
+                      src={`${MEDIA}/${c.id}-clip-${n}.mp4`}
+                      poster={`${MEDIA}/${c.id}-clip-${n}.jpg`}
+                      title={`${c.name}, clip ${n} of ${CLIP_COUNT}`}
+                      label={`${c.name} clip ${n} of ${CLIP_COUNT}: captioned, with the ${c.name} logo, ending on the card “${c.card}”`}
+                    />
                     <Caption>
                       Clip {n} of {CLIP_COUNT}
                     </Caption>
