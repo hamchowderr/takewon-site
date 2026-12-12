@@ -200,7 +200,7 @@ describe("UseCases", () => {
   it("shows what goes in and what comes out for each team, and every tab has an icon", () => {
     render(<UseCases />);
     for (const tab of screen.getAllByRole("tab")) expect(tab.querySelector("svg")).not.toBeNull();
-    for (const name of ["Creators", "Editing Agencies", "Podcast Teams", "Music Video Teams", "Coaches", "Webinars"]) {
+    for (const name of ["Creators", "Editing Agencies", "Podcast Teams", "Music Video Teams", "Recorded Sessions"]) {
       fireEvent.mouseDown(screen.getByRole("tab", { name }));
       const panel = screen.getByRole("tabpanel");
       expect(panel.querySelector(".case-in")?.textContent).toMatch(/^In.+/);
@@ -278,15 +278,14 @@ describe("the ask straight after the scene", () => {
 });
 
 describe("use cases from the newer features", () => {
-  it("adds coaches and webinars, built on meeting recordings, chapters, best moments, follow the speaker and the calendar", () => {
+  it("has one tab for recorded sessions, classes and webinars, built on meeting recordings, chapters and best moments", () => {
     render(<UseCases />);
-    fireEvent.mouseDown(screen.getByRole("tab", { name: "Coaches" }));
-    let panel = screen.getByRole("tabpanel");
+    expect(screen.queryByRole("tab", { name: "Coaches" })).toBeNull();
+    expect(screen.queryByRole("tab", { name: "Webinars" })).toBeNull();
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Recorded Sessions" }));
+    const panel = screen.getByRole("tabpanel");
     expect(panel).toHaveTextContent("Zoom, Google Meet or Microsoft Teams");
-    expect(panel).toHaveTextContent("Best Moments as Vertical Clips");
-    fireEvent.mouseDown(screen.getByRole("tab", { name: "Webinars" }));
-    panel = screen.getByRole("tabpanel");
-    expect(panel).toHaveTextContent("Clips That Follow the Speaker");
-    expect(panel).toHaveTextContent("Posts Planned on the Calendar");
+    expect(panel).toHaveTextContent("Chapters and Notes for the Replay");
+    expect(panel).toHaveTextContent("Captioned Highlight Clips");
   });
 });

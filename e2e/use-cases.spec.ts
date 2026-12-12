@@ -23,11 +23,11 @@ test("the homepage use case links to its page", async ({ page, isMobile }) => {
 
 // Chowderr 2026-12-10: the use case pages the AI Apps way: pills on top, one panel that ends where its words end
 test("on a use case page, picking a step shows its recording and its words, with no space left under them", async ({ page }) => {
-  await page.goto("/use-cases/coaches");
-  await page.getByRole("tablist", { name: "How takewon does it" }).getByRole("tab", { name: /Search what was said/ }).click();
+  await page.goto("/use-cases/agencies");
+  await page.getByRole("tablist", { name: "How takewon does it" }).getByRole("tab", { name: /Your own storage/ }).click();
   const panel = page.locator("section#how").getByRole("tabpanel");
-  await expect(panel.locator("video")).toHaveAttribute("src", "/media/features/library.mp4");
-  const link = panel.getByRole("link", { name: "Search your library" });
+  await expect(panel.locator("video")).toHaveAttribute("src", "/media/features/files.mp4");
+  const link = panel.getByRole("link", { name: "Where files go" });
   const p = (await panel.boundingBox())!;
   const l = (await link.boundingBox())!;
   expect(p.y + p.height - (l.y + l.height)).toBeLessThanOrEqual(2);
@@ -39,10 +39,10 @@ test("on a use case page, picking a step shows its recording and its words, with
 
 test("the use cases hub shows each team as a pill with its recording, and links to its page", async ({ page }) => {
   await page.goto("/use-cases");
-  await page.getByRole("tablist", { name: "Who it’s for" }).getByRole("tab", { name: "Coaches" }).click();
+  await page.getByRole("tablist", { name: "Who it’s for" }).getByRole("tab", { name: "Recorded Sessions" }).click();
   const panel = page.locator("section#teams").getByRole("tabpanel");
   await expect(panel.locator("video")).toHaveAttribute("src", "/media/features/zoom.mp4");
-  await panel.getByRole("link", { name: "More for Coaches" }).click();
-  await expect(page).toHaveURL(/\/use-cases\/coaches$/);
+  await panel.getByRole("link", { name: "More for Recorded Sessions" }).click();
+  await expect(page).toHaveURL(/\/use-cases\/recorded-sessions$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

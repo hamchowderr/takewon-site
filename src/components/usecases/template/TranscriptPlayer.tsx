@@ -10,6 +10,8 @@ export function TranscriptPlayer({ lines, src, poster, label, listLabel, caption
   const box = React.useRef<HTMLDivElement>(null);
   const [now, setNow] = React.useState(0);
   const line = lines.findLastIndex((l) => l.t <= now);
+  // Times past an hour ("1:01:16") need a wider column.
+  const cols = lines.some((l) => l.at.length > 5) ? "grid-cols-[4.25rem_1fr]" : "grid-cols-[3rem_1fr]";
 
   const seek = (t: number) => {
     const video = box.current?.querySelector("video");
@@ -33,7 +35,8 @@ export function TranscriptPlayer({ lines, src, poster, label, listLabel, caption
               onClick={() => seek(l.t)}
               aria-current={i === line ? "true" : undefined}
               className={cn(
-                "grid w-full cursor-pointer grid-cols-[3rem_1fr] gap-3 rounded-lg px-3 py-2 text-left text-[15px] leading-relaxed transition-colors duration-200",
+                cols,
+                "grid w-full cursor-pointer gap-3 rounded-lg px-3 py-2 text-left text-[15px] leading-relaxed transition-colors duration-200",
                 "hover:bg-[var(--panel)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-hidden",
                 i === line ? "bg-[color-mix(in_oklab,var(--accent)_9%,white)] text-[var(--ink)]" : "text-[var(--soft)]",
               )}

@@ -4,7 +4,6 @@ import UsersGroupIcon from "@/components/itshover/users-group-icon";
 import Volume2Icon from "@/components/itshover/volume-2-icon";
 import VinylIcon from "@/components/itshover/vinyl-icon";
 import UsersIcon from "@/components/itshover/users-icon";
-import PlayerIcon from "@/components/itshover/player-icon";
 import RefreshIcon from "@/components/itshover/refresh-icon";
 import { AudioLines, BadgeCheck, FileText, Play, SquarePen } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
@@ -76,33 +75,18 @@ export const CASES: { id: string; tab: string; icon: typeof CameraIcon; title: s
     ],
   },
   {
-    id: "coaches",
-    tab: "Coaches",
+    id: "recorded-sessions",
+    tab: "Recorded Sessions",
     icon: UsersIcon,
     title: "Teach the session. The replay builds itself.",
-    body: "Connect Zoom, Google Meet or Microsoft Teams once and every recorded session comes in on its own. It is split into chapters, the strongest moments become clips, and the notes are written for the replay, so your next lesson is the only thing you prepare.",
-    without: "Someone downloads each call from Zoom, uploads it again somewhere else, and writes the notes by hand.",
-    input: "A recorded coaching call or class",
+    body: "Connect Zoom, Google Meet or Microsoft Teams once and every recorded session, class or webinar comes in on its own. It gets even sound, chapters with show notes and a transcript, and the best moments become captioned clips, so your next session is the only thing you prepare.",
+    without: "Someone downloads each call, uploads it again somewhere else, writes the notes by hand, and the replay sits there uncut.",
+    input: "A recorded session, class or webinar",
     outputs: [
       { label: "Chapters and Notes for the Replay", shape: "doc" },
-      { label: "Best Moments as Vertical Clips", shape: "tall", logos: ["tiktok", "instagram", "youtube"] },
-      { label: "Full Replay for Your Course", shape: "wide", logos: ["youtube"] },
+      { label: "Captioned Highlight Clips", shape: "wide", logos: ["linkedin", "youtube"] },
+      { label: "Full Replay with Even Sound", shape: "wide", logos: ["youtube"] },
       { label: "Searchable by What Was Said", shape: "doc" },
-    ],
-  },
-  {
-    id: "webinars",
-    tab: "Webinars",
-    icon: PlayerIcon,
-    title: "The stream ends. The week of posts is planned.",
-    body: "The recording arrives by itself and gets chapters and show notes ready for YouTube. Wide shots of a panel become tall clips that keep whoever is talking in frame, and the posts go onto your content calendar for the days ahead.",
-    without: "The recording sits on the landing page because nobody has time to cut it.",
-    input: "The webinar or live show recording",
-    outputs: [
-      { label: "Chapters and Show Notes for YouTube", shape: "wide", logos: ["youtube"] },
-      { label: "Clips That Follow the Speaker", shape: "tall", logos: ["tiktok", "instagram", "linkedin"] },
-      { label: "Posts Planned on the Calendar", shape: "approve" },
-      { label: "Timeline for Your Editor", shape: "edit", logos: ["premiere", "resolve", "finalcut"] },
     ],
   },
   {
@@ -129,8 +113,7 @@ export const CASE_LINES: Record<string, string> = {
   agencies: "Clips in each client’s brand, with their yes first",
   podcasts: "Audio, clips and a transcript from every episode",
   music: "Cover art videos, shorts and lyric videos",
-  coaches: "Replays with chapters, notes and clips",
-  webinars: "Chapters, show notes and speaker clips",
+  "recorded-sessions": "Replays with chapters, notes and clips",
   "local-ai": "Describe an edit once, run it on every recording",
 };
 
@@ -144,8 +127,7 @@ export const CASE_JOBS: Record<string, string[]> = {
   agencies: ["brand", "review", "editors", "files"],
   podcasts: ["moments", "library", "follow", "runs"],
   music: ["templates", "brand", "editors", "calendar"],
-  coaches: ["zoom", "moments", "library", "review"],
-  webinars: ["zoom", "moments", "follow", "schedule"],
+  "recorded-sessions": ["zoom", "moments", "library", "review"],
   "local-ai": ["steps", "templates", "runs", "mcp"],
 };
 
@@ -165,7 +147,6 @@ export const CASE_CHORES: Record<string, string[]> = {
   agencies: ["Run this client’s script", "Add their logo", "Email it for approval", "Chase the reply"],
   podcasts: ["Upload", "Pick the clips", "Caption them", "Crop and rename"],
   music: ["Cover art video", "Vertical short", "Lyric video", "Canvas loop"],
-  coaches: ["Download from Zoom", "Upload it again", "Write the notes", "Cut a clip"],
-  webinars: ["Download the stream", "Find the good parts", "Cut the clips", "Write show notes"],
+  "recorded-sessions": ["Download from Zoom", "Upload it again", "Write the notes", "Cut a clip"],
   "local-ai": ["Open the agent", "Explain the style again", "Wait", "Fix and re-run"],
 };

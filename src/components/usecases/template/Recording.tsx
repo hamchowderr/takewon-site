@@ -47,12 +47,12 @@ export function Loop({ src, poster, label, width, height, className, active = tr
   );
 }
 
-/** A screen recording of the app, made on the podcast episode. */
-export function Recording({ name, label, active }: { name: string; label: string; active?: boolean }) {
+/** A screen recording of the app, made on the page's recording. `media` is the page's folder. */
+export function Recording({ name, label, active, media = "/media/podcasts" }: { name: string; label: string; active?: boolean; media?: string }) {
   return (
     <Loop
-      src={`/media/podcasts/${name}.mp4`}
-      poster={`/media/podcasts/${name}.jpg`}
+      src={`${media}/${name}.mp4`}
+      poster={`${media}/${name}.jpg`}
       label={label}
       width={1600}
       height={1000}

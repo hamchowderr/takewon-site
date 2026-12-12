@@ -34,8 +34,7 @@ const HUB_JOB: Record<string, string> = {
   agencies: "brand",
   podcasts: "library",
   music: "editors",
-  coaches: "zoom",
-  webinars: "follow",
+  "recorded-sessions": "zoom",
   "local-ai": "steps",
 };
 
