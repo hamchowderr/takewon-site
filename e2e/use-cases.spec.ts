@@ -23,11 +23,11 @@ test("the homepage use case links to its page", async ({ page, isMobile }) => {
 
 // Chowderr 2026-12-10: the use case pages the AI Apps way: pills on top, one panel that ends where its words end
 test("on a use case page, picking a step shows its recording and its words, with no space left under them", async ({ page }) => {
-  await page.goto("/use-cases/agencies");
-  await page.getByRole("tablist", { name: "How takewon does it" }).getByRole("tab", { name: /Your own storage/ }).click();
+  await page.goto("/use-cases/creators");
+  await page.getByRole("tablist", { name: "How takewon does it" }).getByRole("tab", { name: /Plan on a calendar/ }).click();
   const panel = page.locator("section#how").getByRole("tabpanel");
-  await expect(panel.locator("video")).toHaveAttribute("src", "/media/features/files.mp4");
-  const link = panel.getByRole("link", { name: "Where files go" });
+  await expect(panel.locator("video")).toHaveAttribute("src", "/media/features/calendar.mp4");
+  const link = panel.getByRole("link", { name: "How the calendar works" });
   const p = (await panel.boundingBox())!;
   const l = (await link.boundingBox())!;
   expect(p.y + p.height - (l.y + l.height)).toBeLessThanOrEqual(2);
