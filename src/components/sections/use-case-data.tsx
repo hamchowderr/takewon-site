@@ -118,19 +118,6 @@ export const CASE_LINES: Record<string, string> = {
 };
 
 
-/**
- * The recordings each group's page shows, by id: the home page's feature and "around the clip" recordings
- * (public/media/features). Each one is a real screen recording of the app.
- */
-export const CASE_JOBS: Record<string, string[]> = {
-  creators: ["templates", "moments", "follow", "calendar"],
-  agencies: ["brand", "review", "editors", "files"],
-  podcasts: ["moments", "library", "follow", "runs"],
-  music: ["templates", "brand", "editors", "calendar"],
-  "recorded-sessions": ["zoom", "moments", "library", "review"],
-  "local-ai": ["steps", "templates", "runs", "mcp"],
-};
-
 /** The small picture for each kind of output. */
 export function ShapeArt({ shape }: { shape: Shape }) {
   if (shape === "audio") return <AudioLines size={22} />;
@@ -141,12 +128,3 @@ export function ShapeArt({ shape }: { shape: Shape }) {
 }
 
 
-/** What someone does by hand for each recording without takewon, in order: the "week without" scene. */
-export const CASE_CHORES: Record<string, string[]> = {
-  creators: ["Open the editor", "Find the moments", "Caption each clip", "Crop for each feed"],
-  agencies: ["Run this client’s script", "Add their logo", "Email it for approval", "Chase the reply"],
-  podcasts: ["Upload", "Pick the clips", "Caption them", "Crop and rename"],
-  music: ["Cover art video", "Vertical short", "Lyric video", "Canvas loop"],
-  "recorded-sessions": ["Download from Zoom", "Upload it again", "Write the notes", "Cut a clip"],
-  "local-ai": ["Open the agent", "Explain the style again", "Wait", "Fix and re-run"],
-};

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CASES, CASE_LINES } from "@/components/sections/use-case-data";
-import { UseCasePage, caseById } from "@/components/sections/UseCasePage";
+import { caseById } from "@/components/sections/UseCasePage";
 import { PodcastPage } from "@/components/usecases/podcast/PodcastPage";
 import { HERO as PODCAST_HERO } from "@/components/usecases/podcast/podcast-data";
 import { AgenciesPage } from "@/components/usecases/agencies/AgenciesPage";
@@ -10,11 +10,13 @@ import { MusicPage } from "@/components/usecases/music/MusicPage";
 import { HERO as MUSIC_HERO } from "@/components/usecases/music/music-data";
 import { CreatorsPage } from "@/components/usecases/creators/CreatorsPage";
 import { HERO as CREATORS_HERO } from "@/components/usecases/creators/creators-data";
+import { EditingAiPage } from "@/components/usecases/editing-ai/EditingAiPage";
+import { HERO as EDITING_AI_HERO } from "@/components/usecases/editing-ai/editing-ai-data";
 import { RecordedSessionsPage } from "@/components/usecases/recorded-sessions/RecordedSessionsPage";
 import { HERO as SESSIONS_HERO } from "@/components/usecases/recorded-sessions/sessions-data";
 
 /** Pages built from the use case template: their own hero words stand as the description. */
-const OWN_HERO: Record<string, { title: string; lede: string }> = { podcasts: PODCAST_HERO, "recorded-sessions": SESSIONS_HERO, agencies: AGENCIES_HERO, music: MUSIC_HERO, creators: CREATORS_HERO };
+const OWN_HERO: Record<string, { title: string; lede: string }> = { podcasts: PODCAST_HERO, "recorded-sessions": SESSIONS_HERO, agencies: AGENCIES_HERO, music: MUSIC_HERO, creators: CREATORS_HERO, "local-ai": EDITING_AI_HERO };
 
 export const dynamicParams = false;
 
@@ -46,5 +48,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (id === "agencies") return <AgenciesPage />;
   if (id === "music") return <MusicPage />;
   if (id === "creators") return <CreatorsPage />;
-  return <UseCasePage id={id} />;
+  if (id === "local-ai") return <EditingAiPage />;
+  notFound();
 }
