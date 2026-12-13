@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { CASES } from "../src/components/sections/use-case-data";
 
 // Chowderr 2026-12-02: every group has its own page, reached from the menu and the homepage
-// podcasts and recorded-sessions use the podcast page layout, checked by the hero-fit test below
-for (const c of CASES.filter((x) => x.id !== "podcasts" && x.id !== "recorded-sessions")) {
+// podcasts, recorded-sessions and agencies use the podcast page layout, checked by the hero-fit test below
+for (const c of CASES.filter((x) => x.id !== "podcasts" && x.id !== "recorded-sessions" && x.id !== "agencies")) {
   test(`/use-cases/${c.id} shows its recordings and never scrolls sideways`, async ({ page }) => {
     await page.goto(`/use-cases/${c.id}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(c.title);
@@ -23,11 +23,11 @@ test("the homepage use case links to its page", async ({ page, isMobile }) => {
 
 // Chowderr 2026-12-10: the use case pages the AI Apps way: pills on top, one panel that ends where its words end
 test("on a use case page, picking a step shows its recording and its words, with no space left under them", async ({ page }) => {
-  await page.goto("/use-cases/agencies");
-  await page.getByRole("tablist", { name: "How takewon does it" }).getByRole("tab", { name: /Your own storage/ }).click();
+  await page.goto("/use-cases/creators");
+  await page.getByRole("tablist", { name: "How takewon does it" }).getByRole("tab", { name: /Plan on a calendar/ }).click();
   const panel = page.locator("section#how").getByRole("tabpanel");
-  await expect(panel.locator("video")).toHaveAttribute("src", "/media/features/files.mp4");
-  const link = panel.getByRole("link", { name: "Where files go" });
+  await expect(panel.locator("video")).toHaveAttribute("src", "/media/features/calendar.mp4");
+  const link = panel.getByRole("link", { name: "How the calendar works" });
   const p = (await panel.boundingBox())!;
   const l = (await link.boundingBox())!;
   expect(p.y + p.height - (l.y + l.height)).toBeLessThanOrEqual(2);
@@ -47,7 +47,7 @@ test("the use cases hub shows each team as a pill with its recording, and links 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-for (const path of ["/use-cases/podcasts", "/use-cases/recorded-sessions"]) {
+for (const path of ["/use-cases/podcasts", "/use-cases/recorded-sessions", "/use-cases/agencies"]) {
   test(`every hero word on ${path} fits on screen`, async ({ page }) => {
     if (!page.viewportSize() || page.viewportSize()!.width >= 1024) await page.setViewportSize({ width: 1920, height: 1000 });
     await page.goto(path);
