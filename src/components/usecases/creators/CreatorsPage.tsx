@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { siInstagram, siTiktok, siYoutube } from "simple-icons";
+import { siFacebook, siInstagram, siTiktok, siYoutube } from "simple-icons";
 import { Cta1 } from "@/components/ballmac/blocks/cta-1/cta-1";
 import {
   DropboxMark,
@@ -72,6 +72,11 @@ const GOES_OUT: HubApp[] = [
     name: "Instagram",
     mark: <BrandIcon icon={siInstagram} />,
     text: "The vertical clips, for Reels",
+  },
+  {
+    name: "Facebook",
+    mark: <BrandIcon icon={siFacebook} />,
+    text: "The vertical clips for Reels, and the full talk",
   },
 ];
 

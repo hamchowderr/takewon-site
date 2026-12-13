@@ -157,5 +157,7 @@ describe("Creators use case page", () => {
     );
     expect(container.textContent).not.toMatch(/\bMake\b/);
     expect(container.textContent).toMatch(/takewon does not post them for you/);
+    for (const app of ["YouTube", "TikTok", "Instagram", "Facebook"])
+      expect(container.textContent).toContain(`Made for ${app}`);
   });
 });
