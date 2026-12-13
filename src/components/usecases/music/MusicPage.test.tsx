@@ -42,8 +42,8 @@ const played = () =>
     ...screen.getByRole("tabpanel").querySelectorAll("video, [data-clip-src]"),
   ].map((v) => v.getAttribute("src") ?? v.getAttribute("data-clip-src"));
 
-// Chowderr 2026-12-12: the page is Stephen Leap's "Real Estate", on the podcast page's template.
-// Its words are explicit in places, so only clean stretches play (his picks, 9:12 and 9:24 PM PT).
+// Chowderr 2026-12-12: the page is Stephen Leap's "I Just" (45 seconds from his own video for it),
+// on the podcast page's template. Its words are clean, so every file plays (his pick, 10:51 PM PT).
 describe("Music use case page", () => {
   it("has the template's sections in order, with no measured section", () => {
     const { container } = render(<MusicPage />);
@@ -93,7 +93,7 @@ describe("Music use case page", () => {
     for (const o of OUTPUTS) expect(names.has(o.made), o.made).toBe(true);
   });
 
-  it("shows every file of each run, and plays only the stretches with no explicit words", () => {
+  it("shows every file of each run, and plays each one", () => {
     render(<MusicPage />);
     tab(/Release Video/);
     expect(played()).toEqual([
@@ -107,17 +107,8 @@ describe("Music use case page", () => {
     expect(played()).toEqual(["/media/music/lyric-verse.mp4"]);
     tab(/Song Teasers/);
     expect(played()).toEqual(
-      TEASERS.filter((t) => t.plays).map(
-        (t) => `/media/music/teaser-${t.n}.mp4`,
-      ),
+      TEASERS.map((n) => `/media/music/teaser-${n}.mp4`),
     );
-    // the teaser with explicit words is shown as its picture, and says why it does not play
-    expect(
-      within(screen.getByRole("tabpanel")).getByText(
-        /Teaser 2, not played here/,
-      ),
-    ).toBeInTheDocument();
-    expect(existsSync("public/media/music/teaser-2.mp4")).toBe(false);
     tab(/Spotify Canvas/);
     expect(played()).toEqual([
       "/media/music/canvas-cover.mp4",

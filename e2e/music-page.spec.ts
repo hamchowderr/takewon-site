@@ -19,7 +19,7 @@ test("each music output fills its panel beside the card", async ({ page, isMobil
   }
 });
 
-// Chowderr 2026-12-12: only clean stretches of the song play on the page
+// "I Just" has no explicit words, so every teaser plays (Chowderr 2026-12-12)
 test("the release video and the teasers play with sound, the teasers large", async ({ page }) => {
   await page.goto("/use-cases/music");
   const panel = page.locator("#outputs [role=tabpanel]");
@@ -31,7 +31,7 @@ test("the release video and the teasers play with sound, the teasers large", asy
 
   await page.getByRole("tab", { name: /Song Teasers/ }).click();
   const tiles = panel.locator("[data-clip-src]");
-  await expect(tiles).toHaveCount(2);
+  await expect(tiles).toHaveCount(3);
   await tiles.first().click();
   const dialog = page.getByRole("dialog", { name: /Teaser 1 of 3/ });
   const video = dialog.locator("video");

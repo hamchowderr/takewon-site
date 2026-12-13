@@ -1,10 +1,8 @@
 /**
- * The words on takewon.com/use-cases/music. One real song, Stephen Leap's "Real Estate", its cover
- * art and its music video, run through the music ready-mades on the demo team. Every output, step
- * name and file name here comes from those runs in the app. Nothing here is a number we made up.
- *
- * The song has explicit words, so the page only plays stretches of it that have none: the first
- * 33 seconds of the release video, one verse of the lyric video, and two of the three teasers.
+ * The words on takewon.com/use-cases/music. One real song, Stephen Leap's "I Just" (45 seconds of
+ * it, from his own video for it), its cover art and that video, run through the music ready-mades
+ * on the demo team. Every output, step name and file name here comes from those runs in the app.
+ * Nothing here is a number we made up. The 45 seconds have no explicit words, so every file plays.
  */
 
 import type { ReadyMadeArt } from "../template/ReadyMadeDialog";
@@ -13,7 +11,7 @@ import type { LibraryFolder, ReadyMade } from "../template/types";
 export const MEDIA = "/media/music";
 
 /** The song's name in the Library. */
-export const SONG = "Real Estate";
+export const SONG = "I Just";
 
 /** How It Runs shows app recordings of the song's runs; it stays off the page until they are recorded. */
 export const HOW_SCENES_READY = false;
@@ -23,12 +21,8 @@ export const HERO = {
   lede: "Upload the finished song, its cover art and the music video. Out come a release video, a lyric video, teasers for Reels and Shorts and a Spotify Canvas, made the same way for every release.",
 };
 
-/** The three teasers, and the one that is not played here because its words are explicit. */
-export const TEASERS = [
-  { n: 1, plays: true },
-  { n: 2, plays: false },
-  { n: 3, plays: true },
-] as const;
+/** The three teasers. */
+export const TEASERS = [1, 2, 3] as const;
 
 export type Output = {
   id: string;
@@ -62,7 +56,7 @@ export const OUTPUTS: Output[] = [
     name: "Song Teasers",
     tab: "Song Teasers",
     made: "Song Teasers For Reels And Shorts",
-    body: "Three 15 second teasers from different parts of the song, each a vertical video of the cover art with its sound wave. Post them and see which part pulls people in.",
+    body: "Three 15 second vertical teasers from different parts of the song, each the cover art over its sound wave.",
     folder: "Song Teasers For Reels And Shorts",
   },
   {
@@ -77,13 +71,13 @@ export const OUTPUTS: Output[] = [
 
 /** Everything the song's runs filed in the artist's folder, one folder per ready-made, as the app names it. */
 export const SONG_LIBRARY: LibraryFolder[] = [
-  { folder: "Uploads", files: ["Real Estate.mp3", "Real Estate Cover Art.jpg", "Real Estate Music Video.mp4"] },
-  { folder: "Music Release Pack", files: ["Real Estate with cover art.mp4", "Real Estate with cover art vertical.mp4", "Real Estate thumbnail.jpg"] },
-  { folder: "Lyric Video With Highlighted Words", files: ["Real Estate captioned.mp4"] },
-  { folder: "Song Teasers For Reels And Shorts", files: ["Real Estate p01 with cover art.mp4", "Real Estate p02 with cover art.mp4", "Real Estate p03 with cover art.mp4"] },
-  { folder: "Spotify Canvas From Cover Art", files: ["Real Estate Cover Art Spotify Canvas.mp4"] },
-  { folder: "Spotify Canvas From A Music Video", files: ["Real Estate Music Video Spotify Canvas.mp4"] },
-  { folder: "Audio To Video With Cover Art", files: ["Real Estate with cover art.mp4"] },
+  { folder: "Uploads", files: ["I Just.mp3", "I Just Cover Art.jpg", "I Just Music Video.mp4"] },
+  { folder: "Music Release Pack", files: ["I Just with cover art.mp4", "I Just with cover art vertical.mp4", "I Just thumbnail.jpg"] },
+  { folder: "Lyric Video With Highlighted Words", files: ["I Just captioned.mp4"] },
+  { folder: "Song Teasers For Reels And Shorts", files: ["I Just p01 with cover art.mp4", "I Just p02 with cover art.mp4", "I Just p03 with cover art.mp4"] },
+  { folder: "Spotify Canvas From Cover Art", files: ["I Just Cover Art Spotify Canvas.mp4"] },
+  { folder: "Spotify Canvas From A Music Video", files: ["I Just Music Video Spotify Canvas.mp4"] },
+  { folder: "Audio To Video With Cover Art", files: ["I Just with cover art.mp4"] },
 ];
 
 /** The ready-mades on this page and the steps inside each, by their names in the app. */
@@ -102,7 +96,7 @@ export const READY_ART: Record<string, ReadyMadeArt> = {
   "Lyric Video With Highlighted Words": { video: "lyric-verse", poster: "lyric-verse", alt: "A verse of the lyric video, each word lighting up in yellow as it is sung" },
   "Song Teasers For Reels And Shorts": { video: "teaser-3", poster: "teaser-3", alt: "The third teaser: the cover art with a moving sound wave", aspect: "9 / 16" },
   "Spotify Canvas From Cover Art": { video: "canvas-cover", poster: "canvas-cover", alt: "The Canvas from the cover art, slowly zooming in and out", aspect: "9 / 16" },
-  "Spotify Canvas From A Music Video": { video: "canvas-video", poster: "canvas-video", alt: "The Canvas from the music video: one shot of the artist in a kitchen", aspect: "9 / 16" },
+  "Spotify Canvas From A Music Video": { video: "canvas-video", poster: "canvas-video", alt: "The Canvas from the music video: one shot of the artist on a golf course at sunset", aspect: "9 / 16" },
   "Audio To Video With Cover Art": { video: "audio-to-video", poster: "audio-to-video", alt: "The song as a 16:9 video of its cover art with a moving sound wave" },
 };
 

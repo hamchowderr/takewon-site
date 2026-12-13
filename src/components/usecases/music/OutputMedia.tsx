@@ -13,7 +13,7 @@ function Caption({ children }: { children: ReactNode }) {
   );
 }
 
-/** The real files one output tab shows, from the song's runs. Only stretches with no explicit words play. */
+/** The real files one output tab shows, from the song's runs. */
 export function OutputMedia({ id }: { id: string }) {
   switch (id) {
     case "release":
@@ -26,7 +26,7 @@ export function OutputMedia({ id }: { id: string }) {
                 poster={`${MEDIA}/release.jpg`}
                 label="The release video: the cover art over a blurred copy of itself, with a sound wave moving with the song"
               />
-              <Caption>16:9 for YouTube, first 33 seconds</Caption>
+              <Caption>16:9 for YouTube</Caption>
             </figure>
             <figure>
               <ClipTile
@@ -61,10 +61,7 @@ export function OutputMedia({ id }: { id: string }) {
             poster={`${MEDIA}/lyric-verse.jpg`}
             label="A verse of the lyric video: the words over the cover art, each one turning yellow as it is sung"
           />
-          <Caption>
-            One verse, at 0:48. The rest of the song is not played here because
-            some of its words are explicit.
-          </Caption>
+          <Caption>One verse, at 0:27</Caption>
         </figure>
       );
     case "teasers":
@@ -75,30 +72,15 @@ export function OutputMedia({ id }: { id: string }) {
             the part that pulls people in.
           </p>
           <div className="grid grid-cols-3 gap-3 sm:gap-5">
-            {TEASERS.map((t) => (
-              <figure key={t.n}>
-                {t.plays ? (
-                  <ClipTile
-                    src={`${MEDIA}/teaser-${t.n}.mp4`}
-                    poster={`${MEDIA}/teaser-${t.n}.jpg`}
-                    title={`Teaser ${t.n} of 3`}
-                    label={`Teaser ${t.n} of 3: 15 seconds of the song over the cover art, with a moving sound wave`}
-                  />
-                ) : (
-                  <Image
-                    src={`${MEDIA}/teaser-${t.n}.jpg`}
-                    alt={`Teaser ${t.n} of 3: the cover art with a sound wave`}
-                    width={540}
-                    height={960}
-                    sizes="(min-width: 640px) 160px, 30vw"
-                    className="aspect-[9/16] h-auto w-full rounded-xl object-cover"
-                  />
-                )}
-                <Caption>
-                  {t.plays
-                    ? `Teaser ${t.n}`
-                    : `Teaser ${t.n}, not played here: explicit words`}
-                </Caption>
+            {TEASERS.map((n) => (
+              <figure key={n}>
+                <ClipTile
+                  src={`${MEDIA}/teaser-${n}.mp4`}
+                  poster={`${MEDIA}/teaser-${n}.jpg`}
+                  title={`Teaser ${n} of 3`}
+                  label={`Teaser ${n} of 3: 15 seconds of the song over the cover art, with a moving sound wave`}
+                />
+                <Caption>{`Teaser ${n}`}</Caption>
               </figure>
             ))}
           </div>
@@ -122,12 +104,12 @@ export function OutputMedia({ id }: { id: string }) {
             <Loop
               src={`${MEDIA}/canvas-video.mp4`}
               poster={`${MEDIA}/canvas-video.jpg`}
-              label="The Canvas from the music video: one shot of the artist in a kitchen"
+              label="The Canvas from the music video: one shot of the artist on a golf course at sunset"
               width={540}
               height={960}
               className="block aspect-[9/16] h-auto w-full rounded-xl object-cover"
             />
-            <Caption>From the music video, 3 seconds</Caption>
+            <Caption>From the music video, 4.5 seconds</Caption>
           </figure>
         </div>
       );

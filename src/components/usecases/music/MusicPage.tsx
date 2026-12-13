@@ -130,17 +130,17 @@ export function MusicPage() {
           <Loop
             src={`${MEDIA}/hero.mp4`}
             poster={`${MEDIA}/hero.jpg`}
-            label="The release video of Real Estate by Stephen Leap: the cover art with a sound wave moving with the song"
+            label="The release video of I Just by Stephen Leap: the cover art with a sound wave moving with the song"
             width={1280}
             height={720}
           />
         }
-        stamp="STEPHEN LEAP · REAL ESTATE"
+        stamp="STEPHEN LEAP · I JUST"
         caption={<>The release video, made from the song and its cover art.</>}
         action={
           <SoundDialog
-            title={<>Real Estate, the release video</>}
-            description="The first 33 seconds of the release video, with sound."
+            title={<>I Just, the release video</>}
+            description="The release video, with sound."
             src={`${MEDIA}/release.mp4`}
             poster={`${MEDIA}/release.jpg`}
             label="The release video: the cover art with a sound wave moving with the song"
@@ -174,7 +174,7 @@ export function MusicPage() {
           aria-labelledby="outputs-title"
           headingId="outputs-title"
           title="What one song became"
-          subtitle="Stephen Leap's “Real Estate”, its cover art and its music video, run through the ready-mades below."
+          subtitle="Stephen Leap’s “I Just”, its cover art and his video for it, run through the ready-mades below."
           items={OUTPUTS.map((o) => ({
             label: o.tab,
             title: o.name,
@@ -223,7 +223,7 @@ export function MusicPage() {
             media={MEDIA}
             items={READY_MADES}
             art={READY_ART}
-            madeFrom="“Real Estate”"
+            madeFrom="“I Just”"
           />
         </div>
       </section>
