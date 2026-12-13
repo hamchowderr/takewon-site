@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { CASES } from "../src/components/sections/use-case-data";
 
 // Chowderr 2026-12-02: every group has its own page, reached from the menu and the homepage
-// podcasts, recorded-sessions and agencies use the podcast page layout, checked by the hero-fit test below
-for (const c of CASES.filter((x) => x.id !== "podcasts" && x.id !== "recorded-sessions" && x.id !== "agencies")) {
+// podcasts, recorded-sessions, agencies and music use the podcast page layout, checked by the hero-fit test below
+for (const c of CASES.filter((x) => x.id !== "podcasts" && x.id !== "recorded-sessions" && x.id !== "agencies" && x.id !== "music")) {
   test(`/use-cases/${c.id} shows its recordings and never scrolls sideways`, async ({ page }) => {
     await page.goto(`/use-cases/${c.id}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(c.title);
@@ -47,7 +47,7 @@ test("the use cases hub shows each team as a pill with its recording, and links 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-for (const path of ["/use-cases/podcasts", "/use-cases/recorded-sessions", "/use-cases/agencies"]) {
+for (const path of ["/use-cases/podcasts", "/use-cases/recorded-sessions", "/use-cases/agencies", "/use-cases/music"]) {
   test(`every hero word on ${path} fits on screen`, async ({ page }) => {
     if (!page.viewportSize() || page.viewportSize()!.width >= 1024) await page.setViewportSize({ width: 1920, height: 1000 });
     await page.goto(path);

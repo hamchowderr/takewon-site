@@ -12,6 +12,7 @@ import {
   GalleryHorizontalEnd,
   GalleryThumbnails,
   ImagePlay,
+  Layers,
   ListOrdered,
   type LucideIcon,
   Mic,
@@ -21,6 +22,7 @@ import {
   SquareScissors,
   Star,
   Upload,
+  UserCheck,
   Volume2,
   Webhook,
   Workflow,
@@ -49,6 +51,10 @@ const STEP_LOOK: Record<string, { icon: LucideIcon; tint: string }> = {
   "Video thumbnail": { icon: GalleryThumbnails, tint: "text-violet-600" },
   "Clean Up Pauses And Retakes": { icon: ScissorsLineDashed, tint: "text-violet-600" },
   "Download media": { icon: Download, tint: "text-teal-600" },
+  "Song Teasers": { icon: Layers, tint: "text-amber-600" },
+  "Make A Spotify Canvas": { icon: Layers, tint: "text-amber-600" },
+  "Fit with a blurred background": { icon: Layers, tint: "text-amber-600" },
+  Approval: { icon: UserCheck, tint: "text-amber-600" },
 };
 
 /** What starts it, drawn the way the app draws that trigger. */
