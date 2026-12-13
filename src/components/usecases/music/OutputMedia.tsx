@@ -61,7 +61,7 @@ export function OutputMedia({ id }: { id: string }) {
             poster={`${MEDIA}/lyric-verse.jpg`}
             label="A verse of the lyric video: the words over the cover art, each one turning yellow as it is sung"
           />
-          <Caption>One verse, at 0:27</Caption>
+          <Caption>One verse, at 0:25</Caption>
         </figure>
       );
     case "teasers":
