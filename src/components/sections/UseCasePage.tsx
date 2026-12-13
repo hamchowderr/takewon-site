@@ -35,7 +35,6 @@ const HUB_JOB: Record<string, string> = {
   podcasts: "library",
   music: "editors",
   "recorded-sessions": "zoom",
-  "local-ai": "steps",
 };
 
 /** The questions every group's page answers. */

@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     // Coaches and Webinars became one page, Recorded Sessions.
     const merged = ["coaches", "webinars"].map((id) => ({ source: `/use-cases/${id}`, destination: "/use-cases/recorded-sessions", permanent: true }));
+    // Editing With AI is no longer a use case: its points are on the AI Apps and Install pages.
+    merged.push({ source: "/use-cases/local-ai", destination: "/ai-apps", permanent: true });
     return [...merged, ...["requirements", "install", "install-server", "install-with-ai", "updating", "uninstall", "help"].flatMap((page) => [
       { source: `/docs/${page}`, destination: `/docs/self-hosting/${page}`, permanent: true },
       { source: `/docs/${page}.md`, destination: `/docs/self-hosting/${page}.md`, permanent: true },

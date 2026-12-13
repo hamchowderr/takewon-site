@@ -637,15 +637,12 @@ test("the engine section lays the five ways on one rail, ending on the shell, wi
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
 });
 
-test("the Editing with AI tab says what it costs today and what changes", async ({ page, isMobile }) => {
-  // phones show every case as a stacked card instead of tabs; phone.spec.ts checks those
-  test.skip(isMobile);
+test("Editing With AI is no longer a use case; its old page goes to AI Apps", async ({ page }) => {
+  // dropped in the use case outline Chowderr approved on 2026-12-10; its points are on AI Apps and Install
+  await page.goto("/use-cases/local-ai");
+  await expect(page).toHaveURL(/\/ai-apps$/);
   await page.goto("/");
-  await pickTab(page, isMobile, "Editing With AI");
-  const panel = page.locator("#case-panel");
-  await expect(panel).toContainText("Stop spending your AI limits on the same edit.");
-  await expect(panel.locator(".case-without")).toContainText("Without takewon");
-  await expect(panel.locator(".case-outs li")).toHaveCount(4);
+  await expect(page.getByRole("tab", { name: "Editing With AI" })).toHaveCount(0);
 });
 
 test("the FAQ answers what you pay for when the editing engine is free", async ({ page }) => {
