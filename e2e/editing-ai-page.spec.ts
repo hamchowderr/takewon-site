@@ -27,7 +27,10 @@ test("the talk plays with sound, and each edit shows the command it wrote", asyn
   await page.keyboard.press("Escape");
   const panel = page.locator("#edits [role=tabpanel]");
   await page.getByRole("tab", { name: /No, Red/ }).click();
-  await expect(panel.locator("video")).toHaveAttribute("src", "/media/editing-ai/red.mp4");
+  await expect(panel.locator("video").nth(0)).toHaveAttribute("src", "/media/editing-ai/chat-red.mp4");
+  await expect(panel.locator("video").nth(1)).toHaveAttribute("src", "/media/editing-ai/red.mp4");
+  await expect(panel).toContainText("team’s rule on caption colours");
+
   await expect(panel.locator("code")).toContainText("fontcolor=red");
   await page.getByRole("tab", { name: /Into an Automation/ }).click();
   await expect(panel.getByRole("list", { name: "How it runs" }).locator("li")).toHaveCount(4);
@@ -36,9 +39,9 @@ test("the talk plays with sound, and each edit shows the command it wrote", asyn
 test("what the agent knows shows each screen from the app", async ({ page }) => {
   await page.goto("/use-cases/local-ai");
   const knows = page.locator("#knows");
-  await expect(knows.locator(".hb-wa2-tab")).toHaveCount(6);
-  await knows.getByRole("tab", { name: /In Use/ }).click();
-  const img = knows.getByRole("img", { name: /three hooks/ });
+  await expect(knows.locator(".hb-wa2-tab")).toHaveCount(5);
+  await knows.getByRole("tab", { name: /Skills/ }).click();
+  const img = knows.getByRole("img", { name: /hook-writing skill/ });
   await expect(img).toBeVisible();
   await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth), { timeout: 15_000 }).toBeGreaterThan(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);

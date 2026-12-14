@@ -29,6 +29,8 @@ export type Edit = {
   body: string;
   /** It comes out square. */
   square?: boolean;
+  /** The team already had this step, so the agent used it instead of writing a new one. */
+  reused?: boolean;
 };
 
 export const EDITS: Edit[] = [
@@ -40,7 +42,8 @@ export const EDITS: Edit[] = [
     command:
       'ffmpeg -i video.mp4 -filter_complex "[0:v]hflip,hue=s=0,format=yuv420p[v]" -map "[v]" -map 0:a? -c:v libx264 -c:a aac out.mp4',
     step: "Mirror left to right in black and white",
-    body: "Flips the picture and takes the colour out. The sound stays as it was.",
+    reused: true,
+    body: "The team already had this step, so the agent used it instead of saving a copy. It flips the picture and takes the colour out. The sound stays.",
   },
   {
     id: "speed",
@@ -49,8 +52,8 @@ export const EDITS: Edit[] = [
     ask: "Speed that 10-second clip up to 1.5 times, the sound too. Save it as a step.",
     command:
       'ffmpeg -i video.mp4 -filter_complex "[0:v]setpts=PTS/1.5[v];[0:a]atempo=1.5[a]" -map "[v]" -map "[a]" -c:v libx264 -c:a aac out.mp4',
-    step: "Change the speed of a video and its sound",
-    body: "Picture and sound sped up together, and the voice keeps its pitch. The speed is a setting you can change.",
+    step: "Change the speed",
+    body: "Picture and sound sped up together, and voices keep their pitch. The speed is a setting, from half speed to four times.",
   },
   {
     id: "green",
@@ -58,8 +61,8 @@ export const EDITS: Edit[] = [
     name: "Square, With Words Across the Top",
     ask: "Crop that 10-second clip to a square around the middle and put Build in public across the top in green. Save it as a step.",
     command:
-      "ffmpeg -i video.mp4 -filter_complex \"[0:v]crop=w='min(iw,ih)':h='min(iw,ih)',setsar=1,drawtext=text='Build in public':fontcolor=green:fontsize=H*8/100:x=(W-text_w)/2:y=H*0.05:borderw=2:bordercolor=black@0.6[v]\" -map \"[v]\" -map 0:a? -c:v libx264 -c:a aac out.mp4",
-    step: "Square crop with words across the top",
+      "ffmpeg -i video.mp4 -filter_complex \"[0:v]crop='min(iw,ih)':'min(iw,ih)',scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1,drawtext=text='Build in public':fontcolor=green:fontsize=h*6/100:borderw=3:bordercolor=black:x=(w-text_w)/2:y=h*0.05[v]\" -map \"[v]\" -map 0:a? -c:v libx264 -c:a aac out.mp4",
+    step: "Square crop with text on top",
     square: true,
     body: "A square around the middle, with the words on top. The words, colour and size are settings.",
   },
@@ -69,19 +72,19 @@ export const EDITS: Edit[] = [
     name: "Not Green. Red.",
     ask: "No, I don't want the text green. I want it red. Save that one too.",
     command:
-      "ffmpeg -i video.mp4 -filter_complex \"[0:v]crop=w='min(iw,ih)':h='min(iw,ih)',setsar=1,drawtext=text='Build in public':fontcolor=red:fontsize=H*8/100:x=(W-text_w)/2:y=H*0.05:borderw=2:bordercolor=black@0.6[v]\" -map \"[v]\" -map 0:a? -c:v libx264 -c:a aac out.mp4",
-    step: "Square crop with red words across the top",
+      "ffmpeg -i video.mp4 -filter_complex \"[0:v]crop='min(iw,ih)':'min(iw,ih)',scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1,drawtext=text='Build in public':fontcolor=red:fontsize=h*6/100:borderw=3:bordercolor=black:x=(w-text_w)/2:y=h*0.05[v]\" -map \"[v]\" -map 0:a? -c:v libx264 -c:a aac out.mp4",
+    step: "Square crop with red text on top",
     square: true,
-    body: "Say what you want changed in plain words. It writes the new command, and keeps the green one too.",
+    body: "Say what to change in plain words, and it writes a new command. It also checked the team’s rule on caption colours, and kept red because this is a title.",
   },
 ];
 
 /** The automation it made from a saved edit, as the app names it. */
-export const BUILT = "First 30 Seconds Mirrored In Black And White";
+export const BUILT = "First 30 seconds, mirrored in black and white";
 export const BUILT_ASK =
   "Make an automation that runs on every new upload: keep the first 30 seconds, then mirror it and make it black and white.";
 export const BUILT_WHEN = "A new video comes in";
-export const BUILT_STEPS = ["Keep the first 30 seconds", "Mirror in black and white"];
+export const BUILT_STEPS = ["Trim video", "Mirror left to right in black and white"];
 
 export type Known = {
   id: string;
@@ -105,7 +108,7 @@ export const KNOWN: Known[] = [
     body: "Write down once how your team works. The agent follows it in every chat, for everyone on the team.",
     image: "k-instructions.png",
     width: 1400,
-    height: 793,
+    height: 876,
     alt: "The Agent page's Instructions: captions in our brand colour, never all capitals; keep clips under 60 seconds and open on the strongest line; titles say what the viewer gets, no emojis; every clip ends on our logo",
     where: "the Agent page",
   },
@@ -116,20 +119,9 @@ export const KNOWN: Known[] = [
     body: "What you offer, who it is for and what you promise. It reads this to pick the moments your audience cares about, and to word titles and hooks.",
     image: "k-business.png",
     width: 1400,
-    height: 875,
-    alt: "About Your Business on the Agent page: what you do, who it is for, what you promise and where people can find you",
+    height: 916,
+    alt: "About Your Business on the Agent page: a small video studio that turns founders' interviews and talks into clips, for founders with no time to edit, promising clips the same day",
     where: "the Agent page",
-  },
-  {
-    id: "hooks",
-    tab: "In Use",
-    name: "Hooks That Sound Like You",
-    body: "Asked for three hooks, it used the business and the rules: twenty-minute dinners for busy parents, said in plain words.",
-    image: "k-hooks.png",
-    width: 1000,
-    height: 1038,
-    alt: "The agent's answer: three hooks for a clip about planning a week of family dinners, each a single spoken line",
-    where: "a chat with the agent",
   },
   {
     id: "clients",
@@ -146,11 +138,11 @@ export const KNOWN: Known[] = [
     id: "skills",
     tab: "Skills",
     name: "Know-How It Loads When Needed",
-    body: "It comes knowing how to edit sound and picture with the video library. Tell it how your team does something, and it makes that a skill too.",
+    body: "It comes knowing how to edit sound and picture with the video library. Tell it how your team does something, like how you write hooks, and it makes that a skill too.",
     image: "k-skills.png",
     width: 1400,
-    height: 532,
-    alt: "Skills on the Agent page: built-in know-how for audio edits, video edits and writing the team's own steps",
+    height: 934,
+    alt: "Skills on the Agent page: the team's own hook-writing skill, made from one chat, above built-in know-how for audio edits, video edits and writing the team's own steps",
     where: "the Agent page",
   },
   {
@@ -160,7 +152,7 @@ export const KNOWN: Known[] = [
     body: "Building automations, trying them on your files and switching them on: for each, pick whether it asks you first.",
     image: "k-tools.png",
     width: 1400,
-    height: 620,
+    height: 898,
     alt: "Tools on the Agent page: build and change automations, try automations on your files, switch automations on or off, each set to Ask First",
     where: "the Agent page",
   },

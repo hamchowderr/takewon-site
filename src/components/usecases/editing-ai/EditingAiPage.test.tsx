@@ -57,7 +57,10 @@ describe("Editing With AI use case page", () => {
       .filter((u): u is string => !!u && u.startsWith("/media/"));
     expect(used.length).toBeGreaterThan(10);
     for (const u of new Set(used)) expect(existsSync(`public${u}`), u).toBe(true);
-    for (const e of EDITS) expect(existsSync(`public/media/editing-ai/${e.id}.mp4`), e.id).toBe(true);
+    for (const id of [...EDITS.map((e) => e.id), "built"]) {
+      if (id !== "built") expect(existsSync(`public/media/editing-ai/${id}.mp4`), id).toBe(true);
+      expect(existsSync(`public/media/editing-ai/chat-${id}.mp4`), `chat-${id}`).toBe(true);
+    }
     for (const k of KNOWN) expect(existsSync(`public/media/editing-ai/${k.image}`), k.image).toBe(true);
   });
 
@@ -69,12 +72,16 @@ describe("Editing With AI use case page", () => {
       expect(p).toHaveTextContent(e.ask);
       expect(p).toHaveTextContent(e.command);
       expect(p).toHaveTextContent(e.step);
-      expect(played(EDITS_TABS)).toEqual([`/media/editing-ai/${e.id}.mp4`]);
+      expect(played(EDITS_TABS)).toEqual([`/media/editing-ai/chat-${e.id}.mp4`, `/media/editing-ai/${e.id}.mp4`]);
+      expect(p).toHaveTextContent(e.reused ? "The command it already had" : "The command it wrote");
     }
     const green = EDITS.find((e) => e.id === "green")!;
     const red = EDITS.find((e) => e.id === "red")!;
     expect(green.command).toContain("fontcolor=green");
     expect(red.command).toBe(green.command.replace("fontcolor=green", "fontcolor=red"));
+    // In the real chat the team already had the mirror step, and the red answer weighed the team's caption rule.
+    expect(EDITS.filter((e) => e.reused).map((e) => e.id)).toEqual(["mirror"]);
+    expect(red.body).toMatch(/team’s rule/);
   });
 
   it("puts a saved edit into an automation", () => {
@@ -85,7 +92,7 @@ describe("Editing With AI use case page", () => {
     expect(p).toHaveTextContent(BUILT);
     const steps = within(p).getByRole("list", { name: "How it runs" }).querySelectorAll("li");
     expect([...steps].map((s) => s.textContent)).toEqual(["Starts whenA new video comes in", ...BUILT_STEPS, "ThenFiles land in your Library"]);
-    expect(played(EDITS_TABS)).toEqual(["/media/editing-ai/chat.mp4"]);
+    expect(played(EDITS_TABS)).toEqual(["/media/editing-ai/chat-built.mp4"]);
   });
 
   it("shows what it knows about you and the team, each from the app", () => {

@@ -46,7 +46,7 @@ export function EditingAiPage() {
       body: e.body,
       mini: mini(`${MEDIA}/${e.id}.jpg`),
       view: <EditMedia id={e.id} />,
-      detail: <Command command={e.command} step={e.step} />,
+      detail: <Command ask={e.ask} command={e.command} step={e.step} reused={e.reused} />,
       foot: (
         <>
           Run on <b>{RECORDING}</b>, 0:49 to 0:59
@@ -57,7 +57,7 @@ export function EditingAiPage() {
       label: "Into an Automation",
       title: "Saved Into an Automation",
       body: "Any saved edit can go in an automation. This one keeps the first 30 seconds of every new upload, then mirrors it in black and white.",
-      mini: mini(`${MEDIA}/chat.jpg`),
+      mini: mini(`${MEDIA}/chat-built.jpg`),
       view: <EditMedia id="built" />,
       detail: <BuiltAsk />,
       foot: (
