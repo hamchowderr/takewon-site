@@ -1,41 +1,45 @@
 import { expect, test } from "@playwright/test";
 
 // Chowderr 2026-12-10 10:04 PM: no panel with empty space, on every use case page
-test("each Editing With AI output fills its panel beside the card", async ({ page, isMobile }) => {
+test("each edit fills its panel beside the card", async ({ page, isMobile }) => {
   test.skip(isMobile, "on a phone the card sits under the media");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/use-cases/local-ai");
-  const tabs = page.locator(".hb-wa2-tab");
-  await expect(tabs).toHaveCount(4);
-  for (let i = 0; i < 4; i++) {
+  const tabs = page.locator("#edits .hb-wa2-tab");
+  await expect(tabs).toHaveCount(5);
+  for (let i = 0; i < 5; i++) {
     await tabs.nth(i).click();
     await page.waitForTimeout(800);
     const gap = await page.evaluate(() => {
-      const v = document.querySelector(".hb-wa2-view")!.getBoundingClientRect();
-      const z = document.querySelector(".hb-wa2-view .hb-wa2-zoom")!.getBoundingClientRect();
+      const v = document.querySelector("#edits .hb-wa2-view")!.getBoundingClientRect();
+      const z = document.querySelector("#edits .hb-wa2-view .hb-wa2-zoom")!.getBoundingClientRect();
       return Math.max(z.top - v.top, v.bottom - z.bottom);
     });
     expect(gap, `tab ${i}`).toBeLessThan(60);
   }
 });
 
-test("the request plays, and the automation it built is drawn step by step", async ({ page }) => {
+test("the talk plays with sound, and each edit shows the command it wrote", async ({ page }) => {
   await page.goto("/use-cases/local-ai");
-  const panel = page.locator("#outputs [role=tabpanel]");
-  await expect(panel.locator("video")).toHaveAttribute("src", "/media/editing-ai/hero.mp4");
-  await page.getByRole("tab", { name: /The Automation/ }).click();
-  await expect(panel.getByRole("list", { name: "How it runs" }).locator("li")).toHaveCount(6);
-  await expect(panel.getByRole("img", { name: /Talk To Camera To Vertical Clips/ })).toBeVisible();
+  await page.getByRole("button", { name: /Watch with Sound/ }).first().click();
+  const talk = page.getByRole("dialog", { name: /From a live talk/ }).locator("video");
+  await expect(talk).toHaveAttribute("src", "/media/editing-ai/talk.mp4");
+  await page.keyboard.press("Escape");
+  const panel = page.locator("#edits [role=tabpanel]");
+  await page.getByRole("tab", { name: /No, Red/ }).click();
+  await expect(panel.locator("video")).toHaveAttribute("src", "/media/editing-ai/red.mp4");
+  await expect(panel.locator("code")).toContainText("fontcolor=red");
+  await page.getByRole("tab", { name: /Into an Automation/ }).click();
+  await expect(panel.getByRole("list", { name: "How it runs" }).locator("li")).toHaveCount(4);
 });
 
-test("the vertical clips open large and play with sound", async ({ page }) => {
+test("what the agent knows shows each screen from the app", async ({ page }) => {
   await page.goto("/use-cases/local-ai");
-  await page.getByRole("tab", { name: /Vertical Clips/ }).click();
-  const tiles = page.locator("#outputs [role=tabpanel] [data-clip-src]");
-  await expect(tiles).toHaveCount(2);
-  await tiles.first().click();
-  const video = page.getByRole("dialog", { name: /Vertical clip, part 1/ }).locator("video");
-  await expect(video).toHaveAttribute("src", "/media/editing-ai/clip-1.mp4");
-  await video.evaluate((v: HTMLVideoElement) => { v.muted = true; return v.play(); });
-  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
+  const knows = page.locator("#knows");
+  await expect(knows.locator(".hb-wa2-tab")).toHaveCount(6);
+  await knows.getByRole("tab", { name: /In Use/ }).click();
+  const img = knows.getByRole("img", { name: /three hooks/ });
+  await expect(img).toBeVisible();
+  await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth), { timeout: 15_000 }).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
 });

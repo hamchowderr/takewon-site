@@ -2,8 +2,10 @@
 
 import {
   AudioLines,
+  Bot,
   Captions,
   Check,
+  Crop,
   CircleCheckBig,
   Download,
   FileAudio,
@@ -55,11 +57,9 @@ const STEP_LOOK: Record<string, { icon: LucideIcon; tint: string }> = {
   "Make A Spotify Canvas": { icon: Layers, tint: "text-amber-600" },
   "Fit with a blurred background": { icon: Layers, tint: "text-amber-600" },
   Approval: { icon: UserCheck, tint: "text-amber-600" },
-  // Names the agent gave the same steps when it built an automation from a request.
-  "Take out long pauses": { icon: ScissorsLineDashed, tint: "text-violet-600" },
-  "Vertical clips (up to 3 min)": { icon: SquareScissors, tint: "text-violet-600" },
-  "Follow me": { icon: ScanFace, tint: "text-violet-600" },
-  "Caption in our brand": { icon: Captions, tint: "text-violet-600" },
+  // Steps from the Editing With AI page's agent chat: a trim, and a step the agent wrote for the team.
+  "Keep the first 30 seconds": { icon: Crop, tint: "text-violet-600" },
+  "Mirror in black and white": { icon: Bot, tint: "text-fuchsia-600" },
 };
 
 /** What starts it, drawn the way the app draws that trigger. */

@@ -637,13 +637,13 @@ test("the engine section lays the five ways on one rail, ending on the shell, wi
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
 });
 
-test("the Editing with AI tab says what it costs today and what changes", async ({ page, isMobile }) => {
+test("the Editing with AI tab says what it does today and what changes", async ({ page, isMobile }) => {
   // phones show every case as a stacked card instead of tabs; phone.spec.ts checks those
   test.skip(isMobile);
   await page.goto("/");
   await pickTab(page, isMobile, "Editing With AI");
   const panel = page.locator("#case-panel");
-  await expect(panel).toContainText("Stop spending your AI limits on the same edit.");
+  await expect(panel).toContainText("An AI that knows the video library behind the internet.");
   await expect(panel.locator(".case-without")).toContainText("Without takewon");
   await expect(panel.locator(".case-outs li")).toHaveCount(4);
 });
