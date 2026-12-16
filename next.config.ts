@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   images: { qualities: [75, 90] },
   // The site pages and the docs have their own root layouts, so one 404 page answers for both.
   experimental: { globalNotFound: true },
+  // Videos and sound are served as files and never read by a function, so no function carries them.
+  outputFileTracingExcludes: { "/**": ["./public/**/*.mp4", "./public/**/*.mp3"] },
   // The docs for AI apps and agents (src/lib/llms.ts): each page as Markdown, and the llms.txt files
   // The self-hosting guides moved under /docs/self-hosting when the docs split into two sections.
   async redirects() {

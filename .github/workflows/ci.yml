@@ -23,3 +23,5 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e --trace off
         env: { CI: "true" }
+      # Reads the build the browser tests made: an oversized page function costs money every day it is kept.
+      - run: node scripts/check-function-size.mjs

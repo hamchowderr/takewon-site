@@ -6,7 +6,6 @@ import { siFacebook, siInstagram, siTiktok, siX, siYoutube } from "simple-icons"
 /** Share cards (Open Graph and X) are 1200 by 630, the size every network crops to. */
 export const shareSize = { width: 1200, height: 630 };
 
-const pub = (p: string) => join(process.cwd(), "public", p);
 const font = (f: string) => readFileSync(join(process.cwd(), "src/assets/fonts", f));
 /** The site's own type: Archivo for headlines, Geist for the rest (both SIL Open Font License). */
 const fonts = () => [
@@ -15,14 +14,18 @@ const fonts = () => [
   { name: "Geist", data: font("Geist-wght-600.ttf"), weight: 600 as const, style: "normal" as const },
 ];
 const MARK = `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#5b3df5"/><path d="M26 19.5v25L45 32z" fill="#fff"/></svg>').toString("base64")}`;
-const dataUrl = (p: string, type: string) => `data:${type};base64,${readFileSync(pub(p)).toString("base64")}`;
+const dataUrl = (data: Buffer, type: string) => `data:${type};base64,${data.toString("base64")}`;
+// Name the folder in each path: Next.js copies whatever a path could match into every page's function,
+// and a bare "public" copied all the site's videos (scripts/check-function-size.mjs).
+const logo = (f: string) => readFileSync(join(process.cwd(), "public/logos", f));
+const still = (f: string) => readFileSync(join(process.cwd(), "public/media/split", f));
 
 /** The feeds a recording comes out ready for, drawn with their real marks and colours. */
 const FEEDS: { name: string; src: () => string }[] = [
   { name: "TikTok", src: () => svg(siTiktok.path, "#000000") },
   { name: "Instagram", src: () => svg(siInstagram.path, "#E4405F") },
   { name: "YouTube", src: () => svg(siYoutube.path, "#FF0000") },
-  { name: "LinkedIn", src: () => dataUrl("logos/linkedin.svg", "image/svg+xml") },
+  { name: "LinkedIn", src: () => dataUrl(logo("linkedin.svg"), "image/svg+xml") },
   { name: "Facebook", src: () => svg(siFacebook.path, "#0866FF") },
   { name: "X", src: () => svg(siX.path, "#000000") },
 ];
@@ -89,7 +92,7 @@ export function shareImage(card: ShareCard) {
 
 /** Home: three of the clips one interview became, fanned out. */
 function Clips() {
-  const clips = CLIPS.map((c) => dataUrl(`media/split/${c}.jpg`, "image/jpeg"));
+  const clips = CLIPS.map((c) => dataUrl(still(`${c}.jpg`), "image/jpeg"));
   return (
     <div style={{ position: "relative", display: "flex", width: 512, height: 582 }}>
           {/* the middle (4:5) clip last, so it sits on top of the two tall ones */}
