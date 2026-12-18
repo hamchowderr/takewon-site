@@ -43,6 +43,7 @@ export function Video({
   label,
   className,
   tall = false,
+  square = false,
   controlsUnder = false,
   autoPlay = false,
 }: {
@@ -51,6 +52,8 @@ export function Video({
   label: string;
   className?: string;
   tall?: boolean;
+  /** A square video, such as a crop for a feed post. */
+  square?: boolean;
   controlsUnder?: boolean;
   autoPlay?: boolean;
 }) {
@@ -66,7 +69,7 @@ export function Video({
       autoPlay={autoPlay}
       // media-chrome adds tabindex to its media element before React hydrates.
       suppressHydrationWarning
-      className={cn("block h-auto w-full object-cover", tall ? "aspect-[9/16]" : "aspect-video")}
+      className={cn("block h-auto w-full object-cover", tall ? "aspect-[9/16]" : square ? "aspect-square" : "aspect-video")}
     />
   );
   if (controlsUnder) {

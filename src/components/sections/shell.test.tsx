@@ -63,11 +63,11 @@ describe("Engine and shell", () => {
 });
 
 describe("Use Cases", () => {
-  it("has a tab for people editing with AI on their own computer", () => {
+  it("has a tab for the agent that writes video commands", () => {
     render(<UseCases />);
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Editing With AI" }));
     const panel = screen.getByRole("tabpanel");
-    expect(within(panel).getByRole("heading", { level: 3 })).toHaveTextContent("Stop spending your AI limits on the same edit.");
+    expect(within(panel).getByRole("heading", { level: 3 })).toHaveTextContent("An AI that knows the video library behind the internet.");
     expect(panel).toHaveTextContent(/no AI used per video/);
     expect(panel).toHaveTextContent("with no AI used per video. It runs on your own computer, or on a server you own.");
   });

@@ -1,18 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { CASES } from "../src/components/sections/use-case-data";
 
-// Chowderr 2026-12-02: every group has its own page, reached from the menu and the homepage
-// podcasts, recorded-sessions, agencies, music and creators use the podcast page layout, checked by the hero-fit test below
-for (const c of CASES.filter((x) => x.id !== "podcasts" && x.id !== "recorded-sessions" && x.id !== "agencies" && x.id !== "music" && x.id !== "creators")) {
-  test(`/use-cases/${c.id} shows its recordings and never scrolls sideways`, async ({ page }) => {
-    await page.goto(`/use-cases/${c.id}`);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(c.title);
-    await expect(page.locator("section#how video")).toHaveCount(4);
-    for (let y = 0; y < 30; y++) await page.mouse.wheel(0, 700);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
-  });
-}
-
+// Chowderr 2026-12-02: every group has its own page, reached from the menu and the homepage.
+// Every group page is now on the podcast page template; the hero-fit test below checks each.
 test("the homepage use case links to its page", async ({ page, isMobile }) => {
   await page.goto("/");
   const link = isMobile ? page.locator("#use-cases-agencies").getByRole("link", { name: "More for Editing Agencies" }) : (await page.getByRole("tab", { name: "Editing Agencies" }).click(), page.locator("#case-panel").getByRole("link", { name: "More for Editing Agencies" }));
@@ -31,7 +21,7 @@ test("the use cases hub shows each team as a pill with its recording, and links 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-for (const path of ["/use-cases/podcasts", "/use-cases/recorded-sessions", "/use-cases/agencies", "/use-cases/music", "/use-cases/creators"]) {
+for (const path of CASES.map((c) => `/use-cases/${c.id}`)) {
   test(`every hero word on ${path} fits on screen`, async ({ page }) => {
     if (!page.viewportSize() || page.viewportSize()!.width >= 1024) await page.setViewportSize({ width: 1920, height: 1000 });
     await page.goto(path);

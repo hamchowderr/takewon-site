@@ -93,15 +93,15 @@ export const CASES: { id: string; tab: string; icon: typeof CameraIcon; title: s
     id: "local-ai",
     tab: "Editing With AI",
     icon: RefreshIcon,
-    title: "Stop spending your AI limits on the same edit.",
-    body: "Editing with an AI agent on your own computer works while you sit with it. Describe the edit once here instead: the agent sets it up and tests it, then plain editing runs it on every new recording, with no AI used per video. It runs on your own computer, or on a server you own.",
-    without: "Open the agent, explain the style again, wait, fix, re-run, and use up your plan’s limits or credits doing it, every week.",
-    input: "This week’s recordings, and next week’s",
+    title: "An AI that knows the video library behind the internet.",
+    body: "There are hundreds of video commands. The agent knows all of them: say the edit you want in plain words, and it writes the exact command, tries it and saves it as a step. Put it in an automation and it runs on every new video, with no AI used per video. It runs on your own computer, or on a server you own.",
+    without: "Search for the right command, copy it into a terminal, guess at the settings, and start again when the text comes out the wrong colour.",
+    input: "Any edit, said in plain words",
     outputs: [
-      { label: "The Same Edit on Every New Recording", shape: "tall", logos: ["tiktok", "instagram", "youtube"] },
-      { label: "Your Settings, Remembered", shape: "doc" },
-      { label: "Organized in Your Library", shape: "doc" },
-      { label: "Timeline for Your Editor", shape: "edit", logos: ["premiere", "resolve", "finalcut"] },
+      { label: "The Command, Written for You", shape: "doc" },
+      { label: "Saved as a Step for Your Team", shape: "doc" },
+      { label: "The Same Edit on Every New Video", shape: "tall", logos: ["tiktok", "instagram", "youtube"] },
+      { label: "Your Rules and Clients, Remembered", shape: "doc" },
     ],
   },
 ];
@@ -114,22 +114,9 @@ export const CASE_LINES: Record<string, string> = {
   podcasts: "Audio, clips and a transcript from every episode",
   music: "Cover art videos, shorts and lyric videos",
   "recorded-sessions": "Replays with chapters, notes and clips",
-  "local-ai": "Describe an edit once, run it on every recording",
+  "local-ai": "Say the edit, it writes the command and saves it",
 };
 
-
-/**
- * The recordings each group's page shows, by id: the home page's feature and "around the clip" recordings
- * (public/media/features). Each one is a real screen recording of the app.
- */
-export const CASE_JOBS: Record<string, string[]> = {
-  creators: ["templates", "moments", "follow", "calendar"],
-  agencies: ["brand", "review", "editors", "files"],
-  podcasts: ["moments", "library", "follow", "runs"],
-  music: ["templates", "brand", "editors", "calendar"],
-  "recorded-sessions": ["zoom", "moments", "library", "review"],
-  "local-ai": ["steps", "templates", "runs", "mcp"],
-};
 
 /** The small picture for each kind of output. */
 export function ShapeArt({ shape }: { shape: Shape }) {
@@ -141,12 +128,3 @@ export function ShapeArt({ shape }: { shape: Shape }) {
 }
 
 
-/** What someone does by hand for each recording without takewon, in order: the "week without" scene. */
-export const CASE_CHORES: Record<string, string[]> = {
-  creators: ["Open the editor", "Find the moments", "Caption each clip", "Crop for each feed"],
-  agencies: ["Run this client’s script", "Add their logo", "Email it for approval", "Chase the reply"],
-  podcasts: ["Upload", "Pick the clips", "Caption them", "Crop and rename"],
-  music: ["Cover art video", "Vertical short", "Lyric video", "Canvas loop"],
-  "recorded-sessions": ["Download from Zoom", "Upload it again", "Write the notes", "Cut a clip"],
-  "local-ai": ["Open the agent", "Explain the style again", "Wait", "Fix and re-run"],
-};
