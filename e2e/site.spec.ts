@@ -724,22 +724,21 @@ test("the feeds section shows the agent badge and the brand every clip carries, 
   }
 });
 
-test("the early-access form asks a flood from one address to wait", async ({ page }) => {
+test("the early-access form lets a room on one Wi-Fi sign up together", async ({ page }) => {
   await page.goto("/");
-  // 41 quick sign-ups from one browser, through the real route: a room's worth goes
-  // through and the 41st waits.
-  // Each run is its own visitor, so the desktop, phone and retry runs don't share an allowance.
+  // 45 quick sign-ups from one browser and one address, through the real route: none is
+  // asked to wait, because a talk audience shares one Wi-Fi address. (Kept under half the
+  // site-wide ceiling of 100, since the desktop and phone runs share one server.)
   const address = `198.51.100.${Math.floor(Math.random() * 250) + 1}-${Date.now()}`;
   const statuses = await page.evaluate(async (from) => {
     const seen: number[] = [];
-    for (let i = 0; i < 41; i++) {
+    for (let i = 0; i < 45; i++) {
       const res = await fetch("/api/early-access", { method: "POST", headers: { "content-type": "application/json", "x-real-ip": from }, body: "{}" });
       seen.push(res.status);
     }
     return seen;
   }, address);
-  expect(statuses.slice(0, 40).every((status) => status !== 429)).toBe(true);
-  expect(statuses[40]).toBe(429);
+  expect(statuses.every((status) => status !== 429)).toBe(true);
 });
 
 // Old names are built from pieces so the repo-wide name check stays clean.

@@ -6,16 +6,14 @@ import { headObject, putJson, storageReady } from "@/lib/r2";
  * 1. Cloudflare Turnstile: an invisible check the browser passes before it sends (see
  *    components/turnstile.ts), read here from the x-turnstile-token header. Skipped
  *    while TURNSTILE_SECRET_KEY is not set.
- * 2. A per-address allowance: forty sign-ups in ten minutes from one address (a room on
- *    one Wi-Fi at a talk), and a
- *    ceiling for everyone together, so a script can't flood the list or the inbox.
+ * 2. A ceiling for everyone together (a hundred sign-ups in ten minutes), so a script
+ *    can't flood the list or the inbox. There is no per-address cap: a room at a talk
+ *    shares one Wi-Fi address, and Turnstile already keeps scripts out.
  * 3. One set of emails per address a day: the same email typed again is still kept, but
  *    nobody is emailed twice, so the form can't be used to fill a stranger's inbox.
  */
 
 const WINDOW = 10 * 60 * 1000;
-// A room at a talk shares one Wi-Fi address, so this allows a crowd; Turnstile keeps scripts out.
-const PER_ADDRESS = 40;
 const EVERYONE = 100;
 const DEMO_PER_ADDRESS = 3;
 const MAIL_GAP = 24 * 60 * 60 * 1000;
@@ -60,15 +58,13 @@ function recent(key: string, now: number): number[] {
 }
 
 /**
- * Takes one sign-up from the address's allowance and everyone's. Counted per server
- * instance, which the host reuses for many requests; a determined attacker on many
- * instances still meets Turnstile and the one-email-a-day rule.
+ * Takes one sign-up from everyone's allowance. Counted per server instance, which the
+ * host reuses for many requests; a determined attacker on many instances still meets
+ * Turnstile and the one-email-a-day rule.
  */
-export function takeSignUp(address: string, now = Date.now()): boolean {
-  const mine = recent(`a:${address}`, now);
+export function takeSignUp(now = Date.now()): boolean {
   const all = recent("all", now);
-  if (mine.length >= PER_ADDRESS || all.length >= EVERYONE) return false;
-  mine.push(now);
+  if (all.length >= EVERYONE) return false;
   all.push(now);
   return true;
 }

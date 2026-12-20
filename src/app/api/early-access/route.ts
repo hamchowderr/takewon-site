@@ -2,7 +2,7 @@ import { CONTACT_EMAIL } from "@/lib/contact";
 import { NextResponse } from "next/server";
 import { checkEarlyAccess, earlyAccessEmail } from "@/lib/early-access";
 import { sendToApp } from "@/lib/beta";
-import { addressOf, looksLikeBot, mayEmail, takeSignUp } from "@/lib/guard";
+import { looksLikeBot, mayEmail, takeSignUp } from "@/lib/guard";
 import { saveLead } from "@/lib/leads";
 import { earlyAccessThanks, mailSetup, sendMail } from "@/lib/mail";
 import { trialUrl } from "@/lib/trial";
@@ -15,17 +15,17 @@ import { trialUrl } from "@/lib/trial";
  * Any one of those is enough to count as signed up; only when none is set up does the form
  * say the list is not open yet.
  *
- * Kept for people (lib/guard.ts): Cloudflare Turnstile turns bots away, one address gets a few
- * sign-ups in ten minutes, and nobody is emailed twice in a day however often their
+ * Kept for people (lib/guard.ts): Cloudflare Turnstile turns bots away, the whole site takes a
+ * hundred sign-ups in ten minutes, and nobody is emailed twice in a day however often their
  * address is typed in.
  */
 export async function POST(request: Request) {
   if (await looksLikeBot(request)) {
     return NextResponse.json({ ok: false, error: "That did not come through. Try again." }, { status: 403 });
   }
-  if (!takeSignUp(addressOf(request))) {
+  if (!takeSignUp()) {
     return NextResponse.json(
-      { ok: false, error: "That's a lot of sign-ups from here in a few minutes. Try again in a little while." },
+      { ok: false, error: "That's a lot of sign-ups in a few minutes. Try again in a little while." },
       { status: 429 },
     );
   }

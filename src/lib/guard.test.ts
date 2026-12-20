@@ -4,22 +4,16 @@ import { addressOf, forgetSignUps, takeSignUp, takeDemoRun } from "./guard";
 afterEach(() => forgetSignUps());
 
 describe("the sign-up allowance", () => {
-  it("comes back after ten minutes", () => {
+  it("lets a whole room sign up together", () => {
     const now = Date.now();
-    for (let i = 0; i < 40; i++) expect(takeSignUp("203.0.113.9", now)).toBe(true);
-    expect(takeSignUp("203.0.113.9", now + 60_000)).toBe(false);
-    expect(takeSignUp("203.0.113.9", now + 10 * 60_000 + 1)).toBe(true);
+    for (let i = 0; i < 99; i++) expect(takeSignUp(now + i * 1000)).toBe(true);
   });
 
-  it("lets a room on one Wi-Fi sign up together", () => {
+  it("has a ceiling for everyone together that comes back after ten minutes", () => {
     const now = Date.now();
-    for (let i = 0; i < 30; i++) expect(takeSignUp("203.0.113.20", now + i * 1000)).toBe(true);
-  });
-
-  it("has a ceiling for everyone together", () => {
-    const now = Date.now();
-    for (let i = 0; i < 100; i++) expect(takeSignUp(`198.51.100.${i}`, now)).toBe(true);
-    expect(takeSignUp("192.0.2.1", now)).toBe(false);
+    for (let i = 0; i < 100; i++) expect(takeSignUp(now)).toBe(true);
+    expect(takeSignUp(now + 60_000)).toBe(false);
+    expect(takeSignUp(now + 10 * 60_000 + 1)).toBe(true);
   });
 
   it("reads the visitor's address as Vercel passes it", () => {
@@ -40,6 +34,6 @@ describe("the real demo's allowance", () => {
 
   it("is kept apart from the sign-up allowance", () => {
     for (let i = 0; i < 3; i++) takeDemoRun("203.0.113.6", 5);
-    expect(takeSignUp("203.0.113.6", 5)).toBe(true);
+    expect(takeSignUp(5)).toBe(true);
   });
 });
