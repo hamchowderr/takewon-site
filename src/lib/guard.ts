@@ -6,14 +6,16 @@ import { headObject, putJson, storageReady } from "@/lib/r2";
  * 1. Cloudflare Turnstile: an invisible check the browser passes before it sends (see
  *    components/turnstile.ts), read here from the x-turnstile-token header. Skipped
  *    while TURNSTILE_SECRET_KEY is not set.
- * 2. A per-address allowance: five sign-ups in ten minutes from one address, and a
+ * 2. A per-address allowance: forty sign-ups in ten minutes from one address (a room on
+ *    one Wi-Fi at a talk), and a
  *    ceiling for everyone together, so a script can't flood the list or the inbox.
  * 3. One set of emails per address a day: the same email typed again is still kept, but
  *    nobody is emailed twice, so the form can't be used to fill a stranger's inbox.
  */
 
 const WINDOW = 10 * 60 * 1000;
-const PER_ADDRESS = 5;
+// A room at a talk shares one Wi-Fi address, so this allows a crowd; Turnstile keeps scripts out.
+const PER_ADDRESS = 40;
 const EVERYONE = 100;
 const DEMO_PER_ADDRESS = 3;
 const MAIL_GAP = 24 * 60 * 60 * 1000;
