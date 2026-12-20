@@ -6,9 +6,14 @@ afterEach(() => forgetSignUps());
 describe("the sign-up allowance", () => {
   it("comes back after ten minutes", () => {
     const now = Date.now();
-    for (let i = 0; i < 5; i++) expect(takeSignUp("203.0.113.9", now)).toBe(true);
+    for (let i = 0; i < 40; i++) expect(takeSignUp("203.0.113.9", now)).toBe(true);
     expect(takeSignUp("203.0.113.9", now + 60_000)).toBe(false);
     expect(takeSignUp("203.0.113.9", now + 10 * 60_000 + 1)).toBe(true);
+  });
+
+  it("lets a room on one Wi-Fi sign up together", () => {
+    const now = Date.now();
+    for (let i = 0; i < 30; i++) expect(takeSignUp("203.0.113.20", now + i * 1000)).toBe(true);
   });
 
   it("has a ceiling for everyone together", () => {

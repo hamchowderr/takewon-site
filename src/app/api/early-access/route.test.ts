@@ -243,9 +243,9 @@ describe("POST /api/early-access", () => {
       expect((await post(valid, "198.51.100.7", { "x-turnstile-token": "t" })).status).toBe(200);
     });
 
-    it("allows five sign-ups in ten minutes from one address, then asks them to wait", async () => {
+    it("allows forty sign-ups in ten minutes from one address, then asks them to wait", async () => {
       fetchMock.mockImplementation(async () => new Response(JSON.stringify({ message_id: "m1" }), { status: 200 }));
-      for (let i = 0; i < 5; i++) expect((await post(valid)).status).toBe(200);
+      for (let i = 0; i < 40; i++) expect((await post(valid)).status).toBe(200);
       const res = await post(valid);
       expect(res.status).toBe(429);
       expect((await res.json()).error).toMatch(/Try again/);

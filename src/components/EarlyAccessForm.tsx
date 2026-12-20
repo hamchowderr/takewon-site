@@ -106,6 +106,7 @@ export function EarlyAccessForm({ onSent, tried = "", draft }: { onSent?: (who: 
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
+  const check = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (moved.current) heading.current?.focus();
@@ -153,7 +154,7 @@ export function EarlyAccessForm({ onSent, tried = "", draft }: { onSent?: (who: 
     }
     setStatus({ kind: "sending" });
     try {
-      const res = await fetch("/api/early-access", { method: "POST", headers: { "content-type": "application/json", ...(await turnstileHeaders()) }, body: JSON.stringify(tried ? { ...data, tried } : data) });
+      const res = await fetch("/api/early-access", { method: "POST", headers: { "content-type": "application/json", ...(await turnstileHeaders(check.current)) }, body: JSON.stringify(tried ? { ...data, tried } : data) });
       if (res.ok) {
         setStatus({ kind: "sent", name: data.name.split(" ")[0] });
         onSent?.({ name: data.name, email: data.email });
@@ -334,6 +335,7 @@ export function EarlyAccessForm({ onSent, tried = "", draft }: { onSent?: (who: 
           {step + 1} of {SCREENS.length}
         </span>
       </div>
+      <div ref={check} data-testid="ea-check" />
     </form>
   );
 }
