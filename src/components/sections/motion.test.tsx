@@ -1,3 +1,4 @@
+import { siteFile } from "@/test/site-file";
 import fs from "node:fs";
 import path from "node:path";
 import { fireEvent, render, screen, within, waitFor } from "@testing-library/react";
@@ -115,7 +116,7 @@ describe("the real recording in the scroll scene", () => {
   it("ships every clip, poster and the recording's film strip", () => {
     const pub = path.join(process.cwd(), "public");
     for (const c of SPLIT_CLIPS) {
-      expect(fs.statSync(path.join(pub, c.video)).size).toBeGreaterThan(50_000);
+      expect(fs.statSync(siteFile(c.video)).size).toBeGreaterThan(50_000);
       expect(fs.statSync(path.join(pub, c.poster)).size).toBeGreaterThan(5_000);
     }
     expect(fs.statSync(path.join(pub, SPLIT_RECORDING.film)).size).toBeGreaterThan(20_000);

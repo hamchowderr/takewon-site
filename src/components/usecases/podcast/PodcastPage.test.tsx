@@ -1,3 +1,4 @@
+import { siteFile } from "@/test/site-file";
 import { existsSync } from "node:fs";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -36,7 +37,7 @@ describe("Podcast use case page", () => {
       .map((u) => (u?.startsWith("/_next/image") ? decodeURIComponent(new URL(u, "http://x").searchParams.get("url") ?? "") : u))
       .filter((u): u is string => !!u && u.startsWith("/media/"));
     expect(used.length).toBeGreaterThan(10);
-    for (const u of new Set(used)) expect(existsSync(`public${u}`), u).toBe(true);
+    for (const u of new Set(used)) expect(existsSync(siteFile(u)), u).toBe(true);
   });
 
   it("opens on the real line from the episode, with a way to hear it", () => {

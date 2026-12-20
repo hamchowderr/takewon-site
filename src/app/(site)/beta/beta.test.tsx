@@ -128,7 +128,7 @@ describe("the real app on the beta page", () => {
     expect(container.querySelector(".beta-hero video")).toHaveAttribute("src", "/media/agent-builds.mp4");
     const shown = [...container.querySelectorAll("#now video")].map((v) => v.getAttribute("src"));
     expect(shown).toEqual(SHOWCASE.map((c) => `/media/features/${c.video}.mp4`));
-    for (const c of SHOWCASE) expect(existsSync(`public/media/features/${c.video}.mp4`)).toBe(true);
+    for (const c of SHOWCASE) expect(existsSync(`media-source/media/features/${c.video}.mp4`)).toBe(true);
     // every recording says what it shows
     for (const v of container.querySelectorAll("video")) expect(v.getAttribute("aria-label")).toMatch(/^Screen recording: /);
   });

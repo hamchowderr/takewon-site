@@ -21,7 +21,6 @@ describe("the sign-up allowance", () => {
     expect(addressOf(new Request("http://x", { headers: { "x-real-ip": "203.0.113.9" } }))).toBe("203.0.113.9");
     expect(addressOf(new Request("http://x", { headers: { "x-forwarded-for": "203.0.113.9, 10.0.0.1" } }))).toBe("203.0.113.9");
     expect(addressOf(new Request("http://x"))).toBe("unknown");
-    expect(addressOf(new Request("http://x", { headers: { "x-nf-client-connection-ip": "198.51.100.4", "x-forwarded-for": "10.0.0.1" } }))).toBe("198.51.100.4");
   });
 });
 

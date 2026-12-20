@@ -1,3 +1,4 @@
+import { siteFile } from "@/test/site-file";
 import { readFileSync, statSync } from "node:fs";
 import { act, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -93,7 +94,7 @@ describe("Fixes from the 2026-11-19 review", () => {
       expect(v.muted).toBe(true);
       expect(v.loop).toBe(true);
       expect(v.hasAttribute("playsinline")).toBe(true);
-      expect(statSync(`public${v.getAttribute("src")}`).size).toBeGreaterThan(20_000);
+      expect(statSync(siteFile(v.getAttribute("src")!)).size).toBeGreaterThan(20_000);
     }
   });
 

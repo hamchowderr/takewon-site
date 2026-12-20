@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   const { website: _bot, ...answers } = checked.value; // eslint-disable-line @typescript-eslint/no-unused-vars
 
   // The app first, so the kept copy says whether it got there. One it missed is sent
-  // again by /api/leads/resend (daily, netlify/functions/daily.mts) once the app answers.
+  // again by /api/leads/resend (daily, Vercel cron in vercel.json) once the app answers.
   const inApp = await sendToApp(checked.value, request.headers.get("user-agent"));
   const inStore = await saveLead("early-access", { ...answers, inApp });
   const kept = inApp || inStore;

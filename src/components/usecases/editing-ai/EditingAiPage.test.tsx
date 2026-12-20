@@ -1,3 +1,4 @@
+import { siteFile } from "@/test/site-file";
 import { existsSync } from "node:fs";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -56,10 +57,10 @@ describe("Editing With AI use case page", () => {
       .map((u) => (u?.startsWith("/_next/image") ? decodeURIComponent(new URL(u, "http://x").searchParams.get("url") ?? "") : u))
       .filter((u): u is string => !!u && u.startsWith("/media/"));
     expect(used.length).toBeGreaterThan(10);
-    for (const u of new Set(used)) expect(existsSync(`public${u}`), u).toBe(true);
+    for (const u of new Set(used)) expect(existsSync(siteFile(u)), u).toBe(true);
     for (const id of [...EDITS.map((e) => e.id), "built"]) {
-      if (id !== "built") expect(existsSync(`public/media/editing-ai/${id}.mp4`), id).toBe(true);
-      expect(existsSync(`public/media/editing-ai/chat-${id}.mp4`), `chat-${id}`).toBe(true);
+      if (id !== "built") expect(existsSync(`media-source/media/editing-ai/${id}.mp4`), id).toBe(true);
+      expect(existsSync(`media-source/media/editing-ai/chat-${id}.mp4`), `chat-${id}`).toBe(true);
     }
     for (const k of KNOWN) expect(existsSync(`public/media/editing-ai/${k.image}`), k.image).toBe(true);
   });

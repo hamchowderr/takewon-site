@@ -1,3 +1,4 @@
+import { siteFile } from "@/test/site-file";
 import { readFileSync } from "node:fs";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -77,7 +78,7 @@ describe("the Product pages", () => {
       expect(v.getAttribute("aria-label"), v.getAttribute("src")!).toBeTruthy();
       expect(v.muted && v.hasAttribute("playsinline")).toBe(true);
       expect(v.getAttribute("poster")).toMatch(/^\/media\/features\/.+\.jpg$/);
-      readFileSync(`public${v.getAttribute("src")}`);
+      readFileSync(siteFile(v.getAttribute("src")!));
     }
   });
 

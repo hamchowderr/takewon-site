@@ -15,7 +15,7 @@ const hasFfmpeg = (() => {
 
 /** Every frame of a recording, 10 per second, small and grey. */
 function frames(file: string) {
-  const raw = execFileSync("ffmpeg", ["-v", "error", "-i", `public/media/${file}.mp4`, "-vf", `fps=10,scale=${W}:${H}`, "-f", "rawvideo", "-pix_fmt", "gray", "-"], {
+  const raw = execFileSync("ffmpeg", ["-v", "error", "-i", `media-source/media/${file}.mp4`, "-vf", `fps=10,scale=${W}:${H}`, "-f", "rawvideo", "-pix_fmt", "gray", "-"], {
     maxBuffer: 1 << 28,
   });
   const out: Buffer[] = [];
@@ -60,7 +60,7 @@ describe.skipIf(!hasFfmpeg)("recordings", () => {
 
 describe.skipIf(!hasFfmpeg)("recording sizes", () => {
   const size = (file: string) =>
-    execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", `public/media/${file}.mp4`])
+    execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", `media-source/media/${file}.mp4`])
       .toString()
       .trim();
   it("is 16:10 at 1600x1000 in every recording", () => {
@@ -77,7 +77,7 @@ describe.skipIf(!hasFfmpeg)("team logo in the recordings", () => {
   const coralIn = (file: string) => {
     const w = 128;
     const h = 100;
-    const raw = execFileSync("ffmpeg", ["-v", "error", "-i", `public/media/${file}.mp4`, "-frames:v", "1", "-vf", `crop=${w}:${h}:0:0`, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]);
+    const raw = execFileSync("ffmpeg", ["-v", "error", "-i", `media-source/media/${file}.mp4`, "-frames:v", "1", "-vf", `crop=${w}:${h}:0:0`, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]);
     let n = 0;
     for (let i = 0; i + 2 < raw.length; i += 3) if (raw[i] > 220 && raw[i + 1] > 70 && raw[i + 1] < 130 && raw[i + 2] > 80 && raw[i + 2] < 140) n++;
     return n;
@@ -92,7 +92,7 @@ describe.skipIf(!hasFfmpeg)("team logo in the recordings", () => {
 /** Share of strongly coral/orange pixels (the team logo) in one corner box of a clip's frame at 1 s. */
 function coralShare(file: string, side: "left" | "right") {
   const w = 120;
-  const raw = execFileSync("ffmpeg", ["-v", "error", "-ss", "1", "-i", `public/media/${file}.mp4`, "-frames:v", "1", "-vf", `scale=${w}:-2`, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]);
+  const raw = execFileSync("ffmpeg", ["-v", "error", "-ss", "1", "-i", `media-source/media/${file}.mp4`, "-frames:v", "1", "-vf", `scale=${w}:-2`, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]);
   const h = raw.length / 3 / w;
   const box = Math.round(w * 0.3);
   let hit = 0;

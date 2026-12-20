@@ -14,7 +14,7 @@ describe("Everything around the clip", () => {
       expect(hs.some((h) => h.classList.contains("fold-title"))).toBe(true);
       const video = within(section).getByLabelText(t.alt);
       expect(video.getAttribute("src")).toBe(`/media/features/${t.video}.mp4`);
-      expect(existsSync(`public/media/features/${t.video}.mp4`), t.video).toBe(true);
+      expect(existsSync(`media-source/media/features/${t.video}.mp4`), t.video).toBe(true);
       expect(existsSync(`public/media/features/${t.video}.jpg`), t.video).toBe(true);
     }
     // the parts you would otherwise do by hand come first, in the same section (one list, not two)

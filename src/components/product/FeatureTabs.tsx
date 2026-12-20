@@ -15,7 +15,7 @@ export type FeatureTab = {
   href: string;
   cta: string;
   icon?: ReactNode;
-  /** A screen recording in public/media/features, by name, or a still of the app's own screen. */
+  /** A screen recording in media-source/media/features (served from media.takewon.com), by name, or a still of the app's own screen. */
   media:
     | { video: string; label: string }
     | { image: string; alt: string; width: number; height: number };
