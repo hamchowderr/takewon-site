@@ -1,8 +1,12 @@
-# takewon.com on Netlify. Next.js runs through Netlify's own Next.js adapter, which the
-# build picks up by itself; the two daily jobs are in netlify/functions/daily.mts.
+# takewon.com on Netlify. Next.js runs through Netlify's Next.js runtime, declared below:
+# a site linked from the CLI does not get it installed automatically. The two daily jobs
+# are in netlify/functions/daily.mts.
 [build]
   command = "pnpm build"
   publish = ".next"
 
 [build.environment]
   NODE_VERSION = "24"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
