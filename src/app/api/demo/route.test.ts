@@ -1,6 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-const bot = vi.hoisted(() => ({ checkBotId: vi.fn(async () => ({ isBot: false })) }));
-vi.mock("botid/server", () => bot);
 const demo = vi.hoisted(() => ({ createDemo: vi.fn(async () => ({ ok: true, id: "d1" })), deps: vi.fn(() => ({}) as unknown) }));
 vi.mock("@/lib/demo/service", () => ({ createDemo: demo.createDemo }));
 vi.mock("@/lib/demo/deps", () => ({ demoDeps: demo.deps }));
@@ -12,7 +10,7 @@ const book = (from = "203.0.113.9") =>
 
 describe("POST /api/demo, kept for people", () => {
   beforeEach(() => demo.deps.mockReturnValue({}));
-  afterEach(() => { vi.unstubAllEnvs(); forgetSignUps(); demo.createDemo.mockClear(); bot.checkBotId.mockClear(); });
+  afterEach(() => { vi.unstubAllEnvs(); forgetSignUps(); demo.createDemo.mockClear(); });
 
   it("books three runs from one address in ten minutes, then asks them to wait", async () => {
     for (let i = 0; i < 3; i++) expect((await book()).status).toBe(200);
@@ -24,9 +22,8 @@ describe("POST /api/demo, kept for people", () => {
     expect((await book("198.51.100.7")).status).toBe(200);
   });
 
-  it("turns away a request BotID says is a bot, on Vercel, before booking anything", async () => {
-    vi.stubEnv("VERCEL", "1");
-    bot.checkBotId.mockResolvedValueOnce({ isBot: true });
+  it("turns away a request without a Turnstile token, once Turnstile is on, before booking anything", async () => {
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "turnstile-secret");
     expect((await book()).status).toBe(403);
     expect(demo.createDemo).not.toHaveBeenCalled();
   });

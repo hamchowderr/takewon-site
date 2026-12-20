@@ -17,3 +17,6 @@ coverage/
 .beads/proxieddb/
 *.gate.lock*
 .source/
+
+# Netlify CLI link
+.netlify

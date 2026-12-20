@@ -17,7 +17,7 @@ export default defineConfig({
     timeout: 180_000,
     // Shows the footer's product news box; its requests are answered by the tests.
     // Switches the demo on. Every demo request is answered by the tests themselves, so
-    // nothing here reaches a real toolkit or Blob store.
-    env: { NEXT_PUBLIC_NEWS_SIGNUP_URL: "http://127.0.0.1:9/email/news/subscribe", NCAT_API_URL: "http://127.0.0.1:9", NCAT_API_KEY: "test", BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_teststore_x" },
+    // nothing here reaches a real toolkit or R2 bucket.
+    env: { NEXT_PUBLIC_NEWS_SIGNUP_URL: "http://127.0.0.1:9/email/news/subscribe", NCAT_API_URL: "http://127.0.0.1:9", NCAT_API_KEY: "test", R2_ACCOUNT_ID: "0123456789abcdef0123456789abcdef", R2_BUCKET: "takewon-site", R2_ACCESS_KEY_ID: "test", R2_SECRET_ACCESS_KEY: "test" },
   },
 });

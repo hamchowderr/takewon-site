@@ -1,7 +1,8 @@
 import { mailSetup, paragraphs, sendMail } from "@/lib/mail";
+import { storageReady } from "@/lib/r2";
 import type { Demo } from "./run";
 import type { DemoDeps } from "./service";
-import { blobStore, demoSecret } from "./store";
+import { r2Store, demoSecret } from "./store";
 import { httpToolkit, toolkitSetup } from "./toolkit";
 
 /** The site's own address: NEXT_PUBLIC_SITE_URL, else the deployment's, else the request's. */
@@ -27,13 +28,13 @@ export function clipsReadyEmail(demo: Demo, link: string) {
   };
 }
 
-/** Null while Blob storage is not connected. */
+/** Null while R2 storage is not set up. */
 export function demoDeps(request: Request): DemoDeps | null {
   const secret = demoSecret();
-  if (!secret || !process.env.BLOB_READ_WRITE_TOKEN) return null;
+  if (!secret || !storageReady()) return null;
   const setup = toolkitSetup();
   return {
-    store: blobStore,
+    store: r2Store,
     toolkit: setup ? httpToolkit(setup) : null,
     secret,
     siteUrl: siteUrl(request),
@@ -48,4 +49,4 @@ export function demoDeps(request: Request): DemoDeps | null {
 }
 
 /** Whether the demo can run real jobs: storage and a toolkit are both set up. */
-export const demoEnabled = () => !!(process.env.BLOB_READ_WRITE_TOKEN && toolkitSetup());
+export const demoEnabled = () => storageReady() && !!toolkitSetup();

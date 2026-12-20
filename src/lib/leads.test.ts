@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-vi.mock("@vercel/blob", () => ({ put: vi.fn(), get: vi.fn(), list: vi.fn() }));
+vi.mock("@/lib/r2", () => ({ putJson: vi.fn(), getObject: vi.fn(), listObjects: vi.fn(), storageReady: () => false }));
 import { resendMissed, type LeadFiles } from "./leads";
 
 const answers = { name: "Ava", email: "ava@studio.co", role: "agency", teamSize: "6-20", content: ["podcasts"], volume: "5-20", newsletter: true };

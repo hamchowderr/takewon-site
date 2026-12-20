@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DemoResults } from "@/components/DemoResults";
 import { viewOf } from "@/lib/demo/run";
-import { blobStore, demoSecret, keyMatches } from "@/lib/demo/store";
+import { r2Store, demoSecret, keyMatches } from "@/lib/demo/store";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Your clips", robots: { index: false, follow: false } };
@@ -13,7 +13,7 @@ export default async function ClipsPage({ params, searchParams }: { params: Prom
   const { k } = await searchParams;
   const secret = demoSecret();
   if (!secret || !keyMatches(id, k, secret)) notFound();
-  const found = await blobStore.load(id).catch(() => null);
+  const found = await r2Store.load(id).catch(() => null);
   if (!found) notFound();
   return (
     <section className="try clips-page" aria-labelledby="clips-title">

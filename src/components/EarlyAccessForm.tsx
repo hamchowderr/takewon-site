@@ -19,6 +19,7 @@ import {
   type Field,
 } from "@/lib/early-access";
 import { PICK_EVENT, PREFILL_EVENT, type Pick, type SignedUp } from "@/lib/prefill";
+import { turnstileHeaders } from "@/components/turnstile";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field as FormField, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
@@ -152,7 +153,7 @@ export function EarlyAccessForm({ onSent, tried = "", draft }: { onSent?: (who: 
     }
     setStatus({ kind: "sending" });
     try {
-      const res = await fetch("/api/early-access", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(tried ? { ...data, tried } : data) });
+      const res = await fetch("/api/early-access", { method: "POST", headers: { "content-type": "application/json", ...(await turnstileHeaders()) }, body: JSON.stringify(tried ? { ...data, tried } : data) });
       if (res.ok) {
         setStatus({ kind: "sent", name: data.name.split(" ")[0] });
         onSent?.({ name: data.name, email: data.email });

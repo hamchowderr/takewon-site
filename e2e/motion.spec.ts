@@ -260,7 +260,7 @@ const steps = (states: string[], details: (string | undefined)[] = []): Step[] =
   LABELS.map((label, i) => ({ label, state: states[i], ...(details[i] ? { detail: details[i] } : {}) }));
 
 /**
- * Stands in for the site's demo routes and Blob storage, so the browser side can be
+ * Stands in for the site's demo routes and R2 storage, so the browser side can be
  * checked end to end: booking, the upload, the start, and the toolkit's progress.
  */
 async function fakeDemo(page: import("@playwright/test").Page, finish: "done" | "failed" = "done") {
@@ -273,12 +273,12 @@ async function fakeDemo(page: import("@playwright/test").Page, finish: "done" | 
   });
   await page.route("**/api/demo/upload", (r) => {
     calls.push({ path: "/api/demo/upload", body: r.request().postDataJSON() });
-    return r.fulfill({ json: { type: "blob.generate-client-token", clientToken: "vercel_blob_client_teststore_x" } });
+    return r.fulfill({ json: { url: "https://r2.test/takewon-site/demos/run1/source.mp4?X-Amz-Signature=x", contentType: "video/mp4" } });
   });
-  await page.route("https://vercel.com/api/blob/**", (r) => {
-    calls.push({ path: "blob PUT", body: new URL(r.request().url()).searchParams.get("pathname") });
-    const url = "https://teststore.private.blob.vercel-storage.com/demos/run1/source.mp4";
-    return r.fulfill({ json: { url, downloadUrl: url, pathname: "demos/run1/source.mp4", contentType: "video/mp4", contentDisposition: "inline", etag: "e" } });
+  await page.route("https://r2.test/**", (r) => {
+    if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-methods": "PUT", "access-control-allow-headers": "content-type" } });
+    calls.push({ path: "R2 PUT", body: new URL(r.request().url()).pathname });
+    return r.fulfill({ status: 200, headers: { "access-control-allow-origin": "*" }, body: "" });
   });
   await page.route("**/api/demo/start", (r) => {
     calls.push({ path: "/api/demo/start", body: r.request().postDataJSON() });
@@ -353,9 +353,10 @@ test("signing up uploads the video to the real toolkit, shows its real steps, th
   await page.getByRole("button", { name: "Sign up and run it" }).click();
   await signUp(page);
   // booked for this person and file, uploaded to the booked place, then started
-  await expect.poll(() => calls.map((c) => c.path)).toEqual(expect.arrayContaining(["/api/demo", "/api/demo/upload", "blob PUT", "/api/demo/start"]));
+  await expect.poll(() => calls.map((c) => c.path)).toEqual(expect.arrayContaining(["/api/demo", "/api/demo/upload", "R2 PUT", "/api/demo/start"]));
   expect(calls.find((c) => c.path === "/api/demo")!.body).toMatchObject({ name: "Ava Reyes", email: "ava@studio.co", fileName: "my-first-video.mp4" });
-  expect(calls.find((c) => c.path === "blob PUT")!.body).toBe("demos/run1/source.mp4");
+  expect(calls.find((c) => c.path === "R2 PUT")!.body).toBe("/takewon-site/demos/run1/source.mp4");
+  expect(calls.find((c) => c.path === "/api/demo/upload")!.body).toEqual({ id: "run1", key: "key1", type: "video/mp4" });
   expect(calls.find((c) => c.path === "/api/demo/start")!.body).toEqual({ id: "run1", key: "key1" });
   // while it works: told not to wait, and given their own clips link to come back to
   const wait = page.locator(".try-wait");
