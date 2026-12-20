@@ -36,11 +36,25 @@ function load(): Promise<Turnstile | null> {
   return loading;
 }
 
-function token(sitekey: string, turnstile: Turnstile): Promise<string | null> {
-  return new Promise((resolve) => {
-    const box = document.createElement("div");
+/**
+ * Where Cloudflare's "Verify you are human" box goes when it needs a click: inside `host`
+ * (the form, next to its button) when given, so the visitor sees it; otherwise a corner box.
+ */
+export function placeBox(host?: HTMLElement | null): HTMLElement {
+  const box = document.createElement("div");
+  if (host) {
+    box.style.cssText = "margin-top:12px";
+    host.appendChild(box);
+  } else {
     box.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:60";
     document.body.appendChild(box);
+  }
+  return box;
+}
+
+function token(sitekey: string, turnstile: Turnstile, host?: HTMLElement | null): Promise<string | null> {
+  return new Promise((resolve) => {
+    const box = placeBox(host);
     let id = "";
     let done = false;
     const finish = (value: string | null) => {
@@ -65,11 +79,11 @@ function token(sitekey: string, turnstile: Turnstile): Promise<string | null> {
 }
 
 /** Headers to add to a protected request: the Turnstile token, when the site has a key. */
-export async function turnstileHeaders(): Promise<Record<string, string>> {
+export async function turnstileHeaders(host?: HTMLElement | null): Promise<Record<string, string>> {
   const sitekey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   if (!sitekey) return {};
   const turnstile = await load();
   if (!turnstile) return {};
-  const t = await token(sitekey, turnstile);
+  const t = await token(sitekey, turnstile, host);
   return t ? { "x-turnstile-token": t } : {};
 }
