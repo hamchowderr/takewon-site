@@ -90,9 +90,6 @@ importers:
       '@axe-core/playwright':
         specifier: 4.14.1
         version: 4.14.1(playwright-core@1.63.0)
-      '@netlify/functions':
-        specifier: 7.1.1
-        version: 7.1.1
       '@playwright/test':
         specifier: 1.63.0
         version: 1.63.0
@@ -708,22 +705,6 @@ packages:
     peerDependencies:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2
-
-  '@netlify/cache@4.2.5':
-    resolution: {integrity: sha512-ArO1cjRaPe5yJCRc4jXI57EonTYjsTXJyAUzqAmH5zDQIN3veDN28qsIFwleHGXI1teyS5qa8gjPb3igUyOjHw==}
-    engines: {node: '>=22.12.0'}
-
-  '@netlify/functions@7.1.1':
-    resolution: {integrity: sha512-LCfz+px+NaCYsIwMVtiinWtLThPndVJfP92cp3smT+nEVr4tNnt+HfftUbZEa//ID2hDjZxwIkB9D1aROBMV+g==}
-    engines: {node: '>=22.12.0'}
-
-  '@netlify/runtime-utils@3.2.1':
-    resolution: {integrity: sha512-T1wWlCeWKm9BtOeEzX6NIo6E3k2EP6cDuJKSSW9fXtfVh9WRif7BDeSz5Ie521Y6VW7541uyXpULkZCuTGrKGQ==}
-    engines: {node: '>=22.12.0'}
-
-  '@netlify/types@4.1.0':
-    resolution: {integrity: sha512-7ZEBvOy3HeOLXfEyFRv22+OZEWXH6AzPckPt6W9chKDKIchOlwgDwdWDbP+SwomRMa6tuu8b1y+mrKCf1C34/Q==}
-    engines: {node: '>=22.12.0'}
 
   '@next/env@16.4.6':
     resolution: {integrity: sha512-SunBjJ6t+oBtecS3dTjdVuMhUogP5wD/vrGL5EVuQYM1iS4O5ilL51HkiJ3sPjMzRHiCChvr4dbaSJbR7F3lxA==}
@@ -4909,19 +4890,6 @@ snapshots:
       '@emnapi/runtime': 2.0.0-beta.2
       '@tybys/wasm-util': 0.10.5
     optional: true
-
-  '@netlify/cache@4.2.5':
-    dependencies:
-      '@netlify/runtime-utils': 3.2.1
-
-  '@netlify/functions@7.1.1':
-    dependencies:
-      '@netlify/cache': 4.2.5
-      '@netlify/types': 4.1.0
-
-  '@netlify/runtime-utils@3.2.1': {}
-
-  '@netlify/types@4.1.0': {}
 
   '@next/env@16.4.6': {}
 

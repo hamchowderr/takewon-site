@@ -4,7 +4,7 @@ import { r2Leads, resendMissed } from "@/lib/leads";
 import { storageReady } from "@/lib/r2";
 
 /**
- * Daily (netlify/functions/daily.mts): sends beta sign-ups the app missed (kept in R2 with inApp false)
+ * Daily (Vercel cron, vercel.json): sends beta sign-ups the app missed (kept in R2 with inApp false)
  * to the app's Beta Testers page again, so an app outage or a wrong TAKEWON_BETA_URL
  * loses nobody once it is fixed.
  */

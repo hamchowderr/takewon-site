@@ -35,7 +35,7 @@ const VIDEOS = [
   "28-chat-alerts",
 ];
 
-const DIR = "public/watch";
+const DIR = "media-source/watch";
 
 /** The top-level boxes of an MP4, in order, up to the first media data. */
 function boxes(file: string) {

@@ -1,3 +1,4 @@
+import { siteFile } from "@/test/site-file";
 import { existsSync } from "node:fs";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -78,7 +79,7 @@ describe("Music use case page", () => {
       .filter((u): u is string => !!u && u.startsWith("/media/"));
     expect(used.length).toBeGreaterThan(8);
     for (const u of new Set(used))
-      expect(existsSync(`public${u}`), u).toBe(true);
+      expect(existsSync(siteFile(u)), u).toBe(true);
   });
 
   it("shows each output on its own tab, made by a ready-made the page lists", () => {

@@ -44,7 +44,7 @@ export async function looksLikeBot(request: Request): Promise<boolean> {
 
 /** The visitor's address, as the host saw it. */
 export function addressOf(request: Request): string {
-  const real = request.headers.get("x-nf-client-connection-ip")?.trim() || request.headers.get("x-real-ip")?.trim();
+  const real = request.headers.get("x-real-ip")?.trim();
   if (real) return real;
   return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 }
