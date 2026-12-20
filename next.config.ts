@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   images: { qualities: [75, 90] },
   // The site pages and the docs have their own root layouts, so one 404 page answers for both.
   experimental: { globalNotFound: true },
+  // Videos and sound are served as files and never read by a function, so no function carries them.
+  // Nor does one carry the image library built for Alpine Linux (musl): pnpm installs it beside the one that runs.
+  outputFileTracingExcludes: { "/**": ["./public/**/*.mp4", "./public/**/*.mp3", "./node_modules/.pnpm/@img+sharp*linuxmusl*/**"] },
   // The docs for AI apps and agents (src/lib/llms.ts): each page as Markdown, and the llms.txt files
   // The self-hosting guides moved under /docs/self-hosting when the docs split into two sections.
   async redirects() {
