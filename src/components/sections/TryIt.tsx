@@ -1,6 +1,6 @@
 "use client";
 
-import { upload } from "@vercel/blob/client";
+import { turnstileHeaders } from "@/components/turnstile";
 import { useEffect, useRef, useState } from "react";
 import { DemoClips, DemoSteps, useDemoRun, waitingSteps } from "@/components/DemoRun";
 import { MovingIcon } from "@/components/MovingIcon";
@@ -104,19 +104,20 @@ export function TryIt({ enabled = true, emails = false }: { enabled?: boolean; e
     try {
       const res = await fetch("/api/demo", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", ...(await turnstileHeaders()) },
         body: JSON.stringify({ ...who, fileName: file.name, size: file.size, seconds }),
       });
       const booked = (await res.json()) as { ok: boolean; id?: string; key?: string; path?: string; error?: string };
       if (!booked.ok || !booked.id || !booked.key || !booked.path) throw new Error(booked.error ?? "That did not come through. Try again.");
-      await upload(booked.path, file, {
-        access: "private",
-        handleUploadUrl: "/api/demo/upload",
-        clientPayload: JSON.stringify({ id: booked.id, key: booked.key }),
-        multipart: file.size > 50 * 1024 * 1024,
-        // Progress can still arrive after the upload has finished; only an upload in progress takes it.
-        onUploadProgress: ({ percentage }) => setPhase((p) => (p.kind === "uploading" ? { kind: "uploading", percent: Math.round(percentage) } : p)),
+      const link = await fetch("/api/demo/upload", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: booked.id, key: booked.key, type: file.type }),
       });
+      const signed = (await link.json()) as { url?: string; contentType?: string; error?: string };
+      if (!link.ok || !signed.url || !signed.contentType) throw new Error(signed.error ?? "The upload couldn’t start. Try again.");
+      // Progress can still arrive after the upload has finished; only an upload in progress takes it.
+      await putFile(signed.url, file, signed.contentType, (percent) => setPhase((p) => (p.kind === "uploading" ? { kind: "uploading", percent } : p)));
       const started = await fetch("/api/demo/start", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -288,4 +289,19 @@ export function WhileItRuns({ id, k, emails }: { id: string; k: string; emails: 
       </div>
     </div>
   );
+}
+
+/** Sends the file straight to storage through the signed link, reporting progress. */
+function putFile(url: string, file: File, contentType: string, onProgress: (percent: number) => void): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", url);
+    xhr.setRequestHeader("content-type", contentType);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
+    };
+    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("The upload didn’t finish. Try again.")));
+    xhr.onerror = () => reject(new Error("The upload didn’t finish. Check your connection and try again."));
+    xhr.send(file);
+  });
 }

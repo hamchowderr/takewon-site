@@ -9,18 +9,18 @@ import { trialUrl } from "@/lib/trial";
 
 /**
  * Receives the "Join the beta" form. Each sign-up goes to the takewon app's Beta Testers
- * page (lib/beta.ts) and is kept in the site's Blob store as a backup (lib/leads.ts), which
+ * page (lib/beta.ts) and is kept in the site's R2 bucket as a backup (lib/leads.ts), which
  * re-sends any the app missed, then
  * emailed to Chowderr through toSend, and the visitor gets a short note saying it arrived.
  * Any one of those is enough to count as signed up; only when none is set up does the form
  * say the list is not open yet.
  *
- * Kept for people (lib/guard.ts): Vercel BotID turns bots away, one address gets a few
+ * Kept for people (lib/guard.ts): Cloudflare Turnstile turns bots away, one address gets a few
  * sign-ups in ten minutes, and nobody is emailed twice in a day however often their
  * address is typed in.
  */
 export async function POST(request: Request) {
-  if (await looksLikeBot()) {
+  if (await looksLikeBot(request)) {
     return NextResponse.json({ ok: false, error: "That did not come through. Try again." }, { status: 403 });
   }
   if (!takeSignUp(addressOf(request))) {
@@ -42,11 +42,11 @@ export async function POST(request: Request) {
   const { website: _bot, ...answers } = checked.value; // eslint-disable-line @typescript-eslint/no-unused-vars
 
   // The app first, so the kept copy says whether it got there. One it missed is sent
-  // again by /api/leads/resend (daily, vercel.json) once the app answers.
+  // again by /api/leads/resend (daily, netlify/functions/daily.mts) once the app answers.
   const inApp = await sendToApp(checked.value, request.headers.get("user-agent"));
-  const inBlob = await saveLead("early-access", { ...answers, inApp });
-  const kept = inApp || inBlob;
-  console.log("beta sign-up", { inApp, inBlob, newsletter: checked.value.newsletter === true });
+  const inStore = await saveLead("early-access", { ...answers, inApp });
+  const kept = inApp || inStore;
+  console.log("beta sign-up", { inApp, inStore, newsletter: checked.value.newsletter === true });
   const setup = mailSetup();
   // The same address again within a day: kept above, but nobody is emailed again.
   if (setup && kept && !(await mayEmail(checked.value.email))) return NextResponse.json({ ok: true });

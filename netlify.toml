@@ -1,0 +1,8 @@
+# takewon.com on Netlify. Next.js runs through Netlify's own Next.js adapter, which the
+# build picks up by itself; the two daily jobs are in netlify/functions/daily.mts.
+[build]
+  command = "pnpm build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"

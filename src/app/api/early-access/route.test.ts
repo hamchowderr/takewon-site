@@ -1,13 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const blob = vi.hoisted(() => ({ put: vi.fn(), head: vi.fn() }));
-vi.mock("@vercel/blob", () => ({ put: blob.put, head: blob.head, get: vi.fn(), list: vi.fn() }));
-const bot = vi.hoisted(() => ({ checkBotId: vi.fn(async () => ({ isBot: false })) }));
-vi.mock("botid/server", () => bot);
+vi.mock("@/lib/r2", () => ({ putJson: blob.put, headObject: blob.head, getObject: vi.fn(), listObjects: vi.fn(), storageReady: () => !!process.env.R2_BUCKET }));
 import { forgetSignUps } from "@/lib/guard";
 import { POST } from "./route";
 
-const post = (body: unknown, from = "203.0.113.9") =>
-  POST(new Request("http://localhost/api/early-access", { method: "POST", headers: { "Content-Type": "application/json", "x-real-ip": from }, body: typeof body === "string" ? body : JSON.stringify(body) }));
+const post = (body: unknown, from = "203.0.113.9", extra: Record<string, string> = {}) =>
+  POST(new Request("http://localhost/api/early-access", { method: "POST", headers: { "Content-Type": "application/json", "x-real-ip": from, ...extra }, body: typeof body === "string" ? body : JSON.stringify(body) }));
 const valid = {
   name: "Ava",
   email: "ava@studio.co",
@@ -28,7 +26,7 @@ describe("POST /api/early-access", () => {
     vi.stubEnv("EARLY_ACCESS_FROM", "site@otakusolutions.io");
     vi.stubEnv("EARLY_ACCESS_TO", "owner@example.com");
   });
-  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); fetchMock.mockReset(); blob.put.mockReset(); blob.head.mockReset(); bot.checkBotId.mockClear(); forgetSignUps(); });
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); fetchMock.mockReset(); blob.put.mockReset(); blob.head.mockReset(); forgetSignUps(); });
 
   it("emails the sign-up through toSend with a reply-to", async () => {
     fetchMock.mockImplementation(async () => new Response(JSON.stringify({ message_id: "m1" }), { status: 200 }));
@@ -74,23 +72,23 @@ describe("POST /api/early-access", () => {
 
   it("keeps a sign-up the app missed marked for sending again", async () => {
     vi.stubEnv("TOSEND_API_KEY", "");
-    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "token");
+    vi.stubEnv("R2_BUCKET", "takewon-site");
     vi.stubEnv("TAKEWON_BETA_URL", "https://gone.example/beta/apply");
     vi.stubEnv("BETA_SIGNUP_SECRET", "shared-secret-for-tests");
     fetchMock.mockImplementation(async () => { throw new TypeError("fetch failed"); });
     const res = await post(valid);
     expect(await res.json()).toEqual({ ok: true });
-    expect(JSON.parse(blob.put.mock.calls[0][1])).toMatchObject({ email: "ava@studio.co", inApp: false });
+    expect(blob.put.mock.calls[0][1]).toMatchObject({ email: "ava@studio.co", inApp: false });
   });
 
   it("marks a sign-up the app took", async () => {
     vi.stubEnv("TOSEND_API_KEY", "");
-    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "token");
+    vi.stubEnv("R2_BUCKET", "takewon-site");
     vi.stubEnv("TAKEWON_BETA_URL", "https://app.example/beta/apply");
     vi.stubEnv("BETA_SIGNUP_SECRET", "shared-secret-for-tests");
     fetchMock.mockImplementation(async () => new Response(JSON.stringify({ outcome: "ok" }), { status: 200 }));
     await post(valid);
-    expect(JSON.parse(blob.put.mock.calls[0][1])).toMatchObject({ inApp: true });
+    expect(blob.put.mock.calls[0][1]).toMatchObject({ inApp: true });
   });
 
   it("leaves the news box off unless it was ticked", async () => {
@@ -158,20 +156,18 @@ describe("POST /api/early-access", () => {
   });
 
   it("keeps a private copy of each sign-up, without the bot field", async () => {
-    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "blob-token");
+    vi.stubEnv("R2_BUCKET", "takewon-site");
     blob.put.mockResolvedValue({ pathname: "x" });
     fetchMock.mockImplementation(async () => new Response("{}", { status: 200 }));
     await post(valid);
-    const [path, body, options] = blob.put.mock.calls[0];
+    const [path, kept] = blob.put.mock.calls[0];
     expect(path).toMatch(/^leads\/\d{4}-\d{2}-\d{2}\/early-access-[0-9a-f-]{36}\.json$/);
-    expect(options).toMatchObject({ access: "private", contentType: "application/json" });
-    const kept = JSON.parse(body);
     expect(kept).toMatchObject({ kind: "early-access", name: "Ava", email: "ava@studio.co", details: "Caption every upload" });
     expect(kept).not.toHaveProperty("website");
   });
 
   it("counts a kept sign-up as done while email is not set up yet", async () => {
-    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "blob-token");
+    vi.stubEnv("R2_BUCKET", "takewon-site");
     vi.stubEnv("TOSEND_API_KEY", "");
     blob.put.mockResolvedValue({ pathname: "x" });
     const res = await post(valid);
@@ -180,7 +176,7 @@ describe("POST /api/early-access", () => {
   });
 
   it("counts a kept sign-up as done when the email fails", async () => {
-    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "blob-token");
+    vi.stubEnv("R2_BUCKET", "takewon-site");
     blob.put.mockResolvedValue({ pathname: "x" });
     vi.spyOn(console, "error").mockImplementation(() => {});
     fetchMock.mockImplementation(async () => new Response("{}", { status: 500 }));
@@ -188,7 +184,7 @@ describe("POST /api/early-access", () => {
   });
 
   it("still emails when the copy cannot be kept", async () => {
-    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "blob-token");
+    vi.stubEnv("R2_BUCKET", "takewon-site");
     blob.put.mockRejectedValue(new Error("store gone"));
     vi.spyOn(console, "error").mockImplementation(() => {});
     fetchMock.mockImplementation(async () => new Response("{}", { status: 200 }));
@@ -196,14 +192,14 @@ describe("POST /api/early-access", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
   it("puts people who tried the demo first: tagged in the subject and kept with the sign-up", async () => {
-    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "blob-token");
+    vi.stubEnv("R2_BUCKET", "takewon-site");
     blob.put.mockResolvedValue({ pathname: "x" });
     fetchMock.mockImplementation(async () => new Response("{}", { status: 200 }));
     await post({ ...valid, tried: "a 35 s video, cut into 5 clips" });
     const sent = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(sent.subject).toBe("[Tried the demo · Editing agency · 6 to 20] takewon beta sign-up: Ava");
     expect(sent.text).toContain("On: a 35 s video, cut into 5 clips");
-    expect(JSON.parse(blob.put.mock.calls[0][1])).toMatchObject({ tried: "a 35 s video, cut into 5 clips" });
+    expect(blob.put.mock.calls[0][1]).toMatchObject({ tried: "a 35 s video, cut into 5 clips" });
   });
 
   it("leaves the tag off for everyone else", async () => {
@@ -213,22 +209,38 @@ describe("POST /api/early-access", () => {
   });
 
   describe("kept for people", () => {
-    it("turns away a request BotID says is a bot, on Vercel", async () => {
-      vi.stubEnv("VERCEL", "1");
-      bot.checkBotId.mockResolvedValueOnce({ isBot: true });
-      const res = await post(valid);
+    it("turns away a request Turnstile says is a bot, before keeping or emailing anything", async () => {
+      vi.stubEnv("TURNSTILE_SECRET_KEY", "turnstile-secret");
+      fetchMock.mockImplementation(async () => new Response(JSON.stringify({ success: false }), { status: 200 }));
+      const res = await post(valid, "203.0.113.9", { "x-turnstile-token": "bad" });
       expect(res.status).toBe(403);
-      expect(fetchMock).not.toHaveBeenCalled();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const [url, init] = fetchMock.mock.calls[0];
+      expect(url).toBe("https://challenges.cloudflare.com/turnstile/v0/siteverify");
+      expect(Object.fromEntries(init.body)).toEqual({ secret: "turnstile-secret", response: "bad", remoteip: "203.0.113.9" });
       expect(blob.put).not.toHaveBeenCalled();
     });
 
-    it("skips BotID away from Vercel, and lets people through when it fails", async () => {
+    it("turns away a request with no token once Turnstile is on", async () => {
+      vi.stubEnv("TURNSTILE_SECRET_KEY", "turnstile-secret");
+      expect((await post(valid)).status).toBe(403);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it("lets a person through with a good token", async () => {
+      vi.stubEnv("TURNSTILE_SECRET_KEY", "turnstile-secret");
+      fetchMock.mockImplementation(async (url: string) => new Response(JSON.stringify(url.includes("siteverify") ? { success: true } : { message_id: "m1" }), { status: 200 }));
+      expect((await post(valid, "203.0.113.9", { "x-turnstile-token": "good" })).status).toBe(200);
+    });
+
+    it("skips Turnstile without a secret, and lets people through when Cloudflare can't be reached", async () => {
       fetchMock.mockImplementation(async () => new Response(JSON.stringify({ message_id: "m1" }), { status: 200 }));
       expect((await post(valid)).status).toBe(200);
-      expect(bot.checkBotId).not.toHaveBeenCalled();
-      vi.stubEnv("VERCEL", "1");
-      bot.checkBotId.mockRejectedValueOnce(new Error("down"));
-      expect((await post(valid, "198.51.100.7")).status).toBe(200);
+      expect(fetchMock.mock.calls.some(([url]) => String(url).includes("siteverify"))).toBe(false);
+      vi.stubEnv("TURNSTILE_SECRET_KEY", "turnstile-secret");
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      fetchMock.mockImplementationOnce(async () => { throw new TypeError("fetch failed"); });
+      expect((await post(valid, "198.51.100.7", { "x-turnstile-token": "t" })).status).toBe(200);
     });
 
     it("allows five sign-ups in ten minutes from one address, then asks them to wait", async () => {
@@ -242,7 +254,7 @@ describe("POST /api/early-access", () => {
     });
 
     it("keeps a repeat sign-up but emails nobody twice in a day", async () => {
-      vi.stubEnv("BLOB_READ_WRITE_TOKEN", "blob-token");
+      vi.stubEnv("R2_BUCKET", "takewon-site");
       fetchMock.mockImplementation(async () => new Response(JSON.stringify({ message_id: "m1" }), { status: 200 }));
       blob.head.mockResolvedValueOnce({ uploadedAt: new Date() });
       const res = await post(valid);
@@ -253,7 +265,7 @@ describe("POST /api/early-access", () => {
     });
 
     it("emails a first sign-up, and notes it by a hash, never the address", async () => {
-      vi.stubEnv("BLOB_READ_WRITE_TOKEN", "blob-token");
+      vi.stubEnv("R2_BUCKET", "takewon-site");
       fetchMock.mockImplementation(async () => new Response(JSON.stringify({ message_id: "m1" }), { status: 200 }));
       blob.head.mockRejectedValueOnce(new Error("not found"));
       expect((await post(valid)).status).toBe(200);

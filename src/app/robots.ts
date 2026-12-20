@@ -3,10 +3,10 @@ import { siteUrl } from "@/lib/site";
 
 /**
  * Search engines may index the site only on the production deployment of a chosen
- * domain (NEXT_PUBLIC_SITE_URL set). Previews and the bare vercel.app address stay out.
+ * domain (NEXT_PUBLIC_SITE_URL set). Netlify deploy previews and branch deploys stay out.
  */
 export function isIndexable(env: Record<string, string | undefined> = process.env) {
-  return env.VERCEL_ENV === "production" && !!env.NEXT_PUBLIC_SITE_URL;
+  return env.CONTEXT === "production" && !!env.NEXT_PUBLIC_SITE_URL;
 }
 
 export default function robots(): MetadataRoute.Robots {

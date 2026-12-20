@@ -1,9 +1,9 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { del, get, issueSignedToken, list, presignUrl, put } from "@vercel/blob";
+import { deleteObject, getObject, headObject, listObjects, putJson, readLink } from "@/lib/r2";
 import type { Demo } from "./run";
 
 /**
- * Where demo runs are kept: the site's private Vercel Blob store, next to the sign-ups.
+ * Where demo runs are kept: the site's private R2 bucket (lib/r2), next to the sign-ups.
  * demos/<id>/run.json holds the run, demos/<id>/source.* the visitor's video, and
  * demos/emails/<hash>.json marks an email as having had its one run.
  */
@@ -23,7 +23,7 @@ export interface DemoStore {
 }
 
 export function demoSecret(): string | null {
-  const secret = process.env.DEMO_SECRET || process.env.BLOB_READ_WRITE_TOKEN;
+  const secret = process.env.DEMO_SECRET || process.env.R2_SECRET_ACCESS_KEY;
   return secret ? createHash("sha256").update(`ncat-site demo:${secret}`).digest("hex") : null;
 }
 
@@ -45,30 +45,20 @@ export const sourcePath = (id: string, fileName: string) => {
 };
 
 async function readJson<T>(pathname: string): Promise<{ value: T; etag: string } | null> {
-  // Asked for uncompressed: a compressed answer carries a weak ETag (W/"…"), which a
-  // conditional write never matches, so every save after the first would be refused.
-  const found = await get(pathname, { access: "private", useCache: false, headers: { "accept-encoding": "identity" } }).catch(() => null);
-  if (!found || found.statusCode !== 200 || !found.stream) return null;
-  const text = await new Response(found.stream).text();
-  return { value: JSON.parse(text) as T, etag: found.blob.etag.replace(/^W\//, "") };
+  const found = await getObject(pathname).catch(() => null);
+  return found ? { value: JSON.parse(found.text) as T, etag: found.etag } : null;
 }
 
 async function writeJson(pathname: string, value: unknown, etag: string | null): Promise<boolean> {
   try {
-    await put(pathname, JSON.stringify(value), {
-      access: "private",
-      contentType: "application/json",
-      addRandomSuffix: false,
-      ...(etag ? { allowOverwrite: true, ifMatch: etag } : { allowOverwrite: false }),
-    });
-    return true;
+    return await putJson(pathname, value, etag ? { ifMatch: etag } : { ifAbsent: true });
   } catch (e) {
-    console.warn(`blob write ${pathname} refused: ${e instanceof Error ? e.message : String(e)}`);
+    console.warn(`storage write ${pathname} refused: ${e instanceof Error ? e.message : String(e)}`);
     return false;
   }
 }
 
-export const blobStore: DemoStore = {
+export const r2Store: DemoStore = {
   async load(id) {
     const found = await readJson<Demo>(`demos/${id}/run.json`);
     return found ? { demo: found.value, version: found.etag } : null;
@@ -85,26 +75,14 @@ export const blobStore: DemoStore = {
     }
     return false;
   },
-  async readLink(pathname, now) {
-    const validUntil = now + 24 * 60 * 60_000;
-    const token = await issueSignedToken({ pathname, operations: ["get"], validUntil });
-    return (await presignUrl(token, { operation: "get", pathname, validUntil, access: "private" })).presignedUrl;
-  },
+  readLink: (pathname) => readLink(pathname, 24 * 60 * 60),
   async exists(pathname) {
-    const found = await list({ prefix: pathname, limit: 1 }).catch(() => null);
-    return !!found?.blobs.some((b) => b.pathname === pathname);
+    return !!(await headObject(pathname).catch(() => null));
   },
   async removeUploadsBefore(before) {
-    let removed = 0;
-    let cursor: string | undefined;
-    do {
-      const page = await list({ prefix: "demos/", cursor, limit: 1000 });
-      const old = page.blobs.filter((b) => /\/source\.[a-z0-9]+$/.test(b.pathname) && b.uploadedAt.getTime() < before);
-      if (old.length) await del(old.map((b) => b.url));
-      removed += old.length;
-      cursor = page.hasMore ? page.cursor : undefined;
-    } while (cursor);
-    return removed;
+    const old = (await listObjects("demos/")).filter((o) => /\/source\.[a-z0-9]+$/.test(o.key) && o.uploadedAt.getTime() < before);
+    for (const o of old) await deleteObject(o.key);
+    return old.length;
   },
 };
 

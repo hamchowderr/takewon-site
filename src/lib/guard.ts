@@ -1,11 +1,11 @@
-import { head, put } from "@vercel/blob";
-import { checkBotId } from "botid/server";
+import { headObject, putJson, storageReady } from "@/lib/r2";
 
 /**
  * Keeps the early-access form for people. Three layers, each cheap:
  *
- * 1. Vercel BotID: an invisible check the browser passes on the way in (see
- *    instrumentation-client.ts). Only on Vercel; anywhere else it is skipped.
+ * 1. Cloudflare Turnstile: an invisible check the browser passes before it sends (see
+ *    components/turnstile.ts), read here from the x-turnstile-token header. Skipped
+ *    while TURNSTILE_SECRET_KEY is not set.
  * 2. A per-address allowance: five sign-ups in ten minutes from one address, and a
  *    ceiling for everyone together, so a script can't flood the list or the inbox.
  * 3. One set of emails per address a day: the same email typed again is still kept, but
@@ -18,20 +18,33 @@ const EVERYONE = 100;
 const DEMO_PER_ADDRESS = 3;
 const MAIL_GAP = 24 * 60 * 60 * 1000;
 
-/** True when Vercel BotID says the request came from a bot. Fails open, so a hiccup never loses a lead. */
-export async function looksLikeBot(): Promise<boolean> {
-  if (process.env.VERCEL !== "1") return false;
+const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+
+/**
+ * True when Turnstile says the request came from a bot, or brought no token at all. Fails
+ * open when Cloudflare can't be reached, so a hiccup never loses a lead.
+ */
+export async function looksLikeBot(request: Request): Promise<boolean> {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) return false;
+  const token = request.headers.get("x-turnstile-token");
+  if (!token) return true;
   try {
-    return (await checkBotId()).isBot;
+    const res = await fetch(SITEVERIFY, {
+      method: "POST",
+      body: new URLSearchParams({ secret, response: token, remoteip: addressOf(request) }),
+    });
+    const answer = (await res.json()) as { success?: boolean };
+    return answer.success !== true;
   } catch (error) {
-    console.error("guard: BotID could not check", error instanceof Error ? error.message : error);
+    console.error("guard: Turnstile could not check", error instanceof Error ? error.message : error);
     return false;
   }
 }
 
-/** The visitor's address, as Vercel saw it. */
+/** The visitor's address, as the host saw it. */
 export function addressOf(request: Request): string {
-  const real = request.headers.get("x-real-ip")?.trim();
+  const real = request.headers.get("x-nf-client-connection-ip")?.trim() || request.headers.get("x-real-ip")?.trim();
   if (real) return real;
   return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 }
@@ -46,8 +59,8 @@ function recent(key: string, now: number): number[] {
 
 /**
  * Takes one sign-up from the address's allowance and everyone's. Counted per server
- * instance, which Vercel reuses for many requests; a determined attacker on many
- * instances still meets BotID and the one-email-a-day rule.
+ * instance, which the host reuses for many requests; a determined attacker on many
+ * instances still meets Turnstile and the one-email-a-day rule.
  */
 export function takeSignUp(address: string, now = Date.now()): boolean {
   const mine = recent(`a:${address}`, now);
@@ -81,25 +94,20 @@ async function mailboxKey(email: string): Promise<string> {
 
 /**
  * Whether this address may be emailed now, and if so, notes that it was. Kept in the
- * site's private Blob store as a hash of the address, never the address itself. Without
- * the Blob store every address may be emailed.
+ * site's private R2 bucket as a hash of the address, never the address itself. Without
+ * R2 set up every address may be emailed.
  */
 export async function mayEmail(email: string, now = Date.now()): Promise<boolean> {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return true;
+  if (!storageReady()) return true;
   const path = `mailed/${await mailboxKey(email)}.json`;
   try {
-    const found = await head(path);
-    if (now - new Date(found.uploadedAt).getTime() < MAIL_GAP) return false;
+    const found = await headObject(path);
+    if (found && now - found.uploadedAt.getTime() < MAIL_GAP) return false;
   } catch {
-    // Not emailed before (or the store did not answer): carry on.
+    // The store did not answer: carry on.
   }
   try {
-    await put(path, JSON.stringify({ at: new Date(now).toISOString() }), {
-      access: "private",
-      contentType: "application/json",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-    });
+    await putJson(path, { at: new Date(now).toISOString() });
   } catch (error) {
     console.error("guard: could not note the email", error instanceof Error ? error.message : error);
   }
