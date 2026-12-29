@@ -7,7 +7,7 @@ import { EarlyAccessForm } from "@/components/EarlyAccessForm";
 import { FaqList } from "@/components/sections/Faq";
 import { Reveal } from "@/components/Reveal";
 import { CONTACT_EMAIL, CONTACT_HREF } from "@/lib/contact";
-import { APP_HOST } from "@/lib/beta-copy";
+import { APP_HOST, OWN_COPY } from "@/lib/beta-copy";
 
 
 /** What a tester gets from the beta. */
@@ -108,7 +108,7 @@ export const BETA_FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Do I need my own server for the beta?",
-    a: `No. Beta testers use takewon at ${APP_HOST}, and it runs for you. Running it on your own computer or a server you own comes with the one-time purchase.`,
+    a: `No. The beta runs on takewon hosted at ${APP_HOST}, with the team features on, and we run it for you. ${OWN_COPY}`,
   },
   {
     q: "Can I see the code?",

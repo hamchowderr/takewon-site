@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import { EarlyAccessDialog } from "@/components/EarlyAccessDialog";
 import { PricingTop } from "@/components/pricing/Top";
 import { Hero } from "@/components/sections/Hero";
-import { BETA_FREE, HOSTED_BETA } from "./beta-copy";
+import { BETA_FAQ } from "@/components/sections/Beta";
+import { BETA_FREE, HOSTED_BETA, OWN_COPY } from "./beta-copy";
 
 const SRC = path.resolve(__dirname, "..");
 
@@ -43,6 +44,14 @@ describe("what visitors need to know about the beta", () => {
   it("matches the beta page's wording", () => {
     const beta = readFileSync(path.join(SRC, "components/sections/Beta.tsx"), "utf8");
     expect(beta).toContain(BETA_FREE);
+  });
+
+  it("says the hosted beta has the team features and your own copy is Community without them", () => {
+    expect(HOSTED_BETA).toContain("with the team features on");
+    expect(OWN_COPY).toMatch(/Community edition: one person per team and no team features, unless you add a licence key/);
+    const server = BETA_FAQ.find((f) => f.q === "Do I need my own server for the beta?")!;
+    expect(server.a).toContain("with the team features on");
+    expect(server.a).toContain(OWN_COPY);
   });
 
   it("never says hosted is only planned", () => {
