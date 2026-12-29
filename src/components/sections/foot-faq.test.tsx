@@ -1,3 +1,4 @@
+import { OWN_COPY } from "@/lib/beta-copy";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Faq, FAQ } from "./Faq";
@@ -127,12 +128,29 @@ describe("FAQ", () => {
     fireEvent.click(screen.getByRole("button", { name: "Where does takewon run?" }));
     const item = screen.getByRole("button", { name: "Where does takewon run?" }).closest('[data-slot="accordion-item"]')!;
     // the hosted beta comes first, then your own copy
-    expect(item).toHaveTextContent(/^Where does takewon run\?During the beta, we run it for you at app\.takewon\.com, so there’s nothing to install\./);
-    expect(item).toHaveTextContent("on your own computer, or on a server you own");
+    expect(item).toHaveTextContent(/^Where does takewon run\?During the beta, we run it for you at app\.takewon\.com, with the team features on, so there’s nothing to install\./);
+    expect(item).toHaveTextContent("on your own computer or on a server you own");
+    expect(item).toHaveTextContent(OWN_COPY);
     expect(item).not.toHaveTextContent(/planned/);
-    expect(item).toHaveTextContent("Automations run while that computer is on and awake");
-    expect(item.querySelector(`a[href="${TALKS.summit}#start"]`)).not.toBeNull();
+    expect(item).toHaveTextContent("Automations run while that machine is on");
+    // self-hosting points at the docs, not at a talk
+    expect(item.querySelector('a[href="/docs/self-hosting"]')).not.toBeNull();
+    expect(item.querySelector(`a[href^="${TALKS.summit}"]`)).toBeNull();
     expect(container).not.toHaveTextContent(/no server (required|needed)|rented server|always-on/i);
+  });
+});
+
+describe("Where the AI comes in", () => {
+  it("names the agent and every step that uses AI, and says everything else is plain editing", () => {
+    render(<Faq />);
+    fireEvent.click(screen.getByRole("button", { name: "Where does the AI come in?" }));
+    const item = screen.getByRole("button", { name: "Where does the AI come in?" }).closest('[data-slot="accordion-item"]')!;
+    for (const step of ["Best Moments", "Chapters and show notes", "Carousel From A Video", "Plan B-Roll", "Plan Motion Graphics", "the Agent step"]) {
+      expect(item).toHaveTextContent(step);
+    }
+    expect(item).toHaveTextContent("Every other step, including cutting, captions and reframing, is plain editing with no AI.");
+    expect(item).toHaveTextContent("On takewon hosted the AI is provided.");
+    expect(item.querySelector('a[href="/docs/self-hosting/requirements"]')).not.toBeNull();
   });
 });
 
