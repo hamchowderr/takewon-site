@@ -73,7 +73,7 @@ export default function PrivacyPage() {
             <td>Page recordings</td>
             <td>
               The web pages you ask to have recorded, the clicks used to record them, and sign-ins you save for a site so it can be recorded while signed
-              in. A saved sign-in is kept as a browser profile with Firecrawl; your password is never sent to us
+              in
             </td>
             <td>To make the recording and record it again the same way, and only for the person who saved the sign-in or the team they shared it with</td>
           </tr>
@@ -168,42 +168,67 @@ export default function PrivacyPage() {
       </p>
 
       <h2 data-clip="Helpers">Who helps us run takewon</h2>
-      <p>We share information only with the services that run takewon for us, and only what each one needs:</p>
-      <ul>
-        <li>
-          <strong>Hosting:</strong> Vercel (the website and dashboard), Hostinger (the servers that store data and process media), Cloudflare (domain
-          names).
-        </li>
-        <li>
-          <strong>Storage:</strong> the file storage your team connects, or ours if your team uses takewon&apos;s.
-        </li>
-        <li>
-          <strong>AI:</strong> Anthropic, which runs the model behind the takewon agent. Your chats with the agent, and the details of your work it needs
-          to answer, are sent to it.
-        </li>
-        <li>
-          <strong>Web pages:</strong> Firecrawl, which runs the browser that makes page recordings and keeps the sign-ins you save for them. The agent can
-          also use it to search the web and read pages for you.
-        </li>
-        <li>
-          <strong>Payments:</strong> Stripe, which takes licence payments and tells us who paid, so we can send the key. We never see your card details.
-        </li>
-        <li>
-          <strong>Email:</strong> toSend, which delivers sign-in, invitation, alert and support emails.
-        </li>
-        <li>
-          <strong>Customer list:</strong> FluentCRM, run by Otaku Solutions, which keeps the name, email address, team and plan of each account so we
-          can look after customers.
-        </li>
-        <li>
-          <strong>Agent logs:</strong> PostHog, which receives a record of each agent run (what was asked, which tools ran, how long it took) so we can
-          find and fix problems.
-        </li>
-        <li>
-          <strong>Services you connect:</strong> when you connect Slack, Discord, Telegram, Microsoft, Zoom, Google, Dropbox or another service, we send
-          and receive what that connection is for.
-        </li>
-      </ul>
+      <p>These services process information for us, each only for the job listed:</p>
+      <table className="doc-table">
+        <thead>
+          <tr>
+            <th scope="col">Service</th>
+            <th scope="col">What it does</th>
+            <th scope="col">What it receives</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Vercel</td>
+            <td>Runs the website and the dashboard</td>
+            <td>The pages you open and what you do in the dashboard</td>
+          </tr>
+          <tr>
+            <td>Hostinger</td>
+            <td>Runs the servers that keep takewon&apos;s data and edit your media</td>
+            <td>Your account, team and automation details, and the files being edited</td>
+          </tr>
+          <tr>
+            <td>Cloudflare</td>
+            <td>Domain names, and file storage for teams that use takewon&apos;s storage</td>
+            <td>The files kept in that storage</td>
+          </tr>
+          <tr>
+            <td>Anthropic</td>
+            <td>Runs the AI model behind the agent and the AI steps</td>
+            <td>Your chats with the agent, and the transcripts and details an AI step or answer needs</td>
+          </tr>
+          <tr>
+            <td>Firecrawl</td>
+            <td>Records web pages you ask for, and lets the agent search and read the web</td>
+            <td>The pages to record, and the sign-ins you save for them</td>
+          </tr>
+          <tr>
+            <td>Stripe</td>
+            <td>Takes licence payments</td>
+            <td>Your name, email address and payment; we never see your card details</td>
+          </tr>
+          <tr>
+            <td>toSend</td>
+            <td>Sends sign-in, invitation, alert and support emails</td>
+            <td>Your email address and the email</td>
+          </tr>
+          <tr>
+            <td>FluentCRM</td>
+            <td>Keeps our customer list</td>
+            <td>The name, email address, team and plan of each account</td>
+          </tr>
+          <tr>
+            <td>PostHog</td>
+            <td>Keeps a record of each agent run so we can fix problems</td>
+            <td>What was asked, which tools ran and how long it took</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        When you connect Slack, Discord, Telegram, Microsoft, Zoom, Google, Dropbox or another service, we send and receive what that connection is
+        for. If your team connects its own storage, your files are kept there.
+      </p>
       <p>We may also share information when the law requires it, or to protect people from harm.</p>
 
       <h2 data-clip="Keeping">How long we keep it</h2>
@@ -218,8 +243,7 @@ export default function PrivacyPage() {
       <h2 data-clip="Choices">Your choices</h2>
       <p>
         You can see and change your account details under Account settings, and delete your own content in the dashboard. You can delete your account
-        yourself at the foot of Settings, Account, Password And Devices: teams only you belong to are deleted with it, and a team others use has to be
-        handed to another owner first. To get a copy of your data, email <a href={CONTACT_HREF}>{CONTACT_EMAIL}</a> from the address on the account. We
+        yourself in Account settings: teams only you belong to are deleted with it, and a team others use has to be handed to another owner first. To get a copy of your data, email <a href={CONTACT_HREF}>{CONTACT_EMAIL}</a> from the address on the account. We
         answer within 30 days. Depending on where you live, you may have further rights over your information; ask us and we will help.
       </p>
 
