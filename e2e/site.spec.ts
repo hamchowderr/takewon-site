@@ -11,7 +11,7 @@ async function pickTab(page: Page, isMobile: boolean, name: string) {
 
 const pages = [
   { path: "/", h1: "Your content, social media ready." },
-  { path: "/pricing", h1: "Read the code. Run it on your own computer." },
+  { path: "/pricing", h1: "Free while it’s in beta. We run it for you." },
   { path: "/about", h1: "Built for everyone who hit the same wall." },
 ];
 
@@ -512,7 +512,7 @@ test("the line under the headline fills in as you scroll", async ({ page, isMobi
   await expect.poll(lit).toBeGreaterThan(before);
   await page.evaluate(() => window.scrollTo({ top: 700, behavior: "instant" }));
   await expect.poll(lit).toBe(total);
-  await expect(page.locator(".hero-sub .hl.on")).toHaveCount(4);
+  await expect(page.locator(".hero-sub .hl.on")).toHaveCount(3);
 });
 
 test("social logos rain down beside the headline, never across it, and move when hovered", async ({ page, isMobile }) => {

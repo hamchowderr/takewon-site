@@ -6,7 +6,7 @@ const norm = (s: string) => s.replace(/\s+/g, " ");
 
 test("pricing shows the three editions and the comparison, with the lowercase name and the owner's server wording", async ({ page }) => {
   await page.goto("/pricing");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Read the code. Run it on your own computer.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Free while it’s in beta. We run it for you.");
   const text = norm(await page.locator("main").innerText());
   for (const line of [...EDITIONS.flatMap((e) => [e.name, e.price, e.priceNote, e.desc, ...e.items]), ...COMPARE.flat(), "Compared with a typical clipping app", "Join the Beta", "Tell Me You’re Interested"])
     expect(text, line).toContain(norm(line));

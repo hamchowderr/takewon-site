@@ -72,9 +72,9 @@ const STEPS: FeatureTab[] = [
     media: rec("follow"),
   },
   {
-    name: "Someone says yes, then it goes out",
+    name: "Someone says yes, then it's ready to post",
     description:
-      "Clips wait in Review until someone approves them. Then they go into each platform's folder, onto your calendar, or into your editor.",
+      "Clips wait in Review until someone approves them. Then they go into each platform's folder, onto your calendar, or into your editor. takewon doesn't post for you yet: you post them yourself.",
     href: "/docs/review",
     cta: "How review works",
     media: rec("review"),

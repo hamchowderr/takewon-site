@@ -1,4 +1,5 @@
 import { CODE_URL, CONTACT_EMAIL, CONTACT_HREF, TALKS } from "@/lib/contact";
+import { APP_HOST } from "@/lib/beta-copy";
 import { Reveal } from "@/components/Reveal";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 export const FAQ: { q: string; a: React.ReactNode }[] = [
@@ -9,11 +10,11 @@ export const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Can I build my own content factory on it?",
-    a: "Yes, that’s what it’s for. The automations are the factory: recordings come in from Zoom, Google Meet, Microsoft Teams, Dropbox, a watched folder or your computer, go through your steps, brand, effects and edit style, wait for a yes and land filed in your own storage, with no AI used per video. The agent is your own agent harness: each team has its own agent with its own instructions, skills and history, in the app, in Slack, Discord, Microsoft Teams or Telegram, and in any MCP client. With an owned copy you can read and change the code to build on both.",
+    a: "Yes, that’s what it’s for. The automations are the factory: recordings come in from Zoom, Google Meet, Microsoft Teams, Dropbox, a watched folder or your computer, go through your steps, brand, effects and edit style, wait for a yes and land filed in your own storage, with no AI used per video unless a step picks or writes, like Best Moments. The agent is your own agent harness: each team has its own agent with its own instructions, skills and history, in the app, in Slack, Discord, Microsoft Teams or Telegram, and in any MCP client. With an owned copy you can read and change the code to build on both.",
   },
   {
     q: "Can’t I just edit with an AI agent and FFmpeg?",
-    a: "You can, and it works while you sit with it. Every session uses your plan’s limits or API credits, starts from scratch, and stops when you close the laptop. Here you describe the edit once, the agent sets it up and tests it, and plain editing runs it on every new recording with nobody there and no AI used per video. You can still drive it from your own agent through the MCP server, which works with many MCP clients.",
+    a: "You can, and it works while you sit with it. Every session uses your plan’s limits or API credits, starts from scratch, and stops when you close the laptop. Here you describe the edit once, the agent sets it up and tests it, and plain editing runs it on every new recording with nobody there and no AI used per video, unless you add a step that picks or writes, like Best Moments. You can still drive it from your own agent through the MCP server, which works with many MCP clients.",
   },
   {
     q: "How is this different from Opus Clip and other clipping apps?",
@@ -34,17 +35,17 @@ export const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Where does the AI come in?",
-    a: "In setting things up. You describe the job, and the agent builds the automation from plain editing steps, tests it on a real recording and turns it on when you say so. It can change an automation later the same way. The automation itself runs without AI, so there is no AI fee on every video.",
+    a: "In setting things up. You describe the job, and the agent builds the automation from plain editing steps, tests it on a real recording and turns it on when you say so. It can change an automation later the same way. Plain editing steps run without AI, so there is no AI fee on every video. Steps that pick or write, like Best Moments or chapters and show notes, use your AI once per video.",
   },
   {
     q: "Where does takewon run?",
     a: (
       <>
-        On your own computer, or on a server you own. Your Mac, Windows or Linux computer runs it through the desktop app. Automations run while that
+        During the beta, we run it for you at {APP_HOST}, so there’s nothing to install. You can also run your own copy: on your own
+        computer, or on a server you own. Your Mac, Windows or Linux computer runs it through the desktop app. Automations run while that
         computer is on and awake, and the app keeps it from sleeping; a laptop with its lid closed still sleeps. If you want it running with your
         computer off, it also runs on a cloud server you own, and the AI install instructions cover both.{" "}
-        <a href={`${TALKS.summit}#start`}>My Claude Code talk</a> walks you through setting up a server with Claude. If you’d rather not run it
-        yourself, a hosted option is planned. For now, the plan is that it comes with starting credits.
+        <a href={`${TALKS.summit}#start`}>My Claude Code talk</a> walks you through setting up a server with Claude.
       </>
     ),
   },

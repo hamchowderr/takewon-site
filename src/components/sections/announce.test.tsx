@@ -3,12 +3,13 @@ import { describe, expect, it } from "vitest";
 import { Announce } from "./Announce";
 
 describe("the banner above the header", () => {
-  it("says the beta is closed with invites going out, and keeps the full line on where it runs", () => {
+  it("says the beta is closed, free and hosted for you, with nothing to install", () => {
     const { container } = render(<Announce />);
     const text = container.textContent!;
-    expect(text).toMatch(/^Closed beta · Invites going out now/);
-    expect(text).not.toMatch(/beta is open/i);
-    expect(text).toContain("Runs on your own computer, or on a server you own");
+    // the hosted, free beta comes first; running your own copy is explained further in
+    expect(text).toMatch(/^Closed beta · Free while it’s in beta · Hosted for you/);
+    expect(text).toContain("Nothing to install");
+    expect(text).not.toMatch(/beta is open|planned/i);
     expect(container.querySelector("a")!.getAttribute("href")).toBe("#early");
   });
 });

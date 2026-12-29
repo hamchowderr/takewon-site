@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { EarlyAccessForm, useEarlyAccessDraft } from "@/components/EarlyAccessForm";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { BETA_FREE, HOSTED_BETA } from "@/lib/beta-copy";
 import { OPEN_EVENT, type OpenDetail, isEarlyAccessLink } from "@/lib/prefill";
 
 /**
@@ -57,11 +58,13 @@ export function EarlyAccessDialog() {
       }}
     >
       <DialogContent
-        aria-describedby={undefined}
         className="ea-dialog max-h-[calc(100dvh-32px)] gap-0 overflow-auto overscroll-contain rounded-xl border-0 bg-[var(--panel)] p-[clamp(20px,3vw,32px)] shadow-[var(--shadow-lg)] sm:max-w-[760px] max-sm:top-auto max-sm:bottom-0 max-sm:flex max-sm:flex-col max-sm:max-h-dvh max-sm:max-w-full max-sm:translate-y-0 max-sm:overflow-hidden max-sm:rounded-b-none max-sm:px-[var(--gutter)] max-sm:pt-5 [@media(max-width:640px)_and_(max-height:720px)]:pt-3 max-sm:pb-[max(16px,env(safe-area-inset-bottom))] max-sm:data-[state=open]:slide-in-from-bottom-4 max-sm:data-[state=open]:zoom-in-100 [&>[data-slot=dialog-close]]:top-6 [&>[data-slot=dialog-close]]:right-6 [&>[data-slot=dialog-close]_svg]:size-5"
       >
         <DialogHeader className="mb-4 text-left max-sm:mb-2.5">
           <DialogTitle className="font-display text-[clamp(1.5rem,3vw,2rem)] max-sm:text-xl">Join the Beta</DialogTitle>
+          <DialogDescription className="text-[15px] text-[var(--soft)]">
+            {BETA_FREE}. {HOSTED_BETA}
+          </DialogDescription>
         </DialogHeader>
         <EarlyAccessForm
           draft={draft}

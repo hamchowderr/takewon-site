@@ -6,9 +6,9 @@ import { FeatureVideo } from "@/components/FeatureVideo";
 import { EarlyAccessForm } from "@/components/EarlyAccessForm";
 import { FaqList } from "@/components/sections/Faq";
 import { Reveal } from "@/components/Reveal";
-import { APP_URL, CONTACT_EMAIL, CONTACT_HREF } from "@/lib/contact";
+import { CONTACT_EMAIL, CONTACT_HREF } from "@/lib/contact";
+import { APP_HOST } from "@/lib/beta-copy";
 
-const APP_HOST = APP_URL.replace("https://", "");
 
 /** What a tester gets from the beta. */
 export const GETS: { title: string; body: string }[] = [
@@ -44,7 +44,7 @@ export const AIMS: { title: string; body: string }[] = [
   },
   {
     title: "No AI bill on every video",
-    body: "AI helps you set things up. The cutting, captions and clips run as plain editing steps.",
+    body: "AI helps you set things up. The cutting, captions and clips run as plain editing steps. Steps that pick or write, like Best Moments, use AI once per video.",
   },
   {
     title: "It’s yours",

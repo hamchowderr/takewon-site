@@ -8,6 +8,7 @@ import { Proof } from "./Proof";
 import { AroundTheClip } from "./AroundTheClip";
 import { MidCta } from "./MidCta";
 import { CASES, UseCases } from "./UseCases";
+import { AI_EXCEPTION } from "@/lib/beta-copy";
 
 describe("Hero", () => {
   it("fills the line under the headline in as you scroll, with the work it does in colour", () => {
@@ -15,7 +16,9 @@ describe("Hero", () => {
     const line = container.querySelector(".hero-sub.fill-text")!;
     expect(line).toHaveTextContent(/every new recording is filed, transcribed, cut and captioned by itself/);
     const marks = [...line.querySelectorAll(".hl")].map((w) => w.textContent);
-    expect(marks).toEqual(["ready-made automation", "filed, transcribed, cut and captioned", "your own computer or a server you own", "no AI tokens"]);
+    expect(marks).toEqual(["ready-made automation", "filed, transcribed, cut and captioned", "no AI tokens"]);
+    // the no-AI line names its exception
+    expect(line).toHaveTextContent(AI_EXCEPTION);
     // only the first few words are filled when the page opens; the rest wait for the scroll
     const lit = line.querySelectorAll(".fw.on").length;
     expect(lit).toBeGreaterThan(0);

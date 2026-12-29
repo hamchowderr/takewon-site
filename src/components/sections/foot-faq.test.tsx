@@ -126,7 +126,10 @@ describe("FAQ", () => {
     expect(qs).not.toContain("Where does it run?");
     fireEvent.click(screen.getByRole("button", { name: "Where does takewon run?" }));
     const item = screen.getByRole("button", { name: "Where does takewon run?" }).closest('[data-slot="accordion-item"]')!;
-    expect(item).toHaveTextContent(/^Where does takewon run\?On your own computer, or on a server you own\./);
+    // the hosted beta comes first, then your own copy
+    expect(item).toHaveTextContent(/^Where does takewon run\?During the beta, we run it for you at app\.takewon\.com, so there’s nothing to install\./);
+    expect(item).toHaveTextContent("on your own computer, or on a server you own");
+    expect(item).not.toHaveTextContent(/planned/);
     expect(item).toHaveTextContent("Automations run while that computer is on and awake");
     expect(item.querySelector(`a[href="${TALKS.summit}#start"]`)).not.toBeNull();
     expect(container).not.toHaveTextContent(/no server (required|needed)|rented server|always-on/i);
