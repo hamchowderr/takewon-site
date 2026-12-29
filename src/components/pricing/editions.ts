@@ -1,6 +1,6 @@
 import { CONTACT_HREF, CODE_URL } from "@/lib/contact";
 import { SERVER_LINE } from "@/lib/pricing";
-import { HOSTED_BETA } from "@/lib/beta-copy";
+import { HOSTED_BETA, OWN_COPY } from "@/lib/beta-copy";
 
 /**
  * The editions on /pricing and what each includes. Plain data, shared by the server-rendered cards and
@@ -11,7 +11,7 @@ import { HOSTED_BETA } from "@/lib/beta-copy";
 export const PAID_NAME = "Business";
 
 export const TOP_LEDE =
-  `${HOSTED_BETA} You can also run your own copy: takewon is source-available under the Sustainable Use License, free for your own business. Team features need a hosted plan or ${PAID_NAME}.`;
+  `${HOSTED_BETA} You can also run your own copy: takewon is source-available under the Sustainable Use License, free for your own business. ${OWN_COPY}`;
 
 export type Edition = {
   id: "community" | "hosted" | "business";

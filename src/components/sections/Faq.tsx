@@ -1,5 +1,6 @@
-import { CODE_URL, CONTACT_EMAIL, CONTACT_HREF, TALKS } from "@/lib/contact";
-import { APP_HOST } from "@/lib/beta-copy";
+import Link from "next/link";
+import { CODE_URL, CONTACT_EMAIL, CONTACT_HREF } from "@/lib/contact";
+import { APP_HOST, OWN_COPY } from "@/lib/beta-copy";
 import { Reveal } from "@/components/Reveal";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 export const FAQ: { q: string; a: React.ReactNode }[] = [
@@ -35,17 +36,24 @@ export const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Where does the AI come in?",
-    a: "In setting things up. You describe the job, and the agent builds the automation from plain editing steps, tests it on a real recording and turns it on when you say so. It can change an automation later the same way. Plain editing steps run without AI, so there is no AI fee on every video. Steps that pick or write, like Best Moments or chapters and show notes, use your AI once per video.",
+    a: (
+      <>
+        In two places. The agent sets automations up: you describe the job, and it builds the automation from editing steps, tests it on a real
+        recording and turns it on when you say so. You can also ask it things in the app and in your chat apps. And six steps use AI
+        while a run goes: Best Moments, Chapters and show notes, Carousel From A Video, Plan B-Roll, Plan Motion Graphics and the Agent step. Each
+        reads a video’s transcript once and picks or writes from it. Every other step, including cutting, captions and reframing, is plain editing
+        with no AI. On takewon hosted the AI is provided. Your own copy uses an{" "}
+        <Link href="/docs/self-hosting/requirements">AI key you add</Link>.
+      </>
+    ),
   },
   {
     q: "Where does takewon run?",
     a: (
       <>
-        During the beta, we run it for you at {APP_HOST}, so there’s nothing to install. You can also run your own copy: on your own
-        computer, or on a server you own. Your Mac, Windows or Linux computer runs it through the desktop app. Automations run while that
-        computer is on and awake, and the app keeps it from sleeping; a laptop with its lid closed still sleeps. If you want it running with your
-        computer off, it also runs on a cloud server you own, and the AI install instructions cover both.{" "}
-        <a href={`${TALKS.summit}#start`}>My Claude Code talk</a> walks you through setting up a server with Claude.
+        During the beta, we run it for you at {APP_HOST}, with the team features on, so there’s nothing to install. You can also run your own
+        copy, on your own computer or on a server you own. {OWN_COPY} Automations run while that machine is on. The{" "}
+        <Link href="/docs/self-hosting">self-hosting guide</Link> covers what you need, installing on a computer or a server, and updates.
       </>
     ),
   },
