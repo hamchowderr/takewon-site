@@ -48,7 +48,11 @@ describe("Everything around the clip", () => {
     const text = container.textContent ?? "";
     expect(text).toMatch(/any MCP client/);
     expect(text).not.toMatch(/Zapier|Make\.com|no server required/i);
-    expect(text).toMatch(/Picking uses AI once per video/);
+    expect(text).toMatch(/Without any AI, clips are cut at the pauses/);
+    expect(text).toMatch(/your AI picks the strongest moments once per video/);
+    // the calendar plans posts; takewon does not post or queue them for you
+    expect(text).toMatch(/takewon doesn’t post for you yet/);
+    expect(text).not.toMatch(/queue posts/i);
   });
 });
 

@@ -19,7 +19,7 @@ export const SERVER_LINE = "Runs on your own computer, or on a server you own.";
 /** What the one-time purchase is (owner, 2026-11-28): the code, never where it runs. */
 export const PURCHASE_LINE = "The one-time purchase is a licence key that turns on the paid features in your own copy.";
 
-export const HERO_TITLE = "Read the code. Run it on your own computer.";
+export const HERO_TITLE = "Free while it’s in beta. We run it for you.";
 export const HERO_LEDE =
   "After every talk I heard the same thing: creators don’t want to rent one more tool. So this is a one-time purchase, not a subscription. The engine underneath is free and open source, so you never pay for processing, only for the fine-tuned shell that runs it.";
 

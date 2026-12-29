@@ -13,7 +13,7 @@ export const FEATURE_ROWS: StoryRow[] = [
     step: "Pick",
     icon: <MovingIcon icon={LayoutDashboardIcon} size={18} trigger=".story-card" />,
     title: "Start from a ready-made automation",
-    body: "Pick one for clips, captions, transcripts or audio and switch it on. It runs on every new upload with plain editing steps, so no AI tokens are spent on each video. Every step sits on a canvas you can read and change.",
+    body: "Pick one for clips, captions, transcripts or audio and switch it on. It runs on every new upload with plain editing steps, so no AI tokens are spent on each video. Steps that pick or write, like Best Moments, use AI once per video. Every step sits on a canvas you can read and change.",
     points: ["Ready-made automations for clips, captions, transcripts and audio", "Steps connect themselves, so there is nothing to wire up", "Need something else? Describe it and the agent builds it once"],
     video: "templates",
     alt: "Screen recording: New automation, pick Clips for social, choose TikTok in the clips step and switch the automation on.",

@@ -63,7 +63,7 @@ import { Check, Clock, Undo2 } from "lucide-react";
 
 const PATH = "/features";
 const LEDE =
-  "Ready-made automations cut, resize, caption and join your recordings the same way every time, with no AI spent on each video. You can watch every step, and nothing goes out until someone approves it.";
+  "Ready-made automations cut, resize, caption and join your recordings the same way every time, with no AI spent on each video unless a step picks or writes, like Best Moments. You can watch every step, and nothing goes out until someone approves it.";
 
 /** The app's own screen recordings, by name, with what each one shows. */
 const ALT = new Map(
