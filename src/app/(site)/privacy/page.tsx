@@ -70,6 +70,14 @@ export default function PrivacyPage() {
             <td>To download links from that site, and nothing else</td>
           </tr>
           <tr>
+            <td>Page recordings</td>
+            <td>
+              The web pages you ask to have recorded, the clicks used to record them, and sign-ins you save for a site so it can be recorded while signed
+              in. A saved sign-in is kept as a browser profile with Firecrawl; your password is never sent to us
+            </td>
+            <td>To make the recording and record it again the same way, and only for the person who saved the sign-in or the team they shared it with</td>
+          </tr>
+          <tr>
             <td>Files from this computer</td>
             <td>New files the desktop app finds in the folders you tick, such as your Zoom or OBS recordings</td>
             <td>To bring them into your library and start the automations you set</td>
@@ -83,6 +91,11 @@ export default function PrivacyPage() {
             <td>Messages to us</td>
             <td>Beta applications, questions and problems you send from Get Help, emails to {CONTACT_EMAIL}, videos you try on the website</td>
             <td>To answer you and show you what takewon does</td>
+          </tr>
+          <tr>
+            <td>Licence purchases</td>
+            <td>The name and email address on the invoice, and the licence key we send you</td>
+            <td>To send your key and help you if you lose it</td>
           </tr>
           <tr>
             <td>Product news</td>
@@ -169,6 +182,13 @@ export default function PrivacyPage() {
           to answer, are sent to it.
         </li>
         <li>
+          <strong>Web pages:</strong> Firecrawl, which runs the browser that makes page recordings and keeps the sign-ins you save for them. The agent can
+          also use it to search the web and read pages for you.
+        </li>
+        <li>
+          <strong>Payments:</strong> Stripe, which takes licence payments and tells us who paid, so we can send the key. We never see your card details.
+        </li>
+        <li>
           <strong>Email:</strong> toSend, which delivers sign-in, invitation, alert and support emails.
         </li>
         <li>
@@ -197,9 +217,10 @@ export default function PrivacyPage() {
 
       <h2 data-clip="Choices">Your choices</h2>
       <p>
-        You can see and change your account details under Account settings, and delete your own content in the dashboard. To get a copy of your data, or
-        to delete your account and everything in it, email <a href={CONTACT_HREF}>{CONTACT_EMAIL}</a> from the address on the account. We answer within 30
-        days. Depending on where you live, you may have further rights over your information; ask us and we will help.
+        You can see and change your account details under Account settings, and delete your own content in the dashboard. You can delete your account
+        yourself at the foot of Settings, Account, Password And Devices: teams only you belong to are deleted with it, and a team others use has to be
+        handed to another owner first. To get a copy of your data, email <a href={CONTACT_HREF}>{CONTACT_EMAIL}</a> from the address on the account. We
+        answer within 30 days. Depending on where you live, you may have further rights over your information; ask us and we will help.
       </p>
 
       <h2 data-clip="Security">Security</h2>

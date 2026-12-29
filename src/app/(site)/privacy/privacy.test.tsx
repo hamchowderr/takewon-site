@@ -31,3 +31,25 @@ describe("the Google part of the privacy policy", () => {
     expect(headings.indexOf("Google")).toBeLessThan(headings.indexOf("Who helps us run takewon"));
   });
 });
+
+describe("what the newer features keep", () => {
+  it("lists page recordings with their saved sign-ins, and licence purchases", () => {
+    render(<PrivacyPage />);
+    const rows = screen.getAllByRole("row").map((r) => r.querySelector("td")?.textContent);
+    expect(rows).toContain("Page recordings");
+    expect(rows).toContain("Licence purchases");
+    expect(screen.getByRole("row", { name: /^Page recordings/ })).toHaveTextContent("your password is never sent to us");
+  });
+
+  it("names Firecrawl and Stripe among the services that help run takewon", () => {
+    render(<PrivacyPage />);
+    const helpers = screen.getByRole("heading", { level: 2, name: "Who helps us run takewon" }).nextElementSibling!.nextElementSibling!;
+    for (const name of ["Firecrawl", "Stripe", "FluentCRM", "PostHog", "Anthropic", "toSend"]) expect(helpers).toHaveTextContent(name);
+  });
+
+  it("says people can delete their own account in Settings", () => {
+    const { container } = render(<PrivacyPage />);
+    expect(container).toHaveTextContent("You can delete your account yourself at the foot of Settings, Account, Password And Devices");
+    expect(container).not.toHaveTextContent(/to delete your account and everything in it, email/);
+  });
+});
