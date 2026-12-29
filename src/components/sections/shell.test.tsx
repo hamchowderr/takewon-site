@@ -1,10 +1,8 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { FOUNDING_ENDS_AT, FOUNDING_PRICE } from "@/lib/pricing";
 import { Engine, WAYS } from "./Engine";
 import { FAQ, Faq } from "./Faq";
 import { NoFees } from "./NoFees";
-import { HeroStage } from "@/components/pricing/Hero";
 import { CASES, UseCases } from "./UseCases";
 
 const text = (n: React.ReactNode) => (typeof n === "string" ? n : "");
@@ -50,7 +48,6 @@ describe("Engine and shell", () => {
       <>
         <Engine />
         <NoFees />
-        <HeroStage />
         <Faq />
       </>,
     );
@@ -98,32 +95,9 @@ describe("FAQ and pricing", () => {
     expect(agent).toMatch(/many MCP clients/);
   });
 
-  it("puts the free engine on the fees and pricing copy, with only the owner's prices", () => {
-    const { container } = render(
-      <>
-        <NoFees />
-        <HeroStage />
-      </>,
-    );
+  it("puts the free engine on the fees copy, with no price", () => {
+    const { container } = render(<NoFees />);
     expect(container).toHaveTextContent(/You pay for a licence key for the shell around it, never for the processing/);
-    expect(container).toHaveTextContent(/never pay for processing, only for the fine-tuned shell/);
-    // Chowderr 2026-11-28: $1,500 paid once, the founding price a placeholder until it is set
-    expect((container.textContent!.match(/\$\d[\d,]*\d/g) ?? []).every((p) => p === "$1,500")).toBe(true);
-  });
-
-  it("shows the founding price only while the founding window is open", () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    try {
-      vi.setSystemTime(Date.parse(FOUNDING_ENDS_AT) - 60_000);
-      const before = render(<HeroStage />);
-      expect(before.container).toHaveTextContent(FOUNDING_PRICE);
-      before.unmount();
-      vi.setSystemTime(Date.parse(FOUNDING_ENDS_AT) + 60_000);
-      const after = render(<HeroStage />);
-      expect(after.container).not.toHaveTextContent(FOUNDING_PRICE);
-      expect(after.container).toHaveTextContent("$1,500");
-    } finally {
-      vi.useRealTimers();
-    }
+    expect(container.textContent).not.toMatch(/\$\d/);
   });
 });
