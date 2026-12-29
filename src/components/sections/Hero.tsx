@@ -6,6 +6,7 @@ import { HeroIcons } from "@/components/HeroIcons";
 import { HeroStage } from "@/components/HeroStage";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { TRIAL_LABEL, TRIAL_NOTE, trialUrl } from "@/lib/trial";
+import { AI_EXCEPTION, BETA_FREE, HOSTED_BETA } from "@/lib/beta-copy";
 
 const TRIAL = trialUrl();
 
@@ -37,7 +38,7 @@ export function Hero() {
         <h1 id="hero-title">Your content, social media ready.</h1>
         <FillText
           className="hero-sub"
-          text="Pick a [ready-made automation] and switch it on. From then on, every new recording is [filed, transcribed, cut and captioned] by itself, on [your own computer or a server you own], with [no AI tokens] spent on each video."
+          text={`Pick a [ready-made automation] and switch it on. From then on, every new recording is [filed, transcribed, cut and captioned] by itself, with [no AI tokens] spent on each video. ${AI_EXCEPTION}`}
         />
         <div className="hero-cta">
           {TRIAL ? (
@@ -55,6 +56,9 @@ export function Hero() {
               <a className="btn primary" href="#early">
                 Join the Beta
               </a>
+              <span className="hero-note">
+                {BETA_FREE}. {HOSTED_BETA}
+              </span>
             </>
           )}
         </div>

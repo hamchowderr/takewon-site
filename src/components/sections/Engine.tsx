@@ -28,7 +28,7 @@ export const WAYS: { name: string; how: string; leaves: string; ours?: boolean }
   {
     name: "takewon, the fine-tuned shell",
     how: "Switch on ready-made automations, or describe a new one and the agent sets it up.",
-    leaves: "Recordings come in, get processed, wait for your yes and land organized, on brand, with no AI used per video.",
+    leaves: "Recordings come in, get processed, wait for your yes and land organized, on brand, with no AI used per video unless a step picks or writes, like Best Moments.",
     ours: true,
   },
 ];
