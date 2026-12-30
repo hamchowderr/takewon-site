@@ -114,8 +114,8 @@ describe("TimelineBar", () => {
     for (const f of ["Hero", "Proof", "SplitScene", "MidCta", "Features", "AroundTheClip", "TryIt", "PlatformExpert", "UseCases", "NoFees", "Faq", "EarlyAccess", "Engine"]) {
       expect(readFileSync(`src/components/sections/${f}.tsx`, "utf8"), f).toMatch(/<section data-clip="[^"]+"/);
     }
-    // the pricing page's sections, in every version of each
-    for (const f of ["Hero", "Plans", "Compare", "FaqClose"]) {
+    // the pricing page's sections
+    for (const f of ["Top", "Compare", "Faq"]) {
       const text = readFileSync(`src/components/pricing/${f}.tsx`, "utf8");
       expect(text.match(/<section\b/g)?.length, f).toBeGreaterThan(0);
       expect(text.match(/<section data-clip="[^"]+"/g)?.length, f).toBe(text.match(/<section\b/g)?.length);

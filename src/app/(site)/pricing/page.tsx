@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { PricingSections } from "@/components/pricing/Lab";
+import { CompareTable } from "@/components/pricing/Compare";
+import { FaqAccordion } from "@/components/pricing/Faq";
+import { EarlyAccess } from "@/components/sections/EarlyAccess";
 import { PricingTop } from "@/components/pricing/Top";
 import "@/components/pricing/pricing.css";
 import "@/components/pricing/top.css";
@@ -19,7 +21,9 @@ export default function PricingPage() {
   return (
     <>
       <PricingTop />
-      <PricingSections skip={["hero", "plans", "clips", "agent", "calc", "get", "roadmap"]} />
+      <CompareTable />
+      <FaqAccordion />
+      <EarlyAccess />
     </>
   );
 }
